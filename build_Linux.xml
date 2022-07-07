@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<project name="standard-taglib" basedir="." default="help">
+	<tstamp>
+		<format property="DATE-TIME" pattern="yyyyMMdd" unit="second" />
+	</tstamp>
+
+	<property name="src.dir" value="src" />
+	<property name="web.dir" value="web" />
+	<property name="build.dir" value="bin" />
+	<property name="lib.dir" value="lib" />	
+	<property name="conf.dir" value="config" />
+	<property name="deploy.dir" value="ProcessorJOB_V1.0" />	
+	<property name="packet-file-name" value="processor_job_v1.0.jar" />
+	<path id="classpath">
+		<fileset dir="${lib.dir}" includes="*.jar" />
+		<pathelement path="${build.dir}" />
+	</path>
+
+	<target name="help">
+		<echo message="********************************************************************" />
+		<echo message="${webapp.name} build file                                           " />
+		<echo message="--------------------------------------------------------------------" />
+		<echo message="                                                                    " />
+		<echo message="Available targets are:                                              " />
+		<echo message="                                                                    " />
+		<echo message="compile      --> Compile all Java files                             " />
+		<echo message="                                                                    " />
+		<echo message="war          --> Package as WAR file                                " />
+		<echo message="jar          --> Package as JAR file                                " />
+		<echo message="********************************************************************" />
+	</target>
+	
+	<target name="compile" description="compile javafiles to classfiles into bin/classes">
+		<mkdir dir="${build.dir}/classes" />
+		<javac destdir="${build.dir}/classes" debug="true" optimize="false" deprecation="false" failonerror="false" includeantruntime = "true">
+			<src path="${src.dir}" />
+			<classpath refid="classpath" />
+		</javac>		
+		<copy todir="${build.dir}/classes">
+			<fileset dir="${src.dir}" includes="**/*.xml" />
+		</copy>
+	</target>
+
+	<target name="make-packet.jar" depends="compile" description="create a Jar file from classfiles">
+		<jar destfile="${lib.dir}/${packet-file-name}">			
+			<fileset dir="${build.dir}/classes" includes="*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*/*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*/*/*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*/*/*/*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*/*/*/*/*/*.*" />
+			<fileset dir="${build.dir}/classes" includes="*/*/*/*/*/*/*/*/*.*" />
+			<manifest>
+			</manifest>
+		</jar>
+	</target>
+
+	<target name="deploy" depends="make-packet.jar" description="Xoa thu muc build cu,copy thu muc lib va config vao thu muc build moi">
+		<delete dir="${deploy.dir}" />
+		<copy todir="${deploy.dir}/lib">
+			<fileset dir="${lib.dir}" includes="*.jar" />
+			<fileset dir="${lib.dir}" includes="${packet-file-name}" />
+		</copy>
+		<copy todir="${deploy.dir}/config">
+			<fileset dir="${conf.dir}" includes="*.*" />			
+		</copy>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.sh" append="false">export CLASSPATH=$CLASSPATH:</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.sh" append="true">./lib/commons-logging.jar:</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.sh" append="true">./lib/${packet-file-name}:</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.sh" append="true">${line.separator}echo $CLASSPATH</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.sh" append="true">${line.separator}java vn.paytech.processors.MainProcessor</echo>
+		
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.cmd" append="false">TITLE =PAYTECH ProcessorJOB V1.0 ${line.separator}SET CLASSPATH=;</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.cmd" append="true">.\lib\commons-logging.jar;</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.cmd" append="true">.\lib\${packet-file-name}</echo>
+		<echo file="${deploy.dir}/ProcessorJOB_V1.0.cmd" append="true">${line.separator}java vn.paytech.processors.MainProcessor</echo>
+	</target>
+</project>

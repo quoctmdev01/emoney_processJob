@@ -1,0 +1,217 @@
+package vn.paytech.connect;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+
+import com.sun.jersey.api.client.Client;
+import com.sun.jersey.api.client.ClientResponse;
+import com.sun.jersey.api.client.WebResource;
+import com.sun.jersey.core.util.MultivaluedMapImpl;
+
+import vn.paytech.commons.LogType;
+import vn.paytech.commons.Suggest;
+import vn.paytech.config.MainConfig;
+import vn.paytech.entities.Transaction;
+import vn.paytech.utilities.FileLogger;
+import vn.paytech.utilities.MD5;
+
+public class MainAPI {
+	
+	public static String getTimeNow(){
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss");
+		return format.format(new Date());
+	}
+	
+	public static String queryTransaction(Transaction trans) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"QUERY_TRANSACTIONS");
+			values.add("accountId", 	trans.getAccountId());
+			values.add("partnerId", 	trans.getPartnerId());
+			values.add("orderId", 		trans.getOrderId());
+			values.add("transactionId", trans.getTransactionId());
+			values.add("status", 		trans.getStatus());
+			values.add("reason", 		"PendingJOB");
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(trans.getReferenceId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		trans.getReferenceId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			trans.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			trans.setReason("HTTP Status: " + response.getStatus());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON: " + jsonResponse);
+		FileLogger.log(">> RECEIVE: [referenceId: "+trans.getReferenceId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Code: " + code);
+			System.out.println(">> Message: " + message);
+			
+			//	DO NOTHING
+			result = Suggest.SUCCESS;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		return result;	
+	}
+	
+	public static String inquiryTransaction(Transaction trans) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"INQUIRY_TRANSACTIONS");
+			values.add("accountId", 	trans.getAccountId());
+			values.add("partnerId", 	trans.getPartnerId());
+			values.add("orderId", 		trans.getOrderId());
+			values.add("transactionId", trans.getTransactionId());
+			// values.add("status", 		trans.getStatus());
+			// values.add("reason", 		"PendingJOB");
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(trans.getReferenceId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		trans.getReferenceId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			trans.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			trans.setReason("HTTP Status: " + response.getStatus());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON: " + jsonResponse);
+		FileLogger.log(">> RECEIVE: [referenceId: "+trans.getReferenceId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Code: " + code);
+			System.out.println(">> Message: " + message);
+			
+			//	DO NOTHING
+			result = Suggest.SUCCESS;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		return result;	
+	}
+	
+	public static String retryTransaction(Transaction trans) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"RETRY_TRANSACTIONS");
+			values.add("accountId", 	trans.getAccountId());
+			values.add("partnerId", 	trans.getPartnerId());
+			values.add("orderId", 		trans.getOrderId());
+			values.add("transactionId", trans.getTransactionId());
+			// values.add("status", 		trans.getStatus());
+			// values.add("reason", 		"PendingJOB");
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(trans.getReferenceId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		trans.getReferenceId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			trans.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			trans.setReason("HTTP Status: " + response.getStatus());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON: " + jsonResponse);
+		FileLogger.log(">> RECEIVE: [referenceId: "+trans.getReferenceId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Code: " + code);
+			System.out.println(">> Message: " + message);
+			
+			//	DO NOTHING
+			result = Suggest.SUCCESS;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		return result;	
+	}
+	
+}

@@ -1,0 +1,62 @@
+package vn.paytech.processors;
+
+import java.util.TimeZone;
+
+import vn.paytech.config.DBConfig;
+import vn.paytech.config.MainConfig;
+import vn.paytech.utilities.Classloader;
+
+
+public class MainProcessor {
+	
+	public static boolean 	isRunning 	= 	true;
+
+	public void loadConfig() {
+		try {
+			DBConfig.loadProperties();
+			MainConfig.shareInstance().loadProperties();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public void start(){
+		
+		try {
+			System.out.println("------------------------------------------------------");
+			System.out.println(">> PAYTECH ProcessorJOB is starting up ...");
+			TimeZone.setDefault(TimeZone.getTimeZone("Asia/Bangkok"));
+			//
+			KeywordProcessor.shareInstance().start();			
+			ReloadProcessor.shareInstance().start();
+			REQProcessor.shareInstance().start();
+			RCKProcessor.shareInstance().start();
+			RYTProcessor.shareInstance().start();
+			while(true){
+				if(
+					(ReloadProcessor.shareInstance().isAlive() == false) &&
+					(REQProcessor.shareInstance().isAlive() == false) &&
+					(RCKProcessor.shareInstance().isAlive() == false) &&
+					(RYTProcessor.shareInstance().isAlive() == false)
+				)
+					break;
+				else
+					Thread.sleep(1000);
+			}
+			System.out.println("-------------------------------------------------------------");
+			System.out.println(">> PAYTECH ProcessorJOB was stopped working ...");
+			System.out.println(">> Quit in 3s ...");
+			Thread.sleep(3000);
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	public static void main(String[] args) {
+		Classloader.loadLib();
+		MainProcessor mainControl = new MainProcessor();
+		mainControl.start();
+	}
+
+}

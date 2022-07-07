@@ -1,0 +1,188 @@
+package vn.paytech.config;
+
+import java.util.ArrayList;
+
+import org.jpos.iso.ISOException;
+import org.jpos.iso.packager.GenericPackager;
+
+import vn.paytech.config.MainConfig;
+import vn.paytech.utilities.BaseConfig;
+
+public class MainConfig extends BaseConfig {
+	
+	private final static String CONFIG_PATH 	= "config/application.cfg";
+	public final static String kCoreByteCharset = "US-ASCII";
+	public final static String TELCO 			= "VMS";
+	//
+	public static String 	REDIS_HOST 					= 	"";
+	public static String 	REDIS_PASSWORD				= 	"";
+	public static int 		REDIS_AUTH 					= 	0;
+	public static int 		REDIS_PORT 					= 	6379;
+	public static int 		REDIS_DB 					= 	0;
+	public static int 		REDIS_TIMEOUT				= 	60;
+	//
+	public static ArrayList<String> ALERT_PHONE_RECEIVERS = new ArrayList<String>();
+	public static ArrayList<String> ALERT_EMAIL_RECEIVERS = new ArrayList<String>();
+	public static ArrayList<String> ALERT_EMAIL_PRIVATES  = new ArrayList<String>();
+	public static String 	ALERT_USER 					= 	"";
+	public static String 	ALERT_NAME					= 	"";
+	public static String 	ALERT_PASS 					= 	"";
+	public static String 	ALERT_HOST 					= 	"";
+	public static String 	ALERT_PORT 					= 	"";
+	//
+	public static int 		DEBUG_CONSOLE 				= 	1;
+	public static int 		DEBUG_FILE 					= 	1;
+	public static int 		DEPLOY 						= 	0;
+
+	//
+	public static ArrayList<String> list_axis_fault_fail_msgs = new ArrayList<String>();
+	public static int 		MAX_ROUND_PROCESS			= 	1;
+	public static int 		MAX_THREAD_PROCESS			= 	1;
+	public static int 		IS_RUNNING 					= 	1;
+	//
+	public static String 	ECOLLECT_MAIN_URL			= 	"";
+	public static int 		ECOLLECT_MAIN_TIMEOUT		=	60;
+	public static String 	CLIENT_ID					= 	"";
+	public static String 	CLIENT_KEY					= 	"";
+	//
+	public static int 		TIME_LOAD_REQUESTS			=	30;
+	public static int 		MAX_REQUEST_LOAD			=	10000;
+	public static int 		LIMIT_TIMEOUT_REQUEST		=	1440;
+	//
+	public static int 		TIME_RELOAD_CONFIG			=	30;
+	public static int 		TIME_LOAD_TRANSACTION		=	30;
+	public static int 		TIME_RELOAD_TRANSACTION		=	10;
+	public static int 		TIME_DELAY_PER_TRANSACTION	=	30;
+	public static int 		MAX_TRANSACTION_LOAD		=	1000;
+	//
+	public static int 		ALLOW_REQ_PROCESSOR			=	1;
+	public static int 		ALLOW_RCK_PROCESSOR			=	1;
+	public static int 		ALLOW_RYT_PROCESSOR			=	1;
+	//
+	public static int 		LIMIT_NUMBER_REQ_PROCESS	=	1;
+	public static int 		LIMIT_NUMBER_RCK_PROCESS	=	1;
+	public static int 		LIMIT_NUMBER_RYT_PROCESS	=	1;
+	//
+	public static int 		MAX_ROUND_REQ_PROCESS		=	100;
+	public static int 		MAX_THREAD_REQ_PROCESS		=	10;
+	public static int 		MAX_ROUND_RCK_PROCESS		=	100;
+	public static int 		MAX_THREAD_RCK_PROCESS		=	10;
+	public static int 		MAX_ROUND_RYT_PROCESS		=	100;
+	public static int 		MAX_THREAD_RYT_PROCESS		=	10;
+	
+	//
+	@Override
+	protected void getAllParas() {
+		
+		
+		TIME_LOAD_REQUESTS 			= getInt("TIME_LOAD_REQUESTS", 				TIME_LOAD_REQUESTS);
+		MAX_REQUEST_LOAD 			= getInt("MAX_REQUEST_LOAD", 				MAX_REQUEST_LOAD);
+		LIMIT_TIMEOUT_REQUEST 		= getInt("LIMIT_TIMEOUT_REQUEST", 			LIMIT_TIMEOUT_REQUEST);
+		//
+		ECOLLECT_MAIN_URL 			= properties.getProperty("ECOLLECT_MAIN_URL", 		ECOLLECT_MAIN_URL).trim();
+		ECOLLECT_MAIN_TIMEOUT 		= getInt("ECOLLECT_MAIN_TIMEOUT", 					ECOLLECT_MAIN_TIMEOUT);
+		CLIENT_ID 					= properties.getProperty("CLIENT_ID", 		CLIENT_ID).trim();
+		CLIENT_KEY 					= properties.getProperty("CLIENT_KEY", 		CLIENT_KEY).trim();
+		//
+		TIME_LOAD_TRANSACTION 		= getInt("TIME_LOAD_TRANSACTION", 			TIME_LOAD_TRANSACTION);
+		TIME_RELOAD_TRANSACTION 	= getInt("TIME_RELOAD_TRANSACTION", 		TIME_RELOAD_TRANSACTION);
+		TIME_DELAY_PER_TRANSACTION 	= getInt("TIME_DELAY_PER_TRANSACTION", 		TIME_DELAY_PER_TRANSACTION);
+		MAX_TRANSACTION_LOAD 		= getInt("MAX_TRANSACTION_LOAD", 			MAX_TRANSACTION_LOAD);
+		//
+		LIMIT_NUMBER_REQ_PROCESS 	= getInt("LIMIT_NUMBER_REQ_PROCESS", 		LIMIT_NUMBER_REQ_PROCESS);
+		LIMIT_NUMBER_RCK_PROCESS 	= getInt("LIMIT_NUMBER_RCK_PROCESS", 		LIMIT_NUMBER_RCK_PROCESS);
+		LIMIT_NUMBER_RYT_PROCESS 	= getInt("LIMIT_NUMBER_RYT_PROCESS", 		LIMIT_NUMBER_RYT_PROCESS);
+		//
+		ALLOW_REQ_PROCESSOR 		= getInt("ALLOW_REQ_PROCESSOR", 			ALLOW_REQ_PROCESSOR);
+		ALLOW_RCK_PROCESSOR 		= getInt("ALLOW_RCK_PROCESSOR", 			ALLOW_RCK_PROCESSOR);
+		ALLOW_RYT_PROCESSOR 		= getInt("ALLOW_RYT_PROCESSOR", 			ALLOW_RYT_PROCESSOR);
+		//
+		MAX_ROUND_REQ_PROCESS 		= getInt("MAX_ROUND_REQ_PROCESS", 			MAX_ROUND_REQ_PROCESS);
+		MAX_THREAD_REQ_PROCESS 		= getInt("MAX_THREAD_REQ_PROCESS", 			MAX_THREAD_REQ_PROCESS);
+		MAX_ROUND_RCK_PROCESS 		= getInt("MAX_ROUND_RCK_PROCESS", 			MAX_ROUND_RCK_PROCESS);
+		MAX_THREAD_RCK_PROCESS 		= getInt("MAX_THREAD_RCK_PROCESS", 			MAX_THREAD_RCK_PROCESS);
+		MAX_ROUND_RYT_PROCESS 		= getInt("MAX_ROUND_RYT_PROCESS", 			MAX_ROUND_RYT_PROCESS);
+		MAX_THREAD_RYT_PROCESS 		= getInt("MAX_THREAD_RYT_PROCESS", 			MAX_THREAD_RYT_PROCESS);
+		//
+		MAX_ROUND_PROCESS 			= getInt("MAX_ROUND_PROCESS", 				MAX_ROUND_PROCESS);
+		MAX_THREAD_PROCESS 			= getInt("MAX_THREAD_PROCESS", 				MAX_THREAD_PROCESS);
+		TIME_RELOAD_CONFIG 			= getInt("TIME_RELOAD_CONFIG", 				TIME_RELOAD_CONFIG);
+		IS_RUNNING 					= getInt("IS_RUNNING", 						IS_RUNNING);
+		//
+		REDIS_HOST 					= properties.getProperty("REDIS_HOST", 		REDIS_HOST).trim();
+		REDIS_PASSWORD 				= properties.getProperty("REDIS_PASSWORD", 	REDIS_PASSWORD).trim();
+		REDIS_PORT	 				= getInt("REDIS_PORT", 						REDIS_PORT);
+		REDIS_AUTH	 				= getInt("REDIS_AUTH", 						REDIS_AUTH);
+		REDIS_DB	 				= getInt("REDIS_DB", 						REDIS_DB);
+		REDIS_TIMEOUT 				= getInt("REDIS_TIMEOUT", 					REDIS_TIMEOUT);
+		//
+		DEBUG_CONSOLE 				= getInt("DEBUG_CONSOLE", 					DEBUG_CONSOLE);
+		DEBUG_FILE 					= getInt("DEBUG_FILE", 						DEBUG_FILE);
+		DEPLOY 						= getInt("DEPLOY", 							DEPLOY);
+		//
+		ALERT_PHONE_RECEIVERS 		= getList("ALERT_PHONE_RECEIVERS");
+		ALERT_EMAIL_RECEIVERS 		= getList("ALERT_EMAIL_RECEIVERS"); // ALERT_EMAIL_PRIVATES
+		ALERT_EMAIL_PRIVATES 		= getList("ALERT_EMAIL_PRIVATES"); // ALERT_EMAIL_PRIVATES
+		ALERT_USER 					= properties.getProperty("ALERT_USER", 		ALERT_USER).trim();
+		ALERT_NAME 					= properties.getProperty("ALERT_NAME", 		ALERT_NAME).trim();
+		ALERT_PASS 					= properties.getProperty("ALERT_PASS", 		ALERT_PASS).trim();
+		ALERT_HOST 					= properties.getProperty("ALERT_HOST", 		ALERT_HOST).trim();
+		ALERT_PORT 					= properties.getProperty("ALERT_PORT", 		ALERT_PORT).trim();
+		//
+		list_axis_fault_fail_msgs 	= getList("list_axis_fault_fail_msgs");
+	}
+	
+	public static boolean recognizeAxisFaultIsFail(Exception e) {
+		try {
+			if (e == null || e.getMessage() == null)
+				return false;
+			if (list_axis_fault_fail_msgs == null
+					|| list_axis_fault_fail_msgs.size() == 0) {
+				if (e.getMessage().toLowerCase().contains("connection refused")
+						|| e.getMessage().toLowerCase().contains("not found")
+						|| e.getMessage().toLowerCase()
+								.contains("internal server error")) {
+					return true;
+				}
+			} else {
+				for (int i = 0; i < list_axis_fault_fail_msgs.size(); i++) {
+					if (e.getMessage().contains(list_axis_fault_fail_msgs.get(i)))
+						return true;
+				}
+			}
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+		return false;
+	}
+
+	protected static String kCorePathISO87 = "./config/iso87ascii.xml";
+	protected static GenericPackager _packager = null;
+
+	public static GenericPackager getPackager() throws ISOException {
+		if (_packager == null) {
+			_packager = new GenericPackager(kCorePathISO87);
+		}
+		return _packager;
+	}
+
+	/***************************** FOR INIT CLASS *****************************/
+	public MainConfig(String configPath) {
+		super(configPath);
+		_shareInstance = this;
+	}
+
+	private static MainConfig _shareInstance = null;
+
+	public static MainConfig shareInstance() {
+		if (_shareInstance == null) {
+			new MainConfig(CONFIG_PATH);
+		}
+		return _shareInstance;
+	}
+
+	static {
+		MainConfig.shareInstance();
+	}
+
+}
