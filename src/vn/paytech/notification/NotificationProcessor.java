@@ -1,7 +1,10 @@
 package vn.paytech.notification;
 
+import vn.paytech.commons.LogType;
+import vn.paytech.utilities.FileLogger;
+
 public class NotificationProcessor extends Thread {
-	private String title = "[NH_Centers] Cảnh báo";
+	private String title = "[ProcessorJOB] Cảnh báo";
 	private String sms;
 	public NotificationProcessor(String title, String sms) {
 		this.title = title;
@@ -20,7 +23,9 @@ public class NotificationProcessor extends Thread {
 	private void pushNotify() {
 		try {
 			System.out.println(">> SMS: " + sms);
-			Gmail.send(title, sms);
+			
+			FileLogger.log("[titel: "+title+" | content: "+sms+"]", LogType.EMAIL);
+			// Gmail.send(title, sms);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

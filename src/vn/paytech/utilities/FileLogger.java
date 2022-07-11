@@ -93,9 +93,9 @@ public class FileLogger {
 				LOG_FOLDER = "EXECUTE";
 				file_name = "Execute";
 				break;
-			case LogType.AGENT:			
-				LOG_FOLDER = "AGENT";
-				file_name = "Agent";
+			case LogType.EMAIL:			
+				LOG_FOLDER = "EMAIL";
+				file_name = "Email";
 				break;
 			case LogType.REGION:			
 				LOG_FOLDER = "REGION";
