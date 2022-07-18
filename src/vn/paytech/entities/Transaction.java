@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 
 public class Transaction {
 
-	
 	String	transactionId;
 	String	orderId;
 	String 	refer;

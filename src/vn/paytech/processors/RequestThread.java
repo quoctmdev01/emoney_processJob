@@ -1,5 +1,6 @@
 package vn.paytech.processors;
 
+import java.util.Hashtable;
 import java.util.UUID;
 
 import vn.paytech.commons.LogType;

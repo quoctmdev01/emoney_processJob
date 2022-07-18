@@ -2,6 +2,7 @@ package vn.paytech.connect;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Hashtable;
 
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -20,11 +21,20 @@ import vn.paytech.utilities.MD5;
 
 public class MainAPI {
 	
+	protected static Hashtable<String, Long> CHANNELS = new Hashtable<String, Long>();
+	
 	public static String getTimeNow(){
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss");
 		return format.format(new Date());
 	}
 	
+	public static Hashtable<String, Long> getCHANNELS() {
+		return CHANNELS;
+	}
+	public static void setCHANNELS(Hashtable<String, Long> cHANNELS) {
+		CHANNELS = cHANNELS;
+	}
+
 	public static String queryTransaction(Transaction trans) {
 		
 		String result	= Suggest.SYSTEM_BUSY;
@@ -77,6 +87,24 @@ public class MainAPI {
 			//
 			System.out.println(">> Code: " + code);
 			System.out.println(">> Message: " + message);
+			
+			
+			//	Mapping for 409 
+			if(code.equalsIgnoreCase("SUC")) {
+				
+				JSONObject xTrans 			= 	(JSONObject) new JSONParser().parse(x.get("transaction").toString());
+				String 	providerCode 		=	xTrans.get("providerCode").toString();
+				String	providerMessage		= 	xTrans.get("providerMessage").toString();
+				String 	target				=	xTrans.get("target").toString();
+				//
+				System.out.println(">> ProviderCode: " + providerCode);
+				System.out.println(">> ProviderMessage: " + providerMessage);
+				//
+				if(MainConfig.CHANNEL_LOCKED_CODES.contains("["+providerCode+"]")) {
+					CHANNELS.put(target.substring(0, 4), (new Date()).getTime());
+				}
+				//	else expired time	
+			}
 			
 			//	DO NOTHING
 			result = Suggest.SUCCESS;

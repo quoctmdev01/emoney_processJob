@@ -6,6 +6,7 @@ import java.util.Hashtable;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
+import vn.paytech.connect.MainAPI;
 import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
@@ -50,7 +51,11 @@ public class RYTProcessor extends Thread {
 					
 							if(i >= MainConfig.MAX_THREAD_RYT_PROCESS) break;
 							if(TEMP.containsKey(trans.getTransactionId())) continue;
-							//
+							//	CHANNEL LOCKED
+							String channel	=	trans.getTarget().substring(0, 4);
+							if(MainAPI.getCHANNELS().containsKey(channel)) {
+								if((new Date()).getTime() - MainAPI.getCHANNELS().get(channel) <= MainConfig.CHANNEL_LOCKED_DELAY * 1000) continue;
+							}
 							RequestThread newRequest = new RequestThread(trans);
 							requests.add(newRequest);
 							TEMP.put(trans.getTransactionId(), "1");
