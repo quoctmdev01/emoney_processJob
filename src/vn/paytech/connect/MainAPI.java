@@ -232,6 +232,23 @@ public class MainAPI {
 			System.out.println(">> Code: " + code);
 			System.out.println(">> Message: " + message);
 			
+			//	Mapping for 409 
+			if(code.equalsIgnoreCase("SUC")) {
+				
+				JSONObject xTrans 			= 	(JSONObject) new JSONParser().parse(x.get("transaction").toString());
+				String 	providerCode 		=	xTrans.get("providerCode").toString();
+				String	providerMessage		= 	xTrans.get("providerMessage").toString();
+				String 	target				=	xTrans.get("target").toString();
+				//
+				System.out.println(">> ProviderCode: " + providerCode);
+				System.out.println(">> ProviderMessage: " + providerMessage);
+				//
+				if(MainConfig.CHANNEL_LOCKED_CODES.contains("["+providerCode+"]")) {
+					CHANNELS.put(target.substring(0, 4), (new Date()).getTime());
+				}
+				//	else expired time	
+			}
+			
 			//	DO NOTHING
 			result = Suggest.SUCCESS;
 			
