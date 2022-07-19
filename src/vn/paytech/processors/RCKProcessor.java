@@ -51,12 +51,12 @@ public class RCKProcessor extends Thread {
 					
 							if(i >= MainConfig.MAX_THREAD_RCK_PROCESS) break;
 							if(TEMP.containsKey(trans.getTransactionId())) continue;
-							//	CHANNEL LOCKED
-							String channel	=	trans.getTarget().substring(0, 4);
-							if(MainAPI.getCHANNELS().containsKey(channel)) {
-								if((new Date()).getTime() - MainAPI.getCHANNELS().get(channel) <= MainConfig.CHANNEL_LOCKED_DELAY * 1000) continue;
-							}
-							//
+//							//	CHANNEL LOCKED
+//							String channel	=	trans.getTarget().substring(0, 4);
+//							if(MainAPI.getCHANNELS().containsKey(channel)) {
+//								if((new Date()).getTime() - MainAPI.getCHANNELS().get(channel) <= MainConfig.CHANNEL_LOCKED_DELAY * 1000) continue;
+//							}
+//							//
 							RequestThread newRequest = new RequestThread(trans);
 							requests.add(newRequest);
 							TEMP.put(trans.getTransactionId(), "1");
