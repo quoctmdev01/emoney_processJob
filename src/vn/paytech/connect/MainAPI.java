@@ -259,4 +259,84 @@ public class MainAPI {
 		return result;	
 	}
 	
+	public static String reverseTransaction(Transaction trans) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"CONFIRM_REVERSES");
+			values.add("accountId", 	trans.getAccountId());
+			values.add("partnerId", 	trans.getPartnerId());
+			values.add("orderId", 		trans.getOrderId());
+			values.add("transactionId", trans.getTransactionId());
+			values.add("status", 		"REC");
+			values.add("reason", 		"Hoàn trả tự động");
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(trans.getReferenceId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		trans.getReferenceId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			trans.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			trans.setReason("HTTP Status: " + response.getStatus());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON: " + jsonResponse);
+		FileLogger.log(">> RECEIVE: [referenceId: "+trans.getReferenceId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Code: " + code);
+			System.out.println(">> Message: " + message);
+			
+//			//	Mapping for 409 
+//			if(code.equalsIgnoreCase("SUC")) {
+//				
+//				JSONObject xTrans 			= 	(JSONObject) new JSONParser().parse(x.get("transaction").toString());
+//				String 	providerCode 		=	xTrans.get("providerCode").toString();
+//				String	providerMessage		= 	xTrans.get("providerMessage").toString();
+//				String 	target				=	xTrans.get("target").toString();
+//				//
+//				System.out.println(">> ProviderCode: " + providerCode);
+//				System.out.println(">> ProviderMessage: " + providerMessage);
+//				//
+//				if(MainConfig.CHANNEL_LOCKED_CODES.contains("["+providerCode+"]")) {
+//					CHANNELS.put(target.substring(0, 4), (new Date()).getTime());
+//				}
+//				//	else expired time	
+//			}
+			
+			//	DO NOTHING
+			result = Suggest.SUCCESS;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		return result;	
+	}
+	
 }

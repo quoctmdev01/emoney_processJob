@@ -32,12 +32,14 @@ public class MainProcessor {
 			REQProcessor.shareInstance().start();
 			RCKProcessor.shareInstance().start();
 			RYTProcessor.shareInstance().start();
+			REVProcessor.shareInstance().start();
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
 					(REQProcessor.shareInstance().isAlive() == false) &&
 					(RCKProcessor.shareInstance().isAlive() == false) &&
-					(RYTProcessor.shareInstance().isAlive() == false)
+					(RYTProcessor.shareInstance().isAlive() == false) &&
+					(REVProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else

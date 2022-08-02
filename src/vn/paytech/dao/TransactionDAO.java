@@ -77,6 +77,10 @@ public class TransactionDAO extends BaseDAO{
 				replace_status 	= "STATUS = 'RYT'";
 				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
 			}
+			else if(status.equalsIgnoreCase("REV")) {
+				replace_status 	= "STATUS = 'REV'";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
+			}
 			String sql = "SELECT * FROM TBL_TRANSACTIONS WHERE "+replace_status+" AND "+replace_count+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_PER_TRANSACTION+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_TRANSACTION_LOAD;
 			
 			// System.out.println(">> SQL: " + sql);
@@ -116,6 +120,7 @@ public class TransactionDAO extends BaseDAO{
 					trans.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
 					trans.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
 					trans.setReverseAmount(rs.getLong("REVERSE_AMOUNT"));
+					trans.setPriority(rs.getInt("PRIORITY"));
 					trans.setReloadCount(rs.getInt("RELOAD_COUNT"));
 					trans.setReloadTime(rs.getTimestamp("RELOAD_TIME").getTime());
 					//

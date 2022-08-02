@@ -55,6 +55,13 @@ public class RequestThread extends Thread {
 				FileLogger.log(">> RETRY - Response: [referenceId: "+trans.getReferenceId()+" | "+result+"]", LogType.MAIN);
 			}
 			
+			//	REV
+			else if(trans.getStatus().equalsIgnoreCase("REV")) {
+				FileLogger.log(">> REVERSE - Request: ["+trans.toJSON()+"]", LogType.MAIN);
+				String result = MainAPI.reverseTransaction(trans);
+				FileLogger.log(">> REVERSE - Response: [referenceId: "+trans.getReferenceId()+" | "+result+"]", LogType.MAIN);
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 			FileLogger.log(e, LogType.ERROR);

@@ -53,7 +53,7 @@ public class REQProcessor extends Thread {
 							if(TEMP.containsKey(trans.getTransactionId())) continue;
 							//	CHANNEL LOCKED
 							String channel	=	trans.getTarget().substring(0, 4);
-							if(MainAPI.getCHANNELS().containsKey(channel)) {
+							if(MainAPI.getCHANNELS().containsKey(channel) && trans.getPriority() >= 0) {
 								if((new Date()).getTime() - MainAPI.getCHANNELS().get(channel) <= MainConfig.CHANNEL_LOCKED_DELAY * 1000) continue;
 							}
 							//

@@ -34,6 +34,8 @@ public class Transaction {
 	int		reloadCount		=	0;
 	long	reloadTime		=	0;
 	//
+	int		priority		=	0;
+	//
 	public String getTransactionId() {
 		return transactionId;
 	}
@@ -171,6 +173,12 @@ public class Transaction {
 	}
 	public void setReferenceId(String referenceId) {
 		this.referenceId = referenceId;
+	}
+	public int getPriority() {
+		return priority;
+	}
+	public void setPriority(int priority) {
+		this.priority = priority;
 	}
 	public String toJSON() {
 		String json = "";
