@@ -37,23 +37,31 @@ public class ErrorCode {
 	//
 	public static final String 	NOT_ENOUGH_MONEY		= 	"NOT_ENOUGH_MONEY";
 	
+	public static enum StatusReward {
+		PEN,SUC,APP,FAIL
+
+	}
 	
+	public static enum Type {
+		AIRTIME
+
+	}
 	
 	
 }
 
-//# 00 - 09:	mã lỗi trạng thái giao dịch
+//# 00 - 09:	mÃ£ lá»—i tráº¡ng thÃ¡i giao dá»‹ch
 //SUCCESS						=	00
 //FAIL							=	01
 //PENDING						=	02
 //
-//# 10 - 20:	mã lỗi trạng thái tài khoản đối tác
+//# 10 - 20:	mÃ£ lá»—i tráº¡ng thÃ¡i tÃ i khoáº£n Ä‘á»‘i tÃ¡c
 //INVALID_PARTNER_NAME		=	09
 //INVALID_PARTNER_NAME		=	10
 //INVALID_IP					=	11
 //INVALID_SIGN				=	12
 //
-//# 21 - 50:	mã lỗi trạng thái dữ liệu truyền nhận
+//# 21 - 50:	mÃ£ lá»—i tráº¡ng thÃ¡i dá»¯ liá»‡u truyá»�n nháº­n
 //INVALID_REQUEST_ID		=	21
 //REQUEST_ID_WAS_EXIST		=	22
 //REQUEST_ID_NOT_EXIST		=	23

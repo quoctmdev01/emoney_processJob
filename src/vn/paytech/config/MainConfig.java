@@ -77,6 +77,24 @@ public class MainConfig extends BaseConfig {
 	public static int		CHANNEL_LOCKED_DELAY		=	300;
 	public static String 	CHANNEL_LOCKED_CODES		= 	"[409][409]";
 	
+	//
+	public static String    MYPOINT_URL					=	"";
+	public static String    MYPOINT_API_USER			=	"";
+	public static String    MYPOINT_API_PASS			=	"";
+	public static int		MYPOINT_TIMEOUT				=	60;
+	public static int 		TIME_RELOAD_SCAN_REWARD		=	30;
+	public static int 		TIME_RELOAD_REWARD			=	300;
+	public static String    DAY_START_REWARD			=   "";
+	public static int 		ALLOW_SCAN_PROCESSOR		=	1;
+	public static int 		ALLOW_REWARD_PROCESSOR		=	1;
+	public static int 		TIME_RETRY					=	1;
+	public static String    PRODUCT_ID					=	"";
+	public static String    SOURCE						=	"";
+	public static int 		MAX_ROUND_SCAN_PROCESS		=	100;
+	public static int 		MAX_THREAD_SCAN_PROCESS		=	100;
+	public static int 		MAX_ROUND_REWARD_PROCESS	=	100;
+	public static int 		MAX_THREAD_REWARD_PROCESS	=	100;
+	
 
 	//
 	@Override
@@ -144,7 +162,24 @@ public class MainConfig extends BaseConfig {
 		ALERT_PORT 					= properties.getProperty("ALERT_PORT", 		ALERT_PORT).trim();
 		//
 		list_axis_fault_fail_msgs 	= getList("list_axis_fault_fail_msgs");
-	}
+		//
+		MYPOINT_URL 				= properties.getProperty("MYPOINT_URL", 		MYPOINT_URL).trim();
+		MYPOINT_API_USER 			= properties.getProperty("MYPOINT_API_USER", 	MYPOINT_URL).trim();
+		MYPOINT_API_PASS 			= properties.getProperty("MYPOINT_API_PASS", 	MYPOINT_API_PASS).trim();
+		MYPOINT_TIMEOUT 			= getInt("MYPOINT_TIMEOUT", 					MYPOINT_TIMEOUT);
+		TIME_RELOAD_SCAN_REWARD		= getInt("TIME_RELOAD_SCAN_REWARD", 			TIME_RELOAD_SCAN_REWARD);
+		DAY_START_REWARD			= properties.getProperty("DAY_START_REWARD", 	DAY_START_REWARD).trim();
+		ALLOW_SCAN_PROCESSOR		= getInt("ALLOW_SCAN_PROCESSOR", 				ALLOW_SCAN_PROCESSOR);
+		ALLOW_REWARD_PROCESSOR		= getInt("ALLOW_REWARD_PROCESSOR", 				ALLOW_REWARD_PROCESSOR);
+		TIME_RETRY					= getInt("TIME_RETRY", 				     		TIME_RETRY);
+		PRODUCT_ID					= properties.getProperty("PRODUCT_ID", 			PRODUCT_ID).trim();
+		TIME_RELOAD_REWARD			= getInt("TIME_RELOAD_REWARD", 					TIME_RELOAD_REWARD);
+		SOURCE						= properties.getProperty("SOURCE", 				SOURCE).trim();
+		MAX_ROUND_SCAN_PROCESS		= getInt("MAX_ROUND_SCAN_PROCESS", 				MAX_ROUND_SCAN_PROCESS);
+		MAX_THREAD_SCAN_PROCESS		= getInt("MAX_THREAD_SCAN_PROCESS", 			MAX_THREAD_SCAN_PROCESS);
+		MAX_ROUND_REWARD_PROCESS	= getInt("MAX_ROUND_REWARD_PROCESS", 			MAX_ROUND_REWARD_PROCESS);
+		MAX_THREAD_REWARD_PROCESS	= getInt("MAX_THREAD_REWARD_PROCESS", 			MAX_THREAD_REWARD_PROCESS);
+	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {
 		try {

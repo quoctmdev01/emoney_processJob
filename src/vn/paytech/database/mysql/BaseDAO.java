@@ -46,6 +46,25 @@ public class BaseDAO {
 			e.printStackTrace();
 		}
 	}
+	
+	public static void releaseConnection(Connection conn, PreparedStatement statement, ResultSet rs){
+		try{
+			try{
+				if (rs != null)
+					rs.close();
+			} catch (Exception e) {
+			}
+			try{
+				if (statement != null)
+					statement.close();
+			} catch (Exception e) {
+			}
+			if (conn != null)
+				DbPool.releaseConnection(conn);
+		}catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
 	public static long getDBSysDate(){
 		Connection conn = null;

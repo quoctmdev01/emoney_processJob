@@ -2,6 +2,7 @@ package vn.paytech.dao;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -88,6 +89,80 @@ public class TransactionDAO extends BaseDAO{
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
 			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					Transaction trans	=	new Transaction();
+					//
+					trans.setTransactionId(rs.getString("TRANSACTION_ID"));
+					trans.setOrderId(rs.getString("ORDER_ID"));
+					trans.setRefer(rs.getString("REFER"));
+					trans.setAccountId(rs.getString("ACCOUNT_ID"));
+					trans.setPartnerId(rs.getString("PARTNER_ID"));
+					//
+					trans.setProviderId(rs.getString("PROVIDER_ID"));
+					trans.setProductId(rs.getString("PRODUCT_ID"));
+					trans.setType(rs.getString("TYPE"));
+					try {
+						trans.setTarget(rs.getString("TARGET"));
+					} catch (Exception e) {
+					}
+					trans.setAmount(rs.getLong("AMOUNT"));
+					trans.setQuantity(rs.getLong("QUANTITY"));
+					//
+					trans.setFix(rs.getDouble("FIX"));
+					trans.setRate(rs.getDouble("RATE"));
+					trans.setStatus(rs.getString("STATUS"));
+					try {
+						trans.setMessage(rs.getString("MESSAGE"));
+						trans.setReason(rs.getString("REASON"));
+					} catch (Exception e) {
+					}
+					//
+					trans.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
+					trans.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
+					trans.setReverseAmount(rs.getLong("REVERSE_AMOUNT"));
+					trans.setPriority(rs.getInt("PRIORITY"));
+					trans.setReloadCount(rs.getInt("RELOAD_COUNT"));
+					trans.setReloadTime(rs.getTimestamp("RELOAD_TIME").getTime());
+					//
+					transactions.add(trans);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return transactions;
+	}
+	
+	public static ArrayList<Transaction> getTransactionsToReward(String status, String type) {
+		
+		ArrayList<Transaction> transactions = new ArrayList<Transaction>();
+		Connection conn = null;
+		PreparedStatement command = null;
+		ResultSet rs = null;
+		try {
+			StringBuilder sql = new StringBuilder();
+			sql.append("SELECT * FROM TBL_TRANSACTIONS WHERE 1=1 ");
+			sql.append("AND TYPE   				=   ? ");
+			sql.append("AND STATUS  			=   ? ");
+			sql.append("AND DATE(CREATED_TIME)  =   DATE(NOW()) ");
+			sql.append("AND TRANSACTION_ID  NOT IN  (SELECT TRANSACTION_ID FROM TBL_MYPOINT_REWARDS) ");
+			sql.append("AND PRODUCT_ID 		    IN  (?)");
+					
+			conn = getConnection();
+			command = conn.prepareStatement(sql.toString());
+			command.setString(1, type);
+			command.setString(2, status);
+			command.setString(3, MainConfig.PRODUCT_ID);
+			command.execute();
+			
+			rs = command.executeQuery();
 			while (rs.next()) {
 				try {
 					Transaction trans	=	new Transaction();

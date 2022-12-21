@@ -7,7 +7,10 @@
 package vn.paytech.utilities;
 
 import java.sql.Timestamp;
+import java.util.Calendar;
 import java.util.Date;
+
+import vn.paytech.config.MainConfig;
 
 public class DateTimeTool {
 	
@@ -122,6 +125,25 @@ public class DateTimeTool {
 	 * @param args
 	 *            the arguments
 	 */
+	
+	public static boolean isStartRewardMypoint() {
+		String lstDate = MainConfig.DAY_START_REWARD;
+		String[] lst = lstDate.split(",");
+
+		Calendar calendar = Calendar.getInstance();
+		int dayNow = calendar.get(Calendar.DATE);
+
+		try {
+			for (int i = 0; i < lst.length; i++) {
+				if (dayNow == Integer.parseInt(lst[i]))
+					return true;
+			}
+		} catch (Exception e) {
+			return false;
+		}
+		return false;
+	}
+
 	public static void main(String[] args) {
 		System.out.println(getCurrentTime());
 		System.out.println(getCurrentHour());

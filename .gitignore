@@ -4,3 +4,7 @@ config/application.cfg
 ProcessorJOB_V1.0/config/database.cfg
 config/database.cfg
 bin/
+
+.settings
+log/
+.classpath

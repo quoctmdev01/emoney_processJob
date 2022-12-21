@@ -4,6 +4,8 @@ import java.util.TimeZone;
 
 import vn.paytech.config.DBConfig;
 import vn.paytech.config.MainConfig;
+import vn.paytech.processors.mypoint.RewardProcessor;
+import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.utilities.Classloader;
 
 
@@ -33,13 +35,18 @@ public class MainProcessor {
 			RCKProcessor.shareInstance().start();
 			RYTProcessor.shareInstance().start();
 			REVProcessor.shareInstance().start();
+			// Mypoint
+			ScanProcessor.shareInstance().start();
+			RewardProcessor.shareInstance().start();
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
 					(REQProcessor.shareInstance().isAlive() == false) &&
 					(RCKProcessor.shareInstance().isAlive() == false) &&
 					(RYTProcessor.shareInstance().isAlive() == false) &&
-					(REVProcessor.shareInstance().isAlive() == false)
+					(REVProcessor.shareInstance().isAlive() == false) &&
+					(ScanProcessor.shareInstance().isAlive() == false)&&
+					(RewardProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else
