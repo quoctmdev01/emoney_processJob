@@ -94,6 +94,7 @@ public class MainConfig extends BaseConfig {
 	public static int 		MAX_THREAD_SCAN_PROCESS		=	100;
 	public static int 		MAX_ROUND_REWARD_PROCESS	=	100;
 	public static int 		MAX_THREAD_REWARD_PROCESS	=	100;
+	public static int 		LIMIT_AMOUT					=	100000000;
 	
 
 	//
@@ -179,6 +180,7 @@ public class MainConfig extends BaseConfig {
 		MAX_THREAD_SCAN_PROCESS		= getInt("MAX_THREAD_SCAN_PROCESS", 			MAX_THREAD_SCAN_PROCESS);
 		MAX_ROUND_REWARD_PROCESS	= getInt("MAX_ROUND_REWARD_PROCESS", 			MAX_ROUND_REWARD_PROCESS);
 		MAX_THREAD_REWARD_PROCESS	= getInt("MAX_THREAD_REWARD_PROCESS", 			MAX_THREAD_REWARD_PROCESS);
+		LIMIT_AMOUT					= getInt("LIMIT_AMOUT", 			 			LIMIT_AMOUT);
 	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {

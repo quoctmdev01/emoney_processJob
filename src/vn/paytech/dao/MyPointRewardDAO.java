@@ -153,4 +153,38 @@ public class MyPointRewardDAO extends BaseDAO {
 		return result;
 	}
 	
+	public static long sumAmount(String status) {
+		long amount=0L;
+		
+		Connection conn = null;
+		PreparedStatement command = null;
+		ResultSet rs = null;
+		try {
+			String sql = "SELECT SUM(AMOUNT) AS TOTAL_AMOUT FROM TBL_MYPOINT_REWARDS WHERE STATUS=? AND DATE(CREATED_TIME) = DATE(NOW())";
+			
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			command.setString(1, status);
+			command.execute();
+			
+			rs = command.executeQuery();
+			while (rs.next()) {
+				try {
+					
+					amount = rs.getLong("TOTAL_AMOUT");
+					
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return amount;
+	}
+	
 }

@@ -63,9 +63,16 @@ public class RewardProcessor extends Thread {
 						for (MyPointReward reward : myPointRewards) {
 							if(i >= MainConfig.MAX_THREAD_REWARD_PROCESS) break;
 							if(TEMP.containsKey(reward.getTransactionId())) continue;
-
-							// Call api mypoint
-							reward = callApiMypoint(reward);
+							
+							long totalAmout = MyPointRewardDAO.sumAmount(StatusReward.SUC.name());
+							// kiem tra han muc tra KM
+							if (totalAmout+reward.getAmount() > MainConfig.LIMIT_AMOUT) {
+								reward.setStatus(StatusReward.FAIL.name());
+								reward.setReason("Vượt hạn mức trả thưởng");
+							}else {
+								// Call api mypoint
+								reward = callApiMypoint(reward);
+							}
 
 							//Update data table [MyPointReward]
 							MyPointRewardDAO.updateMyPointReward(reward);
