@@ -4,12 +4,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
 
-import com.sun.corba.se.impl.encoding.TypeCodeInputStream;
-
 import vn.paytech.commons.ErrorCode.StatusReward;
 import vn.paytech.commons.ErrorCode.Type;
 import vn.paytech.commons.LogType;
-import vn.paytech.commons.StatusCode;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.MyPointRewardDAO;
 import vn.paytech.dao.TransactionDAO;
