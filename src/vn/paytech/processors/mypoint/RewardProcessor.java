@@ -80,7 +80,7 @@ public class RewardProcessor extends Thread {
 							TEMP.put(reward.getTransactionId(), "1");
 							i++;
 						}
-						//
+						
 					}
 				}
 			} catch (Exception e) {
