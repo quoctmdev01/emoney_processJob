@@ -35,7 +35,14 @@ public class Transaction {
 	long	reloadTime		=	0;
 	//
 	int		priority		=	0;
-	//
+	int		retry			=	0;
+	
+	public int getRetry() {
+		return retry;
+	}
+	public void setRetry(int retry) {
+		this.retry = retry;
+	}
 	public String getTransactionId() {
 		return transactionId;
 	}
