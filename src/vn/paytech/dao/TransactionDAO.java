@@ -123,6 +123,7 @@ public class TransactionDAO extends BaseDAO{
 					trans.setReverseAmount(rs.getLong("REVERSE_AMOUNT"));
 					trans.setPriority(rs.getInt("PRIORITY"));
 					trans.setReloadCount(rs.getInt("RELOAD_COUNT"));
+					trans.setRetry(rs.getInt("RETRY"));
 					trans.setReloadTime(rs.getTimestamp("RELOAD_TIME").getTime());
 					//
 					transactions.add(trans);
