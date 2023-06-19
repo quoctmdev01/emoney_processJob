@@ -47,6 +47,20 @@ public class Commons {
 //			return true;
 //		else return false;
 //	}
+	public static long index = 0;	
+	public static synchronized String getUUID() {
+
+		// WRONG when multi-instances of main
+		if (index > 999999999)
+			index = 1;
+		else
+			index++;
+		// 999.999.999
+		String uuid = String.valueOf(index);
+		while (uuid.length() < 9)
+			uuid += "0";
+		return uuid + (new Date()).getTime();
+	}
 	
 	/**
 	 * 	- Convert Timestamp to String with specific standard Date format.

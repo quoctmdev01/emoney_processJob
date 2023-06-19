@@ -96,7 +96,16 @@ public class MainConfig extends BaseConfig {
 	public static int 		MAX_THREAD_REWARD_PROCESS	=	100;
 	public static int 		LIMIT_AMOUNT				=	100000000;
 	
-
+	public static int 		LIMIT_NUMBER_PEN_PROCESS	=	1;
+	public static int 		TIME_RELOAD_EXEC_PAYMENT 	=	30;
+	public static int 		ALLOW_PEN_PROCESSOR			=	1;
+	public static int 		MAX_ROUND_PEN_PROCESS		=	100;
+	public static int       TIME_DELAY_EXEC_PAYMENT		=	30;
+	public static int 		MAX_EXEC_PAYMENT_LOAD		=	1000;
+	
+	public static String 	FORMATTER_DATETIME			=	"yyyyMMddHHmmss";
+	public static int 		PROXY_GW_TIMEOUT			=	60;
+	public static String 	URL_PROXY_GW				=	"";
 	//
 	@Override
 	protected void getAllParas() {
@@ -181,6 +190,15 @@ public class MainConfig extends BaseConfig {
 		MAX_ROUND_REWARD_PROCESS	= getInt("MAX_ROUND_REWARD_PROCESS", 			MAX_ROUND_REWARD_PROCESS);
 		MAX_THREAD_REWARD_PROCESS	= getInt("MAX_THREAD_REWARD_PROCESS", 			MAX_THREAD_REWARD_PROCESS);
 		LIMIT_AMOUNT				= getInt("LIMIT_AMOUNT", 			 			LIMIT_AMOUNT);
+		
+		TIME_RELOAD_EXEC_PAYMENT	= getInt("TIME_RELOAD_EXEC_PAYMENT", 			TIME_RELOAD_EXEC_PAYMENT);
+		ALLOW_PEN_PROCESSOR			= getInt("ALLOW_PEN_PROCESSOR", 				ALLOW_PEN_PROCESSOR);	
+		MAX_ROUND_PEN_PROCESS		= getInt("MAX_ROUND_PEN_PROCESS", 				MAX_ROUND_PEN_PROCESS);	
+		PROXY_GW_TIMEOUT			= getInt("PROXY_GW_TIMEOUT", 					PROXY_GW_TIMEOUT);	
+		LIMIT_NUMBER_PEN_PROCESS	= getInt("LIMIT_NUMBER_PEN_PROCESS", 			LIMIT_NUMBER_PEN_PROCESS);	
+		TIME_DELAY_EXEC_PAYMENT		= getInt("TIME_DELAY_EXEC_PAYMENT", 			TIME_DELAY_EXEC_PAYMENT);	
+		MAX_EXEC_PAYMENT_LOAD		= getInt("MAX_EXEC_PAYMENT_LOAD", 				MAX_EXEC_PAYMENT_LOAD);	
+		URL_PROXY_GW				= properties.getProperty("URL_PROXY_GW", 		URL_PROXY_GW).trim();
 	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {

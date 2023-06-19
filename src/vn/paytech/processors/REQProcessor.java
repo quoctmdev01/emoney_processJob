@@ -52,7 +52,17 @@ public class REQProcessor extends Thread {
 							if(i >= MainConfig.MAX_THREAD_REQ_PROCESS) break;
 							if(TEMP.containsKey(trans.getTransactionId())) continue;
 							//	CHANNEL LOCKED
-							String channel	=	trans.getTarget().substring(0, 4);
+							
+							// QuocTM ADD try Catch
+							//String channel	=	trans.getTarget().substring(0, 4);
+							String channel	=	"";
+							try {
+								channel	=	trans.getTarget().substring(0, 4);
+							}catch(Exception e) {
+								e.printStackTrace();
+								FileLogger.log(e, LogType.ERROR);
+							}
+							
 							if(MainAPI.getCHANNELS().containsKey(channel) && trans.getPriority() >= 0) {
 								if((new Date()).getTime() - MainAPI.getCHANNELS().get(channel) <= MainConfig.CHANNEL_LOCKED_DELAY * 1000) continue;
 							}

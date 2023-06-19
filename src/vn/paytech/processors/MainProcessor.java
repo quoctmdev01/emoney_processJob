@@ -6,6 +6,7 @@ import vn.paytech.config.DBConfig;
 import vn.paytech.config.MainConfig;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
+import vn.paytech.processors.virtualAccount.PENProcessor;
 import vn.paytech.utilities.Classloader;
 
 
@@ -38,6 +39,8 @@ public class MainProcessor {
 			// Mypoint
 			ScanProcessor.shareInstance().start();
 			RewardProcessor.shareInstance().start();
+			//VA
+			PENProcessor.shareInstance().start();
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
@@ -46,7 +49,8 @@ public class MainProcessor {
 					(RYTProcessor.shareInstance().isAlive() == false) &&
 					(REVProcessor.shareInstance().isAlive() == false) &&
 					(ScanProcessor.shareInstance().isAlive() == false)&&
-					(RewardProcessor.shareInstance().isAlive() == false)
+					(RewardProcessor.shareInstance().isAlive() == false)&&
+					(PENProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else
