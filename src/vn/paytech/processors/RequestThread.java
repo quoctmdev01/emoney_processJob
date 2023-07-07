@@ -28,6 +28,8 @@ public class RequestThread extends Thread {
 			String reload = TransactionDAO.resetTransaction(trans);
 			if(reload.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 				
+				System.out.println(">> RELOAD: [ Update: "+reload+" | "+trans.toJSON()+"]");
+				
 				NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+reload+" | "+trans.toJSON()+"]");
 				notify.start();
 				return;
