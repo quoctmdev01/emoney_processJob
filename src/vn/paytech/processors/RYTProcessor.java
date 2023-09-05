@@ -74,6 +74,9 @@ public class RYTProcessor extends Thread {
 						//
 						if(requests.size() <= 0) transactions.clear();
 						else{
+							
+							System.out.println(">> RYT SIZE : " + requests.size());
+							
 							for (RequestThread reqProcess : requests) {
 								reqProcess.start();
 							}
@@ -88,7 +91,7 @@ public class RYTProcessor extends Thread {
 				FileLogger.log(e, LogType.ERROR);
 			}
 		}
-		FileLogger.debug(">> RCKProcessor was stoped working ...");
+		FileLogger.debug(">> RYTProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
 	}
 }
