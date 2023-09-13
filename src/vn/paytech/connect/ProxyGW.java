@@ -50,8 +50,9 @@ public class ProxyGW {
 			Resource res = exec.getResource();
 			
 			String receiveTime= getTimeNow(); 
-			String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + res.getAmount() + receiveTime + secret);
-			FileLogger.log(">> checkSum: [requestId: "+requestId+" | checkSum: "+checkSum+" | checkSumBefore: "+partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + res.getAmount() + receiveTime + secret+"]", LogType.EXECUTE);
+			Long amountPayment = exec.getExecutionPayment().getPaymentAmount();
+			String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment + receiveTime + secret);
+			FileLogger.log(">> checkSum: [requestId: "+requestId+" | checkSum: "+checkSum+" | checkSumBefore: "+partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment + receiveTime + secret+"]", LogType.EXECUTE);
 			
 			values.add("function", 			Function.CALL_BACK_VA);
 			values.add("transactionId",    	exec.getExecutionPayment().getRequestId());
@@ -64,7 +65,7 @@ public class ProxyGW {
 			values.add("issuerName",		res.getIssuerName());
 			
 			values.add("type",				res.getType());
-			values.add("amount",			res.getAmount());
+			values.add("amount",			amountPayment);
 			
 			values.add("receiveTime",		receiveTime);			
 			values.add("checksum",			checkSum);
@@ -105,6 +106,7 @@ public class ProxyGW {
 			// Mã lỗi vitapay
 			case "501": // Đơn hàng đã hoàn thành
 			case "000": // Thành công
+			case "2012": // Sai số tiền
 				result = Suggest.SUCCESS;
 				break;
 
