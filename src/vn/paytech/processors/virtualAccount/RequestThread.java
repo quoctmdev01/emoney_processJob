@@ -33,19 +33,26 @@ public class RequestThread extends Thread {
 			
 			//	099 
 			if(excePayment.getCallback().equalsIgnoreCase("099")) {
-				FileLogger.log(">> QUERY - Request: ["+exec.toJSON()+"]", LogType.MAIN);
+				FileLogger.log(">> QUERY VA - Request: ["+exec.toJSON()+"]", LogType.MAIN);
 				
 				String result = ProxyGW.notifyBalance(exec);
+				FileLogger.log(">> result notifyBalance: [result: "+result+"]", LogType.MAIN);
 				
-				if (result.equals(Suggest.SUCCESS)) {
+				if (result.equals(Suggest.PENDING) == false) {
+					if (result.equals(Suggest.SUCCESS)) {
+						exec.getExecutionPayment().setCallback("100");
+					} else if (result.equals(Suggest.FAIL)) {
+						exec.getExecutionPayment().setCallback("099");
+						exec.getExecutionPayment().setReloadCount(1000);
+					}
+					
 					String endPushNotify = ResourceDAO.updateStatusNotify(exec);
-					if(endPushNotify.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-						NotificationProcessor notify	=	new NotificationProcessor(">> PushNotify: [ endPushNotify: ERROR | "+exec.toJSON()+"]");
+					if (endPushNotify.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						NotificationProcessor notify = new NotificationProcessor(">> updateStatusNotify: [ endPushNotify: ERROR | " + exec.toJSON() + "]");
 						notify.start();
 					}
 				}
 				
-				FileLogger.log(">> QUERY - Response: [requset: "+excePayment.getRequestId()+" | "+result+"]", LogType.MAIN);
 			}
 		
 			
