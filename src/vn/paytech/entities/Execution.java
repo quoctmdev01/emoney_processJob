@@ -10,8 +10,11 @@ import com.google.gson.Gson;
  *
  */
 public class Execution {
+	
+	String statusDeposit;
 
 	ExecutionPayment executionPayment;
+	
 	Resource resource;
 
 	/**
@@ -40,6 +43,21 @@ public class Execution {
 	 */
 	public void setResource(Resource resource) {
 		this.resource = resource;
+	}
+	
+
+	/**
+	 * @return the statusDeposit
+	 */
+	public String getStatusDeposit() {
+		return statusDeposit;
+	}
+
+	/**
+	 * @param statusDeposit the statusDeposit to set
+	 */
+	public void setStatusDeposit(String statusDeposit) {
+		this.statusDeposit = statusDeposit;
 	}
 
 	public String toJSON() {
