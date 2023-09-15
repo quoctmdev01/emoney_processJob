@@ -44,7 +44,7 @@ public class PENProcessor extends Thread {
 				Thread.sleep(1000);
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_EXEC_PAYMENT * 1000){
 					last_time_scanned	=	(new Date()).getTime();
-					if(MainConfig.ALLOW_RCK_PROCESSOR != 1) continue;
+					if(MainConfig.ALLOW_PEN_PROCESSOR != 1) continue;
 					//
 					ArrayList<ExecutionPayment>		executionPayments	=	ExecutionPaymentDAO.getExecutionPayments("099");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
