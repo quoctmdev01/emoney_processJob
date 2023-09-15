@@ -44,7 +44,7 @@ public class PENProcessor extends Thread {
 				Thread.sleep(1000);
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_EXEC_PAYMENT * 1000){
 					last_time_scanned	=	(new Date()).getTime();
-					if(MainConfig.ALLOW_RCK_PROCESSOR != 1) continue;
+					if(MainConfig.ALLOW_PEN_PROCESSOR != 1) continue;
 					//
 					ArrayList<ExecutionPayment>		executionPayments	=	ExecutionPaymentDAO.getExecutionPayments("099");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
@@ -70,10 +70,35 @@ public class PENProcessor extends Thread {
 							
 							if(res.getStatus()!= Suggest.SUCCESS)
 								continue;
+
+							// Kiểm tra số lần deposit theo accountNumber
+							int countDeposit = ExecutionPaymentDAO.getCountExcuPayment(res.getResourceId());
+							if (countDeposit == 0)
+								continue;
+							
+							
+							// Check amount
+							String statusDeposit = "PEN";
+
+							if ("ONLY".equals(res.getType())) {
+								if (countDeposit >= 2)
+									statusDeposit = Suggest.DEPOSIT_SAI_DIEU_KIEN;
+								
+								else if (res.getAmount() == execPayment.getPaymentAmount())
+									statusDeposit = Suggest.DEPOSIT_SUC;
+								
+								else if (res.getAmount() != execPayment.getPaymentAmount())
+									statusDeposit = Suggest.DEPOSIT_SAI_TIEN;
+
+							} else if ("MANY".equals(res.getType())) {
+								if (res.getAmount() == execPayment.getPaymentAmount())
+									statusDeposit = Suggest.DEPOSIT_SUC;
+							}
 							
 							Execution exce = new Execution();
 							exce.setExecutionPayment(execPayment);
 							exce.setResource(res);
+							exce.setStatusDeposit(statusDeposit);
 							
 							RequestThread newRequest = new RequestThread(exce);
 							requests.add(newRequest);

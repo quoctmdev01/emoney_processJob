@@ -5,6 +5,7 @@ package vn.paytech.dao;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -118,6 +119,34 @@ public static String resetExecPayment(ExecutionPayment exec) {
 			releaseConnection(conn, command, rs);	
 		}
 		return executionPayments;
+	}
+	
+	public static int getCountExcuPayment(String resoureId) {
+
+		int count = 0;
+
+		Connection conn = null;
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+		try {
+
+			String sql = "SELECT COUNT(REQUEST_ID) FROM TBL_EXECUTION_PAYMENTS where RESOURCE_ID = '" + resoureId + "'";
+
+			conn = getConnection();
+			stmt = conn.prepareStatement(sql);
+			rs = stmt.executeQuery();
+			
+			if (rs.next()) {
+				count = rs.getInt(1);
+			}
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, stmt, rs);
+		}
+		return count;
 	}
 
 }
