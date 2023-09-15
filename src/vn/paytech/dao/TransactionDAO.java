@@ -28,7 +28,9 @@ public class TransactionDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 			//
-			stmt.addBatch("UPDATE TBL_TRANSACTIONS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE TRANSACTION_ID = '"+trans.getTransactionId()+"' AND STATUS = '"+trans.getStatus()+"'");
+			String sql = "UPDATE TBL_TRANSACTIONS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE TRANSACTION_ID = '"+trans.getTransactionId()+"' AND STATUS = '"+trans.getStatus()+"'";
+			stmt.addBatch(sql);
+			System.out.println(">> SQL: " + sql);
 			//
 			int[] count = stmt.executeBatch();
 			boolean execute	= true;
@@ -84,7 +86,7 @@ public class TransactionDAO extends BaseDAO{
 			}
 			String sql = "SELECT * FROM TBL_TRANSACTIONS WHERE "+replace_status+" AND "+replace_count+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_PER_TRANSACTION+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_TRANSACTION_LOAD;
 			
-			// System.out.println(">> SQL: " + sql);
+			System.out.println(">> SQL: " + sql);
 			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
