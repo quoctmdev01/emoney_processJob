@@ -8,6 +8,7 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.Execution;
+import vn.paytech.entities.ExecutionPayment;
 import vn.paytech.entities.Resource;
 import vn.paytech.utilities.FileLogger;
 
@@ -87,7 +88,15 @@ public class ResourceDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 			//
-			stmt.addBatch("UPDATE TBL_EXECUTION_PAYMENTS SET CALLBACK = '100', RELOAD_TIME = NOW() WHERE REQUEST_ID = '"+exec.getExecutionPayment().getRequestId()+"' AND STATUS = 'SUC' AND CALLBACK = '099'");
+			//stmt.addBatch("UPDATE TBL_EXECUTION_PAYMENTS SET CALLBACK = '100', RELOAD_TIME = NOW() WHERE REQUEST_ID = '"+exec.getExecutionPayment().getRequestId()+"' AND STATUS = 'SUC' AND CALLBACK = '099'");
+			ExecutionPayment exePayment = exec.getExecutionPayment();
+			if (exePayment.getCallback().equals("100")) {
+				stmt.addBatch("UPDATE TBL_EXECUTION_PAYMENTS SET CALLBACK = '"+exePayment.getCallback()+"', RELOAD_COUNT =  0, RELOAD_TIME = NOW() WHERE REQUEST_ID = '"+exePayment.getRequestId()+"' AND STATUS = 'SUC' AND CALLBACK = '099'");
+			}
+			else if (exePayment.getCallback().equals("099") && exePayment.getReloadCount() > 200) {
+				stmt.addBatch("UPDATE TBL_EXECUTION_PAYMENTS SET CALLBACK = '"+exePayment.getCallback()+"', RELOAD_COUNT =  '"+exePayment.getReloadCount()+"' ,RELOAD_TIME = NOW() WHERE REQUEST_ID = '"+exePayment.getRequestId()+"' AND STATUS = 'SUC' AND CALLBACK = '099'");
+			}
+			
 			//
 			int[] count = stmt.executeBatch();
 			boolean execute	= true;

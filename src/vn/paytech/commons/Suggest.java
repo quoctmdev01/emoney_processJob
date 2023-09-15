@@ -40,6 +40,12 @@ public class Suggest {
 	public static final String 	TRANSACTION_ID_NOT_EXIST	=	"TRANSACTION_ID_NOT_EXIST";
 	public static final String 	TRANSACTION_STATUS_WRONG	=	"TRANSACTION_STATUS_WRONG";
 	
+	//
+	public static final int    	  ACTIVE 					= 1;
+	public static final int    	  IN_ACTIVE 				= 0;
+	public static final String    DEPOSIT_SUC 				= "SUC";
+	public static final String    DEPOSIT_SAI_TIEN 			= "WOA";
+	public static final String    DEPOSIT_SAI_DIEU_KIEN 	= "WOR";
 	
 
 //	public static final String 	INVALID_REQUEST			=	"INVALID_REQUEST";

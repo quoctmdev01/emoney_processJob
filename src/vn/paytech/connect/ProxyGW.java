@@ -50,8 +50,10 @@ public class ProxyGW {
 			Resource res = exec.getResource();
 			
 			String receiveTime= getTimeNow(); 
-			String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + res.getAmount() + receiveTime + secret);
-			FileLogger.log(">> checkSum: [requestId: "+requestId+" | checkSum: "+checkSum+" | checkSumBefore: "+partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + res.getAmount() + receiveTime + secret+"]", LogType.EXECUTE);
+			Long amountPayment = exec.getExecutionPayment().getPaymentAmount();
+			String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment + exec.getStatusDeposit() + receiveTime + secret);
+			//String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment + receiveTime + secret);
+			FileLogger.log(">> checkSum: [requestId: "+requestId+" | checkSum: "+checkSum+" | checkSumBefore: "+partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment+ exec.getStatusDeposit() + receiveTime + secret+"]", LogType.EXECUTE);
 			
 			values.add("function", 			Function.CALL_BACK_VA);
 			values.add("transactionId",    	exec.getExecutionPayment().getRequestId());
@@ -62,9 +64,10 @@ public class ProxyGW {
 			values.add("accountName", 		res.getAccountName());	
 			values.add("issuerId",			res.getIssuerId());
 			values.add("issuerName",		res.getIssuerName());
+			values.add("status",			exec.getStatusDeposit());
 			
 			values.add("type",				res.getType());
-			values.add("amount",			res.getAmount());
+			values.add("amount",			amountPayment);
 			
 			values.add("receiveTime",		receiveTime);			
 			values.add("checksum",			checkSum);
@@ -93,31 +96,41 @@ public class ProxyGW {
 		//
 		try {
 			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
-			String 	code 		= x.get("status").toString();
+			String 	code 		= x.get("code").toString();
 			String	message		= x.get("message").toString();
 			//String	reason		= x.get("data").toString();
 			
-			System.out.println(">> status: " + code);
+			System.out.println(">> code: " + code);
 			System.out.println(">> Message: " + message);
 			//System.out.println(">> Reason: " + reason);
 			
 			switch (code) {
-			// Mã lỗi vitapay
-			case "501": // Đơn hàng đã hoàn thành
-			case "000": // Thành công
-				result = Suggest.SUCCESS;
-				break;
-
-			case "009": // Lỗi hệ thống
-				result = Suggest.SYSTEM_BUSY;
-				break;
-
-			case "3001": // Không tìm thấy thông tin giao dịch
-				result = Suggest.FAIL;
-				// cảnh báo
-				NotificationProcessor _notify = new NotificationProcessor(">> notifyBalance: [ notifyBalance: FAIL | mappingId: " + exec.getResource().getResourceId() + " | jsonResponse:" + jsonResponse + "]");
-				_notify.start();
-				break;
+//			// Mã lỗi vitapay
+//			case "501": // Đơn hàng đã hoàn thành
+//			case "2005":
+//			case "000": // Thành công
+//			case "3002":
+//			case "253":
+//			case "254":
+//				result = Suggest.SUCCESS;
+//				break;
+//
+//			case "009": // Lỗi hệ thống
+//				result = Suggest.SYSTEM_BUSY;
+//				break;
+//
+//			case "3001": // Không tìm thấy thông tin giao dịch
+//			case "504":
+//			case "2004":
+//			case "505":
+//			case "211":
+//			case "606":
+//			case "2012":// Sai số tiền
+//				result = Suggest.FAIL;
+//				// cảnh báo
+//				NotificationProcessor _notify = new NotificationProcessor(">> notifyBalance: [ notifyBalance: FAIL | mappingId: " + exec.getResource().getResourceId() + " | jsonResponse:" + jsonResponse + "]");
+//				_notify.start();
+//				break;
 
 			// Mã lỗi các đối tác khác
 			case "DUP": // Đơn hàng đã hoàn thành
@@ -127,14 +140,14 @@ public class ProxyGW {
 
 			//
 			case "NOF": // Không tìm thấy thông tin giao dịch
-			case "WOR": // Thông tin không khớp
+			case "WOA": // Thông tin không khớp/sai tien
 			case "FAI": // Các trường hợp khác: sai chữ ký
+			case "WOR": // Sai trạng thái & điều kiện giao dịch
 				result = Suggest.FAIL;
 
 				// cảnh báo
 				NotificationProcessor notify = new NotificationProcessor(">> notifyBalance: [ notifyBalance: FAIL | mappingId: " + exec.getResource().getResourceId() + " | jsonResponse:" + jsonResponse + "]");
 				notify.start();
-
 				break;
 
 			//
