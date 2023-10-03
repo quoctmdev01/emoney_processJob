@@ -41,6 +41,7 @@ public class MainProcessor {
 			RewardProcessor.shareInstance().start();
 			//VA
 			PENProcessor.shareInstance().start();
+			VOCProcessor.shareInstance().start();
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
@@ -50,7 +51,8 @@ public class MainProcessor {
 					(REVProcessor.shareInstance().isAlive() == false) &&
 					(ScanProcessor.shareInstance().isAlive() == false)&&
 					(RewardProcessor.shareInstance().isAlive() == false)&&
-					(PENProcessor.shareInstance().isAlive() == false)
+					(PENProcessor.shareInstance().isAlive() == false) &&
+					(VOCProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else

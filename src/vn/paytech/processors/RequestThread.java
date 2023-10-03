@@ -63,6 +63,13 @@ public class RequestThread extends Thread {
 				FileLogger.log(">> REVERSE - Response: [referenceId: "+trans.getReferenceId()+" | "+result+"]", LogType.MAIN);
 			}
 			
+			//	VOC
+			else if (trans.getStatus().equalsIgnoreCase("VOC")) {
+				FileLogger.log(">> QUERY CANCEL - Request: [" + trans.toJSON() + "]", LogType.MAIN);
+				String result = MainAPI.queryCancel(trans);
+				FileLogger.log(">> QUERY CANCEL - Response: [referenceId: " + trans.getReferenceId() + " | " + result + "]", LogType.MAIN);
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 			FileLogger.log(e, LogType.ERROR);

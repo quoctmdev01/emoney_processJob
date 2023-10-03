@@ -106,6 +106,11 @@ public class MainConfig extends BaseConfig {
 	public static String 	FORMATTER_DATETIME			=	"yyyyMMddHHmmss";
 	public static int 		PROXY_GW_TIMEOUT			=	60;
 	public static String 	URL_PROXY_GW				=	"";
+	
+	public static int 		ALLOW_VOC_PROCESSOR			=	1;
+	public static int 		LIMIT_NUMBER_VOC_PROCESS	=	1500;
+	public static int 		MAX_ROUND_VOC_PROCESS		=	100;
+	public static int 		MAX_THREAD_VOC_PROCESS		=	10;
 	//
 	@Override
 	protected void getAllParas() {
@@ -199,6 +204,11 @@ public class MainConfig extends BaseConfig {
 		TIME_DELAY_EXEC_PAYMENT		= getInt("TIME_DELAY_EXEC_PAYMENT", 			TIME_DELAY_EXEC_PAYMENT);	
 		MAX_EXEC_PAYMENT_LOAD		= getInt("MAX_EXEC_PAYMENT_LOAD", 				MAX_EXEC_PAYMENT_LOAD);	
 		URL_PROXY_GW				= properties.getProperty("URL_PROXY_GW", 		URL_PROXY_GW).trim();
+		
+		ALLOW_VOC_PROCESSOR			= getInt("ALLOW_VOC_PROCESSOR", 				ALLOW_VOC_PROCESSOR);	
+		LIMIT_NUMBER_VOC_PROCESS	= getInt("LIMIT_NUMBER_VOC_PROCESS", 			LIMIT_NUMBER_VOC_PROCESS);	
+		MAX_ROUND_VOC_PROCESS		= getInt("MAX_ROUND_VOC_PROCESS", 				MAX_ROUND_VOC_PROCESS);	
+		MAX_THREAD_VOC_PROCESS		= getInt("MAX_THREAD_VOC_PROCESS", 				MAX_THREAD_VOC_PROCESS);	
 	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {
