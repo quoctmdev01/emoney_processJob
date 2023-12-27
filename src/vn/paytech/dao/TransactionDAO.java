@@ -221,4 +221,57 @@ public class TransactionDAO extends BaseDAO{
 		return transactions;
 	}
 	
+	public static Transaction getTransactionById(String transactionId) {
+		
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		
+		Transaction transaction	=	new Transaction();
+		transaction.setStatus(Suggest.SYSTEM_BUSY);
+		try {
+			String sql = "SELECT * FROM TBL_TRANSACTIONS WHERE TRANSACTION_ID = '"+transactionId+"'";
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			if (rs.next()){				
+				transaction.setTransactionId(rs.getString("TRANSACTION_ID"));
+				transaction.setOrderId(rs.getString("ORDER_ID"));
+				transaction.setRefer(rs.getString("REFER"));
+				transaction.setAccountId(rs.getString("ACCOUNT_ID"));
+				transaction.setPartnerId(rs.getString("PARTNER_ID"));
+				//
+				transaction.setProviderId(rs.getString("PROVIDER_ID"));
+				transaction.setProductId(rs.getString("PRODUCT_ID"));
+				transaction.setType(rs.getString("TYPE"));
+				try {
+					transaction.setTarget(rs.getString("TARGET"));
+				} catch (Exception e) {
+				}
+				transaction.setAmount(rs.getLong("AMOUNT"));
+				transaction.setQuantity(rs.getLong("QUANTITY"));
+				//
+				transaction.setFix(rs.getDouble("FIX"));
+				transaction.setRate(rs.getDouble("RATE"));
+				transaction.setStatus(rs.getString("STATUS"));
+				//
+				transaction.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
+				transaction.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
+				transaction.setReverseAmount(rs.getLong("REVERSE_AMOUNT"));
+				transaction.setReloadCount(rs.getInt("RELOAD_COUNT"));
+				transaction.setReloadTime(rs.getTimestamp("RELOAD_TIME").getTime());
+				//
+				transaction.setRetry(rs.getInt("RETRY"));
+			}
+			else
+				transaction.setStatus(Suggest.TRANSACTION_ID_INVALID);
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return transaction;
+	}
+	
 }

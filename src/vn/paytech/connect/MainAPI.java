@@ -155,6 +155,7 @@ public class MainAPI {
 		else if (response.getStatus() != 200) {
 			
 			trans.setReason("HTTP Status: " + response.getStatus());
+			System.out.println(response.toString());
 			return Suggest.PENDING;
 		}
 		String	jsonResponse	=	response.getEntity(String.class);
