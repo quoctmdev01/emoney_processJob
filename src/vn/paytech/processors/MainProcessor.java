@@ -4,6 +4,7 @@ import java.util.TimeZone;
 
 import vn.paytech.config.DBConfig;
 import vn.paytech.config.MainConfig;
+import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.processors.virtualAccount.PENProcessor;
@@ -41,6 +42,8 @@ public class MainProcessor {
 			RewardProcessor.shareInstance().start();
 			//VA
 			PENProcessor.shareInstance().start();
+			VOCProcessor.shareInstance().start();
+			PENPincodeProcessor.shareInstance().start();
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
@@ -50,7 +53,9 @@ public class MainProcessor {
 					(REVProcessor.shareInstance().isAlive() == false) &&
 					(ScanProcessor.shareInstance().isAlive() == false)&&
 					(RewardProcessor.shareInstance().isAlive() == false)&&
-					(PENProcessor.shareInstance().isAlive() == false)
+					(PENProcessor.shareInstance().isAlive() == false) &&
+					(VOCProcessor.shareInstance().isAlive() == false) &&
+					(PENPincodeProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else

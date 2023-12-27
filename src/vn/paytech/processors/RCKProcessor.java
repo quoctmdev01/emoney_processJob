@@ -6,7 +6,6 @@ import java.util.Hashtable;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
-import vn.paytech.connect.MainAPI;
 import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
