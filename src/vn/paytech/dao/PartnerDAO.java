@@ -65,6 +65,13 @@ public class PartnerDAO extends BaseDAO{
 					//
 					partner.setSecret(rs.getString("SECRET"));
 					
+					try {
+						partner.setPrivateKeyIpn(rs.getString("PRIVATE_KEY_IPN"));
+					} catch (Exception e) {}
+					try {
+						partner.setUrlIpn(rs.getString("URL_IPN"));
+					} catch (Exception e) {}
+					
 					temp.put(partner.getPartnerId(), partner);
 				} catch (Exception e) {
 					e.printStackTrace();

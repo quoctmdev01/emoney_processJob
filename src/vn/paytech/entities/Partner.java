@@ -10,6 +10,9 @@ public class Partner {
 	@Expose String 	type;
 	@Expose int		templateId			=	0;
 	@Expose String	secret;
+	
+	@Expose String	privateKeyIpn;
+	@Expose String	urlIpn;
 	/**
 	 * @return the partnerId
 	 */
@@ -82,6 +85,29 @@ public class Partner {
 	public void setSecret(String secret) {
 		this.secret = secret;
 	}
-	
+	/**
+	 * @return the privateKeyIpn
+	 */
+	public String getPrivateKeyIpn() {
+		return privateKeyIpn;
+	}
+	/**
+	 * @param privateKeyIpn the privateKeyIpn to set
+	 */
+	public void setPrivateKeyIpn(String privateKeyIpn) {
+		this.privateKeyIpn = privateKeyIpn;
+	}
+	/**
+	 * @return the urlIpn
+	 */
+	public String getUrlIpn() {
+		return urlIpn;
+	}
+	/**
+	 * @param urlIpn the urlIpn to set
+	 */
+	public void setUrlIpn(String urlIpn) {
+		this.urlIpn = urlIpn;
+	}
 	
 }
