@@ -21,6 +21,7 @@ import vn.paytech.entities.Execution;
 import vn.paytech.entities.Partner;
 import vn.paytech.entities.Resource;
 import vn.paytech.notification.NotificationProcessor;
+import vn.paytech.securities.RSA;
 import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
 import vn.paytech.utilities.MD5;
@@ -42,7 +43,7 @@ public class ProxyGW {
 		//
 		Client client = Client.create();
 		client.setConnectTimeout(MainConfig.PROXY_GW_TIMEOUT * 1000);
-		WebResource webResource = client.resource(MainConfig.URL_PROXY_GW);
+		WebResource webResource = client.resource(partner.getUrlIpn());
 		//	-----------------------------------		
 		ClientResponse response = null;
 		try {
@@ -52,8 +53,21 @@ public class ProxyGW {
 			String receiveTime= getTimeNow(); 
 			Long amountPayment = exec.getExecutionPayment().getPaymentAmount();
 			String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment + exec.getStatusDeposit() + receiveTime + secret);
+			
+			String signatureStr =  partner.getPartnerId() + res.getAccountId() + requestId + receiveTime;
+			String signature = "";
+			try {
+				signature = RSA.sign(signatureStr, partner.getPrivateKeyIpn()).replaceAll("[\\n\\r]+", "");
+			} catch (Exception e) {
+			}
+			
 			//String checkSum = MD5.hash(partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment + receiveTime + secret);
 			FileLogger.log(">> checkSum: [requestId: "+requestId+" | checkSum: "+checkSum+" | checkSumBefore: "+partnerId + res.getAccountId() + requestId + Function.CALL_BACK_VA + exec.getExecutionPayment().getRequestId() + res.getResourceId() + res.getAccountNumber() + amountPayment+ exec.getStatusDeposit() + receiveTime + secret+"]", LogType.EXECUTE);
+			FileLogger.log(
+					">> Retry Request NotifyBalance: [PartnerId: " + partner.getPartnerId() +" | urlIPN: " + partner.getUrlIpn() +"| mappingId: " + exec.getResource().getResourceId() + " | requestId: "
+							+ requestId + "  | amount: " + amountPayment + " | body: " + res.toJSON()
+							+ " | checkSum: " + checkSum + " | statusDeposit: " + exec.getStatusDeposit() +" | signature: " + signature + "]",
+							LogType.EXECUTE);
 			
 			values.add("function", 			Function.CALL_BACK_VA);
 			values.add("transactionId",    	exec.getExecutionPayment().getRequestId());
@@ -75,8 +89,9 @@ public class ProxyGW {
 			response = webResource	.header("requestId", 		requestId)
 									.header("accountId", 		exec.getExecutionPayment().getAccountId())
 									.header("partnerId", 		exec.getExecutionPayment().getPartnerId())
-									.header("requestTime", 		getTimeNow())
+									.header("requestTime", 		receiveTime)
 									.header("channel", 			"teller_v2")
+									.header("signature", 		signature)
 									.type("application/x-www-form-urlencoded")
 									.post(ClientResponse.class, values);
 		} catch (Exception e) {
@@ -97,11 +112,11 @@ public class ProxyGW {
 		try {
 			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
 			String 	code 		= x.get("code").toString();
-			String	message		= x.get("message").toString();
+			//String	message		= x.get("message").toString();
 			//String	reason		= x.get("data").toString();
 			
 			System.out.println(">> code: " + code);
-			System.out.println(">> Message: " + message);
+			//System.out.println(">> Message: " + message);
 			//System.out.println(">> Reason: " + reason);
 			
 			switch (code) {
