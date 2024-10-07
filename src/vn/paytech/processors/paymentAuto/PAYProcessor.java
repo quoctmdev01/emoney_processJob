@@ -12,6 +12,7 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
 import vn.paytech.dao.ExecutionPaymentDAO;
 import vn.paytech.dao.ResourceDAO;
+import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.Execution;
 import vn.paytech.entities.ExecutionPayment;
 import vn.paytech.entities.PaymentAuto;
@@ -38,6 +39,14 @@ public class PAYProcessor extends Thread {
 	public static long last_time_scanned 	=	0;
 	
 	public void run() {
+		
+		/*
+		-> 	List đối tác 
+		-> 	Đối tác cụ thể	
+		->	List hợp đồng 
+		->	Tạo đơn hàng 	
+		->	Đánh dấu đối tác đã quét
+		*/
 
 		FileLogger.debug("-------------------------------------------------------");
 		FileLogger.debug(">> PAYProcessor is starting up ...");
@@ -48,10 +57,10 @@ public class PAYProcessor extends Thread {
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PEN_PROCESSOR != 1) continue;
 					//
-					ArrayList<PaymentAuto>		paymentAutos	=	ContractDAO.getPartnerPayment("099");
+					ArrayList<PaymentAuto>		paymentAutos	=	ContractDAO.getPartnerPayments("099");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
 					int number_rounds	=	0;
-					while(paymentAutos.size() > 0){							
+					if(paymentAutos.size() > 0){
 						
 						if(number_rounds >= MainConfig.MAX_ROUND_PEN_PROCESS) paymentAutos.clear();
 						else number_rounds ++;
@@ -59,56 +68,35 @@ public class PAYProcessor extends Thread {
 						//
 						ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
 						int i = 0;
-						for (PaymentAuto execPayment : paymentAutos) {	
+						for (PaymentAuto execPayment : paymentAutos) {
 					
 							if (i >= MainConfig.MAX_THREAD_RCK_PROCESS)
 								break;
-							if (TEMP.containsKey(execPayment.getRequestId()))
-								continue;
 							
-							// Resource
-							String requestId = execPayment.getResourceId();
-							Resource res = ResourceDAO.getResource(requestId);
-							
-							if(res.getStatus()!= Suggest.SUCCESS)
-								continue;
-
-							// Kiểm tra số lần deposit theo accountNumber
-							int countDeposit = ExecutionPaymentDAO.getCountExcuPayment(res.getResourceId());
-							if (countDeposit == 0)
-								continue;
+							ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(execPayment.getPartnerId());
 							
 							
-							// Check amount
-							String statusDeposit = "PEN";
-
-							if ("ONLY".equals(res.getType())) {
-								if (countDeposit >= 2)
-									statusDeposit = Suggest.DEPOSIT_SAI_DIEU_KIEN;
+							if(paymentAutos.size() > 0){
 								
-								else if (res.getAmount() == execPayment.getPaymentAmount())
-									statusDeposit = Suggest.DEPOSIT_SUC;
-								
-								else if (res.getAmount() != execPayment.getPaymentAmount())
-									statusDeposit = Suggest.DEPOSIT_SAI_TIEN;
-
-							} else if ("MANY".equals(res.getType())) {
-								if (res.getAmount() == execPayment.getPaymentAmount())
-									statusDeposit = Suggest.DEPOSIT_SUC;
+								for (ContractReg contractReg : contractRegs) {
+									
+									System.out.println("contractReg.getContractId(): "+ contractReg.getContractId());
+								}
 							}
 							
-							Execution exce = new Execution();
-							exce.setExecutionPayment(execPayment);
-							exce.setResource(res);
-							exce.setStatusDeposit(statusDeposit);
 							
-							RequestThread newRequest = new RequestThread(exce);
-							requests.add(newRequest);
-							TEMP.put(execPayment.getRequestId(), "1");
-							i++;
+//							Execution exce = new Execution();
+//							exce.setExecutionPayment(execPayment);
+//							exce.setResource(res);
+//							exce.setStatusDeposit(statusDeposit);
+//							
+//							RequestThread newRequest = new RequestThread(exce);
+//							requests.add(newRequest);
+//							TEMP.put(execPayment.getRequestId(), "1");
+//							i++;
 						}			
 						//
-						if(requests.size() <= 0) executionPayments.clear();
+						if(requests.size() <= 0) paymentAutos.clear();
 						else{
 							for (RequestThread reqProcess : requests) {
 								reqProcess.start();

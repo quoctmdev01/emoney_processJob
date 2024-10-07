@@ -11,13 +11,14 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
+import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.utilities.FileLogger;
 
 public class ContractDAO extends BaseDAO{
 	
 	
-	public static ArrayList<PaymentAuto> getPartnerPayment(String status) {
+	public static ArrayList<PaymentAuto> getPartnerPayments(String status) {
 		
 		ArrayList<PaymentAuto> paymentAutos = new ArrayList<PaymentAuto>();
 		Connection conn = null;
@@ -58,7 +59,7 @@ public class ContractDAO extends BaseDAO{
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
 					"        A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL, " + 
-					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.QUERY_TIME, B.QUERY_CHECK, B.CONFIRM_TIME, B.CONFIRM_CHECK, " + 
+					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, " + 
 					"        ROW_NUMBER() OVER (PARTITION BY A.PARTNER_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
@@ -73,8 +74,6 @@ public class ContractDAO extends BaseDAO{
 					"FROM RankedRecords " + 
 					"WHERE RowNum = 1 " + 
 					"ORDER BY PRIORITY DESC";
-			
-			System.out.println(">> SQL: " + sql);
 			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
@@ -95,10 +94,7 @@ public class ContractDAO extends BaseDAO{
 					paymentAuto.setDayOfWeek(rs.getString("DAY_OF_WEEK"));
 					paymentAuto.setDayOfMonth(rs.getString("DAY_OF_MONTH"));
 					paymentAuto.setStartTime(rs.getDate("START_TIME"));
-					paymentAuto.setQueryTime(rs.getDate("QUERY_TIME"));
-					paymentAuto.setQueryCheck(rs.getDate("QUERY_CHECK"));
-					paymentAuto.setConfirmTime(rs.getDate("CONFIRM_TIME"));
-					paymentAuto.setConfirmCheck(rs.getDate("CONFIRM_CHECK"));
+					
 					try {
 						paymentAuto.setEmails(rs.getString("EMAIL"));
 					} catch (Exception e) {
@@ -119,6 +115,74 @@ public class ContractDAO extends BaseDAO{
 			releaseConnection(conn, command, rs);	
 		}
 		return paymentAutos;
+	}
+	
+	
+	public static ArrayList<ContractReg> getContractRegs(String status) {
+		
+		ArrayList<ContractReg> contractRegs = new ArrayList<ContractReg>();
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		try {
+			String replace_status = "", replace_count = "";
+			if(status.equalsIgnoreCase("REQ")) {
+				replace_status 	= "STATUS = 'REQ'";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
+			}
+			else if(status.equalsIgnoreCase("RCK")) {
+				replace_status 	= "STATUS = 'RCK'";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
+			}
+			else if(status.equalsIgnoreCase("RYT")) {
+				replace_status 	= "STATUS = 'RYT'";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
+			}
+			else if(status.equalsIgnoreCase("REV")) {
+				replace_status 	= "STATUS = 'REV'";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
+			}
+			else if(status.equalsIgnoreCase("VOC")) {
+				replace_status 	= "STATUS = 'VOC'";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
+			}
+			
+			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.`STATUS` CONTRACT_STATUS\r\n" + 
+						"	FROM TBL_CONTRACT_REGS A\r\n" + 
+						"		LEFT JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
+						"		LEFT JOIN TBL_ACCOUNTS C ON C.ACCOUNT_ID = A.ACCOUNT_ID	\r\n" + 
+						"	WHERE\r\n" + 
+						"		C.PARTNER_ID = 'thuongnv_dl' AND\r\n" + 
+						"		A.STATUS = 1 AND \r\n" + 
+						"		C.ACTIVE = 1";
+			
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					ContractReg contractReg	=	new ContractReg();
+					//
+					contractReg.setFollowId(rs.getString("FOLLOW_ID"));
+					contractReg.setContractId(rs.getString("CONTRACT_ID"));
+					contractReg.setAccountId(rs.getString("ACCOUNT_ID"));
+					contractReg.setType(rs.getInt("TYPE"));
+					contractReg.setStatus(rs.getInt("STATUS"));
+					
+					//
+					contractRegs.add(contractReg);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return contractRegs;
 	}
 
 	

@@ -26,10 +26,6 @@ public class PaymentAuto {
 	private String dayOfWeek;
 	private String dayOfMonth;
 	private Date startTime;
-	private Date queryTime;
-	private Date queryCheck;
-	private Date confirmTime;
-	private Date confirmCheck;
 	
 	public String toJSON() {
 		String json = "";
@@ -138,38 +134,5 @@ public class PaymentAuto {
 		this.startTime = startTime;
 	}
 
-	public Date getQueryTime() {
-		return queryTime;
-	}
-
-	public void setQueryTime(Date queryTime) {
-		this.queryTime = queryTime;
-	}
-
-	public Date getQueryCheck() {
-		return queryCheck;
-	}
-
-	public void setQueryCheck(Date queryCheck) {
-		this.queryCheck = queryCheck;
-	}
-
-	public Date getConfirmTime() {
-		return confirmTime;
-	}
-
-	public void setConfirmTime(Date confirmTime) {
-		this.confirmTime = confirmTime;
-	}
-
-	public Date getConfirmCheck() {
-		return confirmCheck;
-	}
-
-	public void setConfirmCheck(Date confirmCheck) {
-		this.confirmCheck = confirmCheck;
-	}
-
-	
 
 }
