@@ -15,6 +15,8 @@ public class ContractReg {
 	private String followId;
 	private String contractId;
 	private String accountId;
+	private String issuerId;
+	private String productId;
 	private int type;
 	private int status;
 	
@@ -51,6 +53,22 @@ public class ContractReg {
 
 	public void setAccountId(String accountId) {
 		this.accountId = accountId;
+	}
+
+	public String getIssuerId() {
+		return issuerId;
+	}
+
+	public void setIssuerId(String issuerId) {
+		this.issuerId = issuerId;
+	}
+	
+	public String getProductId() {
+		return productId;
+	}
+
+	public void setProductId(String productId) {
+		this.productId = productId;
 	}
 
 	public int getType() {

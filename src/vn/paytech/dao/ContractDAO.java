@@ -18,49 +18,40 @@ import vn.paytech.utilities.FileLogger;
 public class ContractDAO extends BaseDAO{
 	
 	
-	public static ArrayList<PaymentAuto> getPartnerPayments(String status) {
+	public static ArrayList<PaymentAuto> getPartnerPayments() {
 		
 		ArrayList<PaymentAuto> paymentAutos = new ArrayList<PaymentAuto>();
 		Connection conn = null;
 		Statement command = null;
 		ResultSet rs = null;
 		try {
-			String replace_status = "", replace_count = "";
-			if(status.equalsIgnoreCase("REQ")) {
-				replace_status 	= "STATUS = 'REQ'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("RCK")) {
-				replace_status 	= "STATUS = 'RCK'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("RYT")) {
-				replace_status 	= "STATUS = 'RYT'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("REV")) {
-				replace_status 	= "STATUS = 'REV'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("VOC")) {
-				replace_status 	= "STATUS = 'VOC'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
-			}
-
-			//String sql = "SELECT * FROM TBL_TRANSACTIONS WHERE "+replace_status+" AND "+replace_count+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_PER_TRANSACTION+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_TRANSACTION_LOAD;
-//			String sql = "SELECT A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL, B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.QUERY_TIME, B.QUERY_CHECK, B.CONFIRM_TIME, B.CONFIRM_CHECK " + 
-//					"FROM TBL_TEMPLATE_MAPPINGS A LEFT JOIN TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
-//					"WHERE " + 
-//					"A.ACTIVE = 1 AND " + 
-//					"B.ACTIVE = 1 AND " + 
-//					"A.SERVICE_TYPE = 'PAYMENT' " + 
-//					"ORDER BY A.PRIORITY DESC";
+//			String replace_status = "", replace_count = "";
+//			if(status.equalsIgnoreCase("REQ")) {
+//				replace_status 	= "STATUS = 'REQ'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("RCK")) {
+//				replace_status 	= "STATUS = 'RCK'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("RYT")) {
+//				replace_status 	= "STATUS = 'RYT'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("REV")) {
+//				replace_status 	= "STATUS = 'REV'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("VOC")) {
+//				replace_status 	= "STATUS = 'VOC'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
+//			}
 			
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
-					"        A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL, " + 
+					"        A.PARTNER_ID, A.ACCOUNT_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL, " + 
 					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, " + 
-					"        ROW_NUMBER() OVER (PARTITION BY A.PARTNER_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
+					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
 					"    LEFT JOIN " + 
@@ -75,6 +66,7 @@ public class ContractDAO extends BaseDAO{
 					"WHERE RowNum = 1 " + 
 					"ORDER BY PRIORITY DESC";
 			
+			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
 			rs = command.executeQuery(sql);
@@ -83,8 +75,8 @@ public class ContractDAO extends BaseDAO{
 					PaymentAuto paymentAuto	=	new PaymentAuto();
 					//
 					paymentAuto.setPartnerId(rs.getString("PARTNER_ID"));
-					paymentAuto.setConfigId(rs.getInt("CONFIG_ID"));
-					
+					paymentAuto.setAccountId(rs.getString("ACCOUNT_ID"));
+					paymentAuto.setConfigId(rs.getInt("CONFIG_ID"));					
 					paymentAuto.setServiceType(rs.getString("SERVICE_TYPE"));
 					paymentAuto.setProductType(rs.getString("PRODUCT_TYPE"));
 					paymentAuto.setPriority(rs.getInt("PRIORITY"));
@@ -118,43 +110,43 @@ public class ContractDAO extends BaseDAO{
 	}
 	
 	
-	public static ArrayList<ContractReg> getContractRegs(String status) {
+	public static ArrayList<ContractReg> getContractRegs(String accountId) {
 		
 		ArrayList<ContractReg> contractRegs = new ArrayList<ContractReg>();
 		Connection conn = null;
 		Statement command = null;
 		ResultSet rs = null;
 		try {
-			String replace_status = "", replace_count = "";
-			if(status.equalsIgnoreCase("REQ")) {
-				replace_status 	= "STATUS = 'REQ'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("RCK")) {
-				replace_status 	= "STATUS = 'RCK'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("RYT")) {
-				replace_status 	= "STATUS = 'RYT'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("REV")) {
-				replace_status 	= "STATUS = 'REV'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
-			}
-			else if(status.equalsIgnoreCase("VOC")) {
-				replace_status 	= "STATUS = 'VOC'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
-			}
+//			String replace_status = "", replace_count = "";
+//			if(status.equalsIgnoreCase("REQ")) {
+//				replace_status 	= "STATUS = 'REQ'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("RCK")) {
+//				replace_status 	= "STATUS = 'RCK'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("RYT")) {
+//				replace_status 	= "STATUS = 'RYT'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("REV")) {
+//				replace_status 	= "STATUS = 'REV'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
+//			}
+//			else if(status.equalsIgnoreCase("VOC")) {
+//				replace_status 	= "STATUS = 'VOC'";
+//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
+//			}
 			
-			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.`STATUS` CONTRACT_STATUS\r\n" + 
+			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.ISSUER_ID, B.PRODUCT_ID, B.`STATUS` CONTRACT_STATUS\r\n" + 
 						"	FROM TBL_CONTRACT_REGS A\r\n" + 
 						"		LEFT JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
-						"		LEFT JOIN TBL_ACCOUNTS C ON C.ACCOUNT_ID = A.ACCOUNT_ID	\r\n" + 
 						"	WHERE\r\n" + 
-						"		C.PARTNER_ID = 'thuongnv_dl' AND\r\n" + 
-						"		A.STATUS = 1 AND \r\n" + 
-						"		C.ACTIVE = 1";
+						"		A.ACCOUNT_ID = '"+accountId+"' AND\r\n" + 
+						"		A.STATUS = 1";
+			
+//			System.out.println("getContractRegs: "+ sql);
 			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
@@ -168,6 +160,14 @@ public class ContractDAO extends BaseDAO{
 					contractReg.setAccountId(rs.getString("ACCOUNT_ID"));
 					contractReg.setType(rs.getInt("TYPE"));
 					contractReg.setStatus(rs.getInt("STATUS"));
+					
+					try {
+						contractReg.setIssuerId(rs.getString("ISSUER_ID"));
+					} catch (Exception e) {}
+					try {
+						contractReg.setProductId(rs.getString("PRODUCT_ID"));
+					} catch (Exception e) {
+					}
 					
 					//
 					contractRegs.add(contractReg);

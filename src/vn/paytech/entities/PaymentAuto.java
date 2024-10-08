@@ -15,6 +15,7 @@ import com.google.gson.Gson;
 public class PaymentAuto {
 	
 	private String partnerId;
+	private String accountId;
 	private int configId;
 	private String serviceType;
 	private String productType;
@@ -44,6 +45,14 @@ public class PaymentAuto {
 
 	public void setPartnerId(String partnerId) {
 		this.partnerId = partnerId;
+	}
+
+	public String getAccountId() {
+		return accountId;
+	}
+
+	public void setAccountId(String accountId) {
+		this.accountId = accountId;
 	}
 
 	public int getConfigId() {

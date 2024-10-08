@@ -15,6 +15,7 @@ import com.sun.jersey.core.util.MultivaluedMapImpl;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
+import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
 import vn.paytech.utilities.MD5;
@@ -403,4 +404,107 @@ public class MainAPI {
 		return result;	
 	}
 	
+	// Tao don hang - Thuongnv
+	public static String registerOrder(ExecPaymentAuto execPaymentAutos) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {
+			
+//			->	accountId
+//			->	partnerId
+//			--
+//			->	refer
+//			->	secret
+//			->	autoCharge
+//			->	email
+//			--
+//			->	products 
+//				->	productId 
+//				->	target
+//				->	amount 
+//				->	quantity
+			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"REGISTER_ORDERS");
+			values.add("accountId", 	execPaymentAutos.getAccountId());
+			values.add("partnerId", 	execPaymentAutos.getPartnerId());
+			values.add("refer", 		execPaymentAutos.getRefer());
+			values.add("secret", 		execPaymentAutos.getSecret());
+			values.add("autoCharge", 	execPaymentAutos.getAutoCharge());
+			values.add("email", 		execPaymentAutos.getEmail());
+			values.add("products", 		execPaymentAutos.getProducts());
+			values.add("reason", 		"Register Order Auto");
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(execPaymentAutos.getRequestId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		execPaymentAutos.getRequestId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+			
+			System.out.println("response 111: "+ response);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			execPaymentAutos.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			execPaymentAutos.setReason("HTTP Status: " + response.getStatus());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON 222: " + jsonResponse);
+		
+		System.exit(1);
+		
+		FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Code: " + code);
+			System.out.println(">> Message: " + message);
+			
+			
+			//	Mapping for 409 
+			if(code.equalsIgnoreCase("SUC")) {
+				
+				JSONObject xTrans 			= 	(JSONObject) new JSONParser().parse(x.get("transaction").toString());
+				String 	providerCode 		=	xTrans.get("providerCode").toString();
+				String	providerMessage		= 	xTrans.get("providerMessage").toString();
+				String 	target				=	xTrans.get("target").toString();
+				//
+				System.out.println(">> ProviderCode: " + providerCode);
+				System.out.println(">> ProviderMessage: " + providerMessage);
+				//
+				if(MainConfig.CHANNEL_LOCKED_CODES.contains("["+providerCode+"]")) {
+					CHANNELS.put(target.substring(0, 4), (new Date()).getTime());
+				}
+				//	else expired time	
+			}
+			
+			//	DO NOTHING
+			result = Suggest.SUCCESS;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		return result;	
+	}
 }
