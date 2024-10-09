@@ -1,6 +1,7 @@
 package vn.paytech.connect;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
 
@@ -15,7 +16,10 @@ import com.sun.jersey.core.util.MultivaluedMapImpl;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
+import vn.paytech.dao.ContractDAO;
+import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
 import vn.paytech.utilities.MD5;
@@ -468,10 +472,10 @@ public class MainAPI {
 		String	jsonResponse	=	response.getEntity(String.class);
 		System.out.println(">> JSON 222: " + jsonResponse);
 		
-		System.exit(1);
+//		System.exit(1);
 		
-		FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);
-		//
+		FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);		
+		
 		try {
 			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
 			String 	code 		= x.get("code").toString();
@@ -480,26 +484,29 @@ public class MainAPI {
 			System.out.println(">> Code: " + code);
 			System.out.println(">> Message: " + message);
 			
-			
-			//	Mapping for 409 
+			// save orderPayment
 			if(code.equalsIgnoreCase("SUC")) {
 				
-				JSONObject xTrans 			= 	(JSONObject) new JSONParser().parse(x.get("transaction").toString());
-				String 	providerCode 		=	xTrans.get("providerCode").toString();
-				String	providerMessage		= 	xTrans.get("providerMessage").toString();
-				String 	target				=	xTrans.get("target").toString();
+				JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+				String 	code 		= x.get("code").toString();
+				String	message		= x.get("message").toString();
 				//
-				System.out.println(">> ProviderCode: " + providerCode);
-				System.out.println(">> ProviderMessage: " + providerMessage);
-				//
-				if(MainConfig.CHANNEL_LOCKED_CODES.contains("["+providerCode+"]")) {
-					CHANNELS.put(target.substring(0, 4), (new Date()).getTime());
-				}
-				//	else expired time	
+				System.out.println(">> Code: " + code);
+				System.out.println(">> Message: " + message);
+				
+				//	DO NOTHING
+				result = Suggest.SUCCESS;
+				
+				
+				
+				OrderPayment orderPayment = new OrderPayment();
+				orderPayment.setOrderId(orderId);
+				
+				String save = ContractDAO.insert(orderPayment);
+				
+				
+				
 			}
-			
-			//	DO NOTHING
-			result = Suggest.SUCCESS;
 			
 		} catch (Exception e) {
 			e.printStackTrace();

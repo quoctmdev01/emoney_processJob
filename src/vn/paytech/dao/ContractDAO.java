@@ -2,16 +2,15 @@ package vn.paytech.dao;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
-import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ContractReg;
+import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.utilities.FileLogger;
 
@@ -117,27 +116,6 @@ public class ContractDAO extends BaseDAO{
 		Statement command = null;
 		ResultSet rs = null;
 		try {
-//			String replace_status = "", replace_count = "";
-//			if(status.equalsIgnoreCase("REQ")) {
-//				replace_status 	= "STATUS = 'REQ'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("RCK")) {
-//				replace_status 	= "STATUS = 'RCK'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("RYT")) {
-//				replace_status 	= "STATUS = 'RYT'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("REV")) {
-//				replace_status 	= "STATUS = 'REV'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("VOC")) {
-//				replace_status 	= "STATUS = 'VOC'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
-//			}
 			
 			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.ISSUER_ID, B.PRODUCT_ID, B.`STATUS` CONTRACT_STATUS\r\n" + 
 						"	FROM TBL_CONTRACT_REGS A\r\n" + 
@@ -145,8 +123,6 @@ public class ContractDAO extends BaseDAO{
 						"	WHERE\r\n" + 
 						"		A.ACCOUNT_ID = '"+accountId+"' AND\r\n" + 
 						"		A.STATUS = 1";
-			
-//			System.out.println("getContractRegs: "+ sql);
 			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
@@ -183,6 +159,59 @@ public class ContractDAO extends BaseDAO{
 			releaseConnection(conn, command, rs);	
 		}
 		return contractRegs;
+	}
+	
+	public static String insert(OrderPayment order) {
+
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result = Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if (conn == null)
+				return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+
+			stmt.addBatch(
+					"INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, CONFIG_ID, STATUS, REASON) VALUES('"
+							+ order.getOrderId() + "', '" + order.getPartnerId() + "', '" + order.getAccountId() + "', "
+							+ order.getConfigId() + ", '" + order.getStatus() + "', '" + order.getReason() +"')");
+
+
+			int[] count = stmt.executeBatch();
+			boolean execute = true;
+			for (int i = 0; i < count.length; i++) {
+				if (count[i] <= 0) {
+					execute = false;
+					break;
+				}
+			}
+			if (!execute) {
+				conn.rollback();
+				result = Suggest.FAIL;
+			} else {
+				conn.commit();
+				result = Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			if (e.getMessage().contains("Duplicate entry"))
+				result = Suggest.ORDER_ID_OR_TRANSACTION_ID_DUPLICATED;
+			else
+				result = Suggest.PENDING;
+			try {
+				if (conn != null)
+					conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
 	}
 
 	

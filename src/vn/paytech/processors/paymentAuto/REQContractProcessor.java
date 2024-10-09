@@ -67,12 +67,15 @@ public class REQContractProcessor extends Thread {
 					if(MainConfig.ALLOW_PEN_PROCESSOR != 1) continue;
 					
 					// Lists doi tac
-					ArrayList<PaymentAuto>		paymentAutos	=	ContractDAO.getPartnerPayments();
+					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
 					int number_rounds	=	0;
-					if(paymentAutos.size() > 0){
+					
+					System.out.println("partnerPayments.size(): "+ partnerPayments.size());
+					
+					if(partnerPayments.size() > 0){
 						
-						if(number_rounds >= MainConfig.MAX_ROUND_PEN_PROCESS) paymentAutos.clear();
+						if(number_rounds >= MainConfig.MAX_ROUND_PEN_PROCESS) partnerPayments.clear();
 						else number_rounds ++;
 						if(MainProcessor.isRunning == false) break;
 						//
@@ -80,21 +83,23 @@ public class REQContractProcessor extends Thread {
 						int i = 0;
 						
 						
-						for (PaymentAuto execPayment : paymentAutos) {
+						for (PaymentAuto partnerPayment : partnerPayments) {
 					
 							if (i >= MainConfig.MAX_THREAD_RCK_PROCESS)
 								break;
 							
-							String partnerId = execPayment.getPartnerId();
-							String accountId = execPayment.getAccountId();
+							String partnerId = partnerPayment.getPartnerId();
+							String accountId = partnerPayment.getAccountId();
 							System.out.println("partnerId: "+ partnerId);
 							System.out.println("accountId: "+ accountId);
 							
 							// Lists hop dong
 							ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
 							
+							System.out.println("contractRegs.size(): "+ contractRegs.size());
 							
-							if(paymentAutos.size() > 0){
+							
+							if(contractRegs.size() > 0){
 								
 //								->	accountId
 //								->	partnerId
@@ -116,7 +121,7 @@ public class REQContractProcessor extends Thread {
 								String refer = getDayNow();
 								trans.setRefer(refer);
 								trans.setAutoCharge(0);
-								trans.setEmail(execPayment.getEmails());
+								trans.setEmail(partnerPayment.getEmails());
 								trans.setType("REQ");
 								
 								// Tạo danh sách các đối tượng Product
@@ -130,7 +135,7 @@ public class REQContractProcessor extends Thread {
 									String productId 	= 	contractReg.getProductId();
 									if(productId.isEmpty()) {
 										productId 	= 	"EVN";
-									}									
+									}
 									
 									products.add(new Product(productId, contractReg.getContractId(), 1, 1));
 								}
@@ -149,6 +154,19 @@ public class REQContractProcessor extends Thread {
 							        RequestThread newRequest = new RequestThread(trans);
 									requests.add(newRequest);
 									TEMP.put(trans.getAccountId(), "1");
+									
+									
+									if(requests.size() <= 0) partnerPayments.clear();
+									else{
+										for (RequestThread reqProcess : requests) {
+											reqProcess.start();
+										}
+										for (RequestThread reqProcess : requests) {
+											reqProcess.join();
+										}
+									}
+									
+									
 								}
 								
 								
@@ -160,15 +178,15 @@ public class REQContractProcessor extends Thread {
 							
 						}			
 						//
-						if(requests.size() <= 0) paymentAutos.clear();
-						else{
-							for (RequestThread reqProcess : requests) {
-								reqProcess.start();
-							}
-							for (RequestThread reqProcess : requests) {
-								reqProcess.join();
-							}
-						}
+//						if(requests.size() <= 0) partnerPayments.clear();
+//						else{
+//							for (RequestThread reqProcess : requests) {
+//								reqProcess.start();
+//							}
+//							for (RequestThread reqProcess : requests) {
+//								reqProcess.join();
+//							}
+//						}
 					}
 				}
 			} catch (Exception e) {

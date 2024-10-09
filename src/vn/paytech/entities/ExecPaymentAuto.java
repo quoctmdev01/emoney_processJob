@@ -22,10 +22,21 @@ public class ExecPaymentAuto {
 
 	String 	products;
 	
+//	public String toJSON() {
+//		String json = "";
+//		try {
+//			Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
+//			json = gson.toJson(this);
+//		} catch (Exception e) {
+//			e.printStackTrace();
+//		}
+//		return json;
+//	}
+	
 	public String toJSON() {
 		String json = "";
 		try {
-			Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
+			Gson gson = new Gson();
 			json = gson.toJson(this);
 		} catch (Exception e) {
 			e.printStackTrace();
