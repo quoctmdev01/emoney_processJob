@@ -8,6 +8,7 @@ import java.util.Hashtable;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
+import com.google.gson.annotations.Expose;
 import com.sun.jersey.api.client.Client;
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.WebResource;
@@ -452,7 +453,7 @@ public class MainAPI {
 									.type("application/x-www-form-urlencoded")
 									.post(ClientResponse.class, values);
 			
-			System.out.println("response 111: "+ response);
+			System.out.println("post mainAPI: "+ response);
 		} catch (Exception e) {
 			
 			response = null;
@@ -477,33 +478,37 @@ public class MainAPI {
 		FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);		
 		
 		try {
-			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
-			String 	code 		= x.get("code").toString();
-			String	message		= x.get("message").toString();
+			JSONObject x 		= 	(JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= 	x.get("code").toString();
+			String	message		= 	x.get("message").toString();
 			//
+			System.out.println(">> jsonResponse: " + x.toJSONString());
 			System.out.println(">> Code: " + code);
 			System.out.println(">> Message: " + message);
 			
 			// save orderPayment
 			if(code.equalsIgnoreCase("SUC")) {
 				
-				JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
-				String 	code 		= x.get("code").toString();
-				String	message		= x.get("message").toString();
-				//
-				System.out.println(">> Code: " + code);
-				System.out.println(">> Message: " + message);
-				
-				//	DO NOTHING
+//				DO NOTHING
 				result = Suggest.SUCCESS;
 				
+				JSONObject xOrder 		= 	(JSONObject) new JSONParser().parse(x.get("order").toString());
+				String 	orderId 		=	xOrder.get("orderId").toString();
+				String 	partnerId 		=	xOrder.get("partnerId").toString();
+				String 	accountId 		=	xOrder.get("accountId").toString();
+				String 	status 			=	xOrder.get("status").toString();
 				
 				
 				OrderPayment orderPayment = new OrderPayment();
 				orderPayment.setOrderId(orderId);
+				orderPayment.setPartnerId(partnerId);
+				orderPayment.setAccountId(accountId);
+				orderPayment.setStatus(status);
 				
+				System.out.println(">> orderPayment: " + orderPayment.toJSON());
+//				
 				String save = ContractDAO.insert(orderPayment);
-				
+				System.out.println(">> save: " + save);
 				
 				
 			}

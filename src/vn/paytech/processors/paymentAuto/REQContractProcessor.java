@@ -12,21 +12,12 @@ import java.util.List;
 import com.google.gson.Gson;
 
 import vn.paytech.commons.LogType;
-import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
-import vn.paytech.dao.ExecutionPaymentDAO;
-import vn.paytech.dao.ResourceDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
-import vn.paytech.entities.Execution;
-import vn.paytech.entities.ExecutionPayment;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Product;
-import vn.paytech.entities.Resource;
-import vn.paytech.entities.Transaction;
-import vn.paytech.processors.MainProcessor;
-import vn.paytech.processors.paymentAuto.RequestThread;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -57,144 +48,127 @@ public class REQContractProcessor extends Thread {
 		->	Đánh dấu đối tác đã quét
 		*/
 
+//		FileLogger.debug("-------------------------------------------------------");
+//		FileLogger.debug(">> PAYProcessor is starting up ...");
+//		while (MainProcessor.isRunning) {
+//			try {
+//				Thread.sleep(1000);
+//				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_EXEC_PAYMENT * 1000){
+//					last_time_scanned	=	(new Date()).getTime();
+//					if(MainConfig.ALLOW_PEN_PROCESSOR != 1) continue;
+//					
+//					
+//				}
+//			} catch (Exception e) {
+//				e.printStackTrace();
+//				FileLogger.log(e, LogType.ERROR);
+//			}
+//		}
+//		FileLogger.debug(">> PENProcessor was stoped working ...");
+//		FileLogger.debug("-------------------------------------------------------");
+		
+		
+		
+		
 		FileLogger.debug("-------------------------------------------------------");
-		FileLogger.debug(">> PAYProcessor is starting up ...");
-		while (MainProcessor.isRunning) {
-			try {
-				Thread.sleep(1000);
-				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_EXEC_PAYMENT * 1000){
-					last_time_scanned	=	(new Date()).getTime();
-					if(MainConfig.ALLOW_PEN_PROCESSOR != 1) continue;
+		FileLogger.debug(">> REQContractProcessor is starting up ...");
+		
+		try {
+			
+			// Lists doi tac
+			ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
+			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
+			
+			System.out.println("partnerPayments.size(): "+ partnerPayments.size());
+			
+			if(partnerPayments.size() > 0){
+				
+				//
+				ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
+				
+				for (PaymentAuto partnerPayment : partnerPayments) {
 					
-					// Lists doi tac
-					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
-					Hashtable<String, String> TEMP = new Hashtable<String, String>();
-					int number_rounds	=	0;
+					String partnerId = partnerPayment.getPartnerId();
+					String accountId = partnerPayment.getAccountId();
+					System.out.println("partnerId: "+ partnerId);
+					System.out.println("accountId: "+ accountId);
 					
-					System.out.println("partnerPayments.size(): "+ partnerPayments.size());
+					// Lists hop dong
+					ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
 					
-					if(partnerPayments.size() > 0){
+					System.out.println("contractRegs.size(): "+ contractRegs.size());
+					
+					
+					if(contractRegs.size() > 0){
 						
-						if(number_rounds >= MainConfig.MAX_ROUND_PEN_PROCESS) partnerPayments.clear();
-						else number_rounds ++;
-						if(MainProcessor.isRunning == false) break;
-						//
-						ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
-						int i = 0;
+						ExecPaymentAuto trans = new ExecPaymentAuto();
+						trans.setPartnerId(partnerId);
+						trans.setAccountId(accountId);
+						String refer = getDayNow();
+						trans.setRefer(refer);
+						trans.setAutoCharge(0);
+						trans.setEmail(partnerPayment.getEmails());
+						trans.setType("REQ");
 						
+						// Tạo danh sách các đối tượng Product
+				        List<Product> products = new ArrayList<>();
+				        
 						
-						for (PaymentAuto partnerPayment : partnerPayments) {
-					
-							if (i >= MainConfig.MAX_THREAD_RCK_PROCESS)
-								break;
+						for (ContractReg contractReg : contractRegs) {
 							
-							String partnerId = partnerPayment.getPartnerId();
-							String accountId = partnerPayment.getAccountId();
-							System.out.println("partnerId: "+ partnerId);
-							System.out.println("accountId: "+ accountId);
+							System.out.println("contractId: "+ contractReg.getContractId());
 							
-							// Lists hop dong
-							ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
-							
-							System.out.println("contractRegs.size(): "+ contractRegs.size());
-							
-							
-							if(contractRegs.size() > 0){
-								
-//								->	accountId
-//								->	partnerId
-//								--
-//								->	refer
-//								->	secret
-//								->	autoCharge
-//								->	email
-//								--
-//								->	products 
-//									->	productId 
-//									->	target
-//									->	amount 
-//									->	quantity
-								
-								ExecPaymentAuto trans = new ExecPaymentAuto();
-								trans.setPartnerId(partnerId);
-								trans.setAccountId(accountId);
-								String refer = getDayNow();
-								trans.setRefer(refer);
-								trans.setAutoCharge(0);
-								trans.setEmail(partnerPayment.getEmails());
-								trans.setType("REQ");
-								
-								// Tạo danh sách các đối tượng Product
-						        List<Product> products = new ArrayList<>();
-						        
-								
-								for (ContractReg contractReg : contractRegs) {
-									
-									System.out.println("contractId: "+ contractReg.getContractId());
-									
-									String productId 	= 	contractReg.getProductId();
-									if(productId.isEmpty()) {
-										productId 	= 	"EVN";
-									}
-									
-									products.add(new Product(productId, contractReg.getContractId(), 1, 1));
-								}
-								
-								// In ra chuỗi JSON của danh sách
-						        System.out.println("products size=" + products.size());
-								
-								if(products.size() > 0){
-									// Sử dụng Gson để chuyển đổi danh sách sang JSON
-							        Gson gson = new Gson();
-							        String json = gson.toJson(products);
-							        trans.setProducts(json);
-							        
-							        System.out.println("products json=" + json);
-							        
-							        RequestThread newRequest = new RequestThread(trans);
-									requests.add(newRequest);
-									TEMP.put(trans.getAccountId(), "1");
-									
-									
-									if(requests.size() <= 0) partnerPayments.clear();
-									else{
-										for (RequestThread reqProcess : requests) {
-											reqProcess.start();
-										}
-										for (RequestThread reqProcess : requests) {
-											reqProcess.join();
-										}
-									}
-									
-									
-								}
-								
-								
-								i++;
+							String productId 	= 	contractReg.getProductId();
+							if(productId.isEmpty()) {
+								productId 	= 	"EVN";
 							}
 							
-							System.out.println("--------------------------");
+							products.add(new Product(productId, contractReg.getContractId(), 1, 1));
+						}
+						
+						// In ra chuỗi JSON của danh sách
+				        System.out.println("products size=" + products.size());
+						
+						if(products.size() > 0){
+							// Sử dụng Gson để chuyển đổi danh sách sang JSON
+					        Gson gson = new Gson();
+					        String json = gson.toJson(products);
+					        trans.setProducts(json);
+					        
+					        System.out.println("products json=" + json);
+					        
+					        RequestThread newRequest = new RequestThread(trans);
+							requests.add(newRequest);
+							TEMP.put(trans.getAccountId(), "1");
 							
 							
-						}			
-						//
-//						if(requests.size() <= 0) partnerPayments.clear();
-//						else{
-//							for (RequestThread reqProcess : requests) {
-//								reqProcess.start();
-//							}
-//							for (RequestThread reqProcess : requests) {
-//								reqProcess.join();
-//							}
-//						}
+						}
+						
+					}
+					
+					System.out.println("--------------------------");
+					
+					
+				}	
+				
+				
+				if(requests.size() <= 0) partnerPayments.clear();
+				else{
+					for (RequestThread reqProcess : requests) {
+						reqProcess.start();
+					}
+					for (RequestThread reqProcess : requests) {
+						reqProcess.join();
 					}
 				}
-			} catch (Exception e) {
-				e.printStackTrace();
-				FileLogger.log(e, LogType.ERROR);
+				
 			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
 		}
-		FileLogger.debug(">> PENProcessor was stoped working ...");
+		
+		FileLogger.debug(">> REQContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
 	}
 	
