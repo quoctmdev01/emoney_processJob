@@ -1,7 +1,6 @@
 package vn.paytech.entities;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 
 public class ExecPaymentAuto {
@@ -19,19 +18,9 @@ public class ExecPaymentAuto {
 	String 	oldStatus;
 	String 	message;
 	String 	reason;
+	int 	configId = 0;
 
 	String 	products;
-	
-//	public String toJSON() {
-//		String json = "";
-//		try {
-//			Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
-//			json = gson.toJson(this);
-//		} catch (Exception e) {
-//			e.printStackTrace();
-//		}
-//		return json;
-//	}
 	
 	public String toJSON() {
 		String json = "";
@@ -43,13 +32,10 @@ public class ExecPaymentAuto {
 		}
 		return json;
 	}
-	//
 
-	
 	public String getRequestId() {
 		return requestId;
 	}
-
 
 	public void setRequestId(String requestId) {
 		this.requestId = requestId;
@@ -149,6 +135,14 @@ public class ExecPaymentAuto {
 
 	public void setReason(String reason) {
 		this.reason = reason;
+	}
+
+	public int getConfigId() {
+		return configId;
+	}
+
+	public void setConfigId(int configId) {
+		this.configId = configId;
 	}
 	
 	

@@ -1,19 +1,25 @@
 package vn.paytech.entities;
 
+import java.util.Date;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 
 public class OrderPayment {
 
-	@Expose String 	mappingId;
 	@Expose String 	orderId;
 	@Expose String	partnerId;
 	@Expose String	accountId;
 	@Expose int		configId;
+	@Expose String 	oldStatus;
 	@Expose String 	status;
+	@Expose String 	orderStatus;
 	@Expose String 	reason;
+	@Expose int 	reloadCount;
+	@Expose int 	sendMail;
 	@Expose long 	createdTime =	0;
+	@Expose Date 	reloadTime;
 
 	//
 	public String toJSON() {
@@ -25,14 +31,6 @@ public class OrderPayment {
 			e.printStackTrace();
 		}
 		return json;
-	}
-
-	public String getMappingId() {
-		return mappingId;
-	}
-
-	public void setMappingId(String mappingId) {
-		this.mappingId = mappingId;
 	}
 
 	public String getOrderId() {
@@ -67,12 +65,28 @@ public class OrderPayment {
 		this.configId = configId;
 	}
 
+	public String getOldStatus() {
+		return oldStatus;
+	}
+
+	public void setOldStatus(String oldStatus) {
+		this.oldStatus = oldStatus;
+	}
+
 	public String getStatus() {
 		return status;
 	}
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public String getOrderStatus() {
+		return orderStatus;
+	}
+
+	public void setOrderStatus(String orderStatus) {
+		this.orderStatus = orderStatus;
 	}
 
 	public String getReason() {
@@ -83,6 +97,22 @@ public class OrderPayment {
 		this.reason = reason;
 	}
 
+	public int getReloadCount() {
+		return reloadCount;
+	}
+
+	public void setReloadCount(int reloadCount) {
+		this.reloadCount = reloadCount;
+	}
+	
+	public Date getReloadTime() {
+		return reloadTime;
+	}
+
+	public void setReloadTime(Date reloadTime) {
+		this.reloadTime = reloadTime;
+	}
+
 	public long getCreatedTime() {
 		return createdTime;
 	}
@@ -90,5 +120,14 @@ public class OrderPayment {
 	public void setCreatedTime(long createdTime) {
 		this.createdTime = createdTime;
 	}
+
+	public int getSendMail() {
+		return sendMail;
+	}
+
+	public void setSendMail(int sendMail) {
+		this.sendMail = sendMail;
+	}
+
 	
 }

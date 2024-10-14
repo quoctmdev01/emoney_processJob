@@ -504,6 +504,7 @@ public class MainAPI {
 				orderPayment.setPartnerId(partnerId);
 				orderPayment.setAccountId(accountId);
 				orderPayment.setStatus(status);
+				orderPayment.setConfigId(execPaymentAutos.getConfigId());
 				
 				System.out.println(">> orderPayment: " + orderPayment.toJSON());
 //				

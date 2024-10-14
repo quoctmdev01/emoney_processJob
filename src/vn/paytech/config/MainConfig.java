@@ -120,6 +120,8 @@ public class MainConfig extends BaseConfig {
 	public static int MAX_ROUND_PEN_PINCODE_PROCESS		=	100;
 	public static int MAX_THREAD_PEN_PINCODE_PROCESS    =	10;
 	public static int 		ALLOW_PEN_PINCODE_PROCESSOR	=	1;
+	
+	public static int 		LIMIT_NOTI_TELE				=	3;
 	//
 	@Override
 	protected void getAllParas() {
@@ -223,7 +225,9 @@ public class MainConfig extends BaseConfig {
 		TIME_RELOAD_PINCODE_EXPIRE				= getInt("TIME_RELOAD_PINCODE_EXPIRE", 						TIME_RELOAD_PINCODE_EXPIRE);	
 		MAX_ROUND_PEN_PINCODE_PROCESS			= getInt("MAX_ROUND_PEN_PINCODE_PROCESS", 					MAX_ROUND_PEN_PINCODE_PROCESS);	
 		MAX_THREAD_PEN_PINCODE_PROCESS			= getInt("MAX_THREAD_PEN_PINCODE_PROCESS", 					MAX_THREAD_PEN_PINCODE_PROCESS);	
-		ALLOW_PEN_PINCODE_PROCESSOR				= getInt("ALLOW_PEN_PINCODE_PROCESSOR", 					ALLOW_PEN_PINCODE_PROCESSOR);	
+		ALLOW_PEN_PINCODE_PROCESSOR				= getInt("ALLOW_PEN_PINCODE_PROCESSOR", 					ALLOW_PEN_PINCODE_PROCESSOR);
+		
+		LIMIT_NOTI_TELE							= getInt("LIMIT_NOTI_TELE", 					LIMIT_NOTI_TELE);	
 	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {

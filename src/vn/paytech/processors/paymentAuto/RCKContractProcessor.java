@@ -7,17 +7,13 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
-import java.util.List;
-
-import com.google.gson.Gson;
 
 import vn.paytech.commons.LogType;
+import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
-import vn.paytech.entities.ContractReg;
-import vn.paytech.entities.ExecPaymentAuto;
-import vn.paytech.entities.PaymentAuto;
-import vn.paytech.entities.Product;
+import vn.paytech.entities.OrderPayment;
+import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -64,92 +60,88 @@ public class RCKContractProcessor extends Thread {
 		
 		try {
 			
-			// Lists doi tac
-			ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
+//			--	Kiểm tra trạng thái truy vấn & gửi mail thông báo cước
+//			- 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
+//			-	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA -> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA
+//			- 	Cập nhật tăng số lượt reload_count
+//			- 	Nếu đơn hàng nào có số lượt reload_count > X -> Gửi cảnh báo truy vấn đơn hàng lên tele
+//			- 	Nếu trạng thái đơn hàng = REA và TBL_ORDER_PAYMENTS.SEND_MAIL = 0 -> Gửi mail thông báo cước ( kèm time nạp tiền để duyệt tự động ) và đánh dấu TBL_ORDER_PAYMENTS.SEND_MAIL = 1 & update reload_count = 0
+		
+			
+			// 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
+			ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REQ");
 			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 			
-			System.out.println("partnerPayments.size(): "+ partnerPayments.size());
+			System.out.println("orderPayments.size(): "+ orderPayments.size());
+			System.out.println("orderPayments.toString(): "+ orderPayments.toString());
 			
-			if(partnerPayments.size() > 0){
+			if(orderPayments.size() > 0){
 				
 				//
-				ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
+				ArrayList<RequestThread> requests = new ArrayList<RequestThread>();
 				
-				for (PaymentAuto partnerPayment : partnerPayments) {
+				for (OrderPayment orderPayment : orderPayments) {
 					
-					String partnerId = partnerPayment.getPartnerId();
-					String accountId = partnerPayment.getAccountId();
-					System.out.println("partnerId: "+ partnerId);
-					System.out.println("accountId: "+ accountId);
+					String orderId = orderPayment.getOrderId();
 					
-					// Lists hop dong
-					ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
-					
-					System.out.println("contractRegs.size(): "+ contractRegs.size());
+					System.out.println("orderId: "+ orderId);
 					
 					
-					if(contractRegs.size() > 0){
+					// update reload_count
+//					trans.setReferenceId(UUID.randomUUID().toString().replace("-", ""));
+					
+					//	UPDATE
+					String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+					if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						
-						ExecPaymentAuto trans = new ExecPaymentAuto();
-						trans.setPartnerId(partnerId);
-						trans.setAccountId(accountId);
-						String refer = getDayNow();
-						trans.setRefer(refer);
-						trans.setAutoCharge(0);
-						trans.setEmail(partnerPayment.getEmails());
-						trans.setType("REQ");
+						System.out.println(">> RELOAD: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
 						
-						// Tạo danh sách các đối tượng Product
-				        List<Product> products = new ArrayList<>();
-				        
+						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+						notify.start();
+						return;
+					}
+					
+					
+					//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
+					//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
+					if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true && orderPayment.getStatus().equalsIgnoreCase("REQ") == true) {
 						
-						for (ContractReg contractReg : contractRegs) {
+						
+						
+						
+						// Cap nhat bang TBL_ORDER_PAYMENTS						
+						String reload = ContractDAO.updateOrderPayment(orderPayment);
+						if(reload.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 							
-							System.out.println("contractId: "+ contractReg.getContractId());
+							System.out.println(">> RELOAD: [ Update: "+reload+" | "+orderPayment.toJSON()+"]");
 							
-							String productId 	= 	contractReg.getProductId();
-							if(productId.isEmpty()) {
-								productId 	= 	"EVN";
-							}
-							
-							products.add(new Product(productId, contractReg.getContractId(), 1, 1));
+							NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+reload+" | "+orderPayment.toJSON()+"]");
+							notify.start();
+							return;
 						}
+
 						
-						// In ra chuỗi JSON của danh sách
-				        System.out.println("products size=" + products.size());
+						// Gui mail thong bao cuoc
+						// ...
 						
-						if(products.size() > 0){
-							// Sử dụng Gson để chuyển đổi danh sách sang JSON
-					        Gson gson = new Gson();
-					        String json = gson.toJson(products);
-					        trans.setProducts(json);
-					        
-					        System.out.println("products json=" + json);
-					        
-					        RequestThread newRequest = new RequestThread(trans);
-							requests.add(newRequest);
-							TEMP.put(trans.getAccountId(), "1");
-							
-							
-						}
+						
 						
 					}
 					
-					System.out.println("--------------------------");
+					
+					
+					if(orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true && orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE) {
+						// Gui canh bao tele
+						
+						
+						
+					}
+					
 					
 					
 				}	
 				
 				
-				if(requests.size() <= 0) partnerPayments.clear();
-				else{
-					for (RequestThread reqProcess : requests) {
-						reqProcess.start();
-					}
-					for (RequestThread reqProcess : requests) {
-						reqProcess.join();
-					}
-				}
 				
 			}
 		} catch (Exception e) {

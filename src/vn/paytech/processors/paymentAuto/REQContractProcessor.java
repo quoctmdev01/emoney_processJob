@@ -109,6 +109,7 @@ public class REQContractProcessor extends Thread {
 						trans.setAutoCharge(0);
 						trans.setEmail(partnerPayment.getEmails());
 						trans.setType("REQ");
+						trans.setConfigId(partnerPayment.getConfigId());
 						
 						// Tạo danh sách các đối tượng Product
 				        List<Product> products = new ArrayList<>();
