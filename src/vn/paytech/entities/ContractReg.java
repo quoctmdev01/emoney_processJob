@@ -18,7 +18,7 @@ public class ContractReg {
 	private String issuerId;
 	private String productId;
 	private int type;
-	private int status;
+	private String status;
 	
 	public String toJSON() {
 		String json = "";
@@ -79,11 +79,11 @@ public class ContractReg {
 		this.type = type;
 	}
 
-	public int getStatus() {
+	public String getStatus() {
 		return status;
 	}
 
-	public void setStatus(int status) {
+	public void setStatus(String status) {
 		this.status = status;
 	}
 

@@ -123,7 +123,8 @@ public class ContractDAO extends BaseDAO{
 						"		LEFT JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
 						"	WHERE\r\n" + 
 						"		A.ACCOUNT_ID = '"+accountId+"' AND\r\n" + 
-						"		A.STATUS = 1";
+						"		A.STATUS = 'APP' AND\r\n" + 
+						"		A.ACTIVE = 1";
 			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
@@ -136,7 +137,7 @@ public class ContractDAO extends BaseDAO{
 					contractReg.setContractId(rs.getString("CONTRACT_ID"));
 					contractReg.setAccountId(rs.getString("ACCOUNT_ID"));
 					contractReg.setType(rs.getInt("TYPE"));
-					contractReg.setStatus(rs.getInt("STATUS"));
+					contractReg.setStatus(rs.getString("STATUS"));
 					
 					try {
 						contractReg.setIssuerId(rs.getString("ISSUER_ID"));
@@ -214,7 +215,7 @@ public class ContractDAO extends BaseDAO{
 		return result;
 	}
 	
-	public static String updateOrderPayment(OrderPayment exec) {
+	public static String updateOrderPayment__(OrderPayment exec) {
 		
 		Connection conn = null;
 		CallableStatement proc = null;
@@ -228,10 +229,10 @@ public class ContractDAO extends BaseDAO{
 			//
 			
 			if(exec.getOrderStatus().equalsIgnoreCase("REA") == true && exec.getStatus().equalsIgnoreCase("REQ") == true) {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = 'REA', RELOAD_COUNT = 0, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = 'REQ'";
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = 0, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = 'REQ'";
 				stmt.addBatch(sql);
 			}else {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getStatus()+"'";
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
 				stmt.addBatch(sql);
 			}
 			
@@ -275,7 +276,7 @@ public class ContractDAO extends BaseDAO{
 		try {
 			String statusPayment = "";
 			if(status.equalsIgnoreCase("REQ")) {
-				statusPayment 	= "A.`STATUS` = 'REQ'";
+				statusPayment 	= "A.`STATUS` IN ('NEW', 'REQ')";
 			}
 			else if(status.equalsIgnoreCase("REA")) {
 				statusPayment 	= "A.`STATUS` = 'REA'";
@@ -284,7 +285,7 @@ public class ContractDAO extends BaseDAO{
 				statusPayment 	= "A.`STATUS` = 'APP'";
 			}
 			
-			String sql = "SELECT A.*, B.`STATUS` ORDER_STATUS FROM \r\n" + 
+			String sql = "SELECT A.*, B.`STATUS` ORDER_STATUS, B.QUERY_AMOUNT, B.PAYMENT_AMOUNT, B.TOTAL_AMOUNT FROM \r\n" + 
 							"`TBL_ORDER_PAYMENTS` A\r\n" + 
 							"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
 							"WHERE "+statusPayment+" ORDER BY A.CREATED_TIME ASC";
@@ -303,11 +304,14 @@ public class ContractDAO extends BaseDAO{
 					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
 					orderPayment.setStatus(rs.getString("STATUS"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
-					orderPayment.setOrderStatus(rs.getString("ORDER_STATUS"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
 					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));					
 					orderPayment.setSendMail(rs.getInt("SEND_MAIL"));
 					
+					orderPayment.setOrderStatus(rs.getString("ORDER_STATUS"));
+					orderPayment.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
+					orderPayment.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
+					orderPayment.setTotalAmount(rs.getLong("TOTAL_AMOUNT"));
 					//
 					orderPayments.add(orderPayment);
 				} catch (Exception e) {

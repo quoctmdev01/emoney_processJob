@@ -14,12 +14,16 @@ public class OrderPayment {
 	@Expose int		configId;
 	@Expose String 	oldStatus;
 	@Expose String 	status;
-	@Expose String 	orderStatus;
 	@Expose String 	reason;
 	@Expose int 	reloadCount;
 	@Expose int 	sendMail;
 	@Expose long 	createdTime =	0;
 	@Expose Date 	reloadTime;
+	
+	@Expose String 	orderStatus;
+	@Expose long 	queryAmount;
+	@Expose long 	paymentAmount;
+	@Expose long 	totalAmount;
 
 	//
 	public String toJSON() {
@@ -127,6 +131,30 @@ public class OrderPayment {
 
 	public void setSendMail(int sendMail) {
 		this.sendMail = sendMail;
+	}
+
+	public long getQueryAmount() {
+		return queryAmount;
+	}
+
+	public void setQueryAmount(long queryAmount) {
+		this.queryAmount = queryAmount;
+	}
+
+	public long getPaymentAmount() {
+		return paymentAmount;
+	}
+
+	public void setPaymentAmount(long paymentAmount) {
+		this.paymentAmount = paymentAmount;
+	}
+
+	public long getTotalAmount() {
+		return totalAmount;
+	}
+
+	public void setTotalAmount(long totalAmount) {
+		this.totalAmount = totalAmount;
 	}
 
 	

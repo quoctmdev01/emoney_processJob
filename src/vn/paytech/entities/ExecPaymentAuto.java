@@ -12,7 +12,8 @@ public class ExecPaymentAuto {
 	String 	secret;
 	int 	autoCharge = 0;
 	String 	email;
-	String 	type;
+	String 	type;	
+	String 	orderId;
 	//
 	String	status;
 	String 	oldStatus;
@@ -31,6 +32,16 @@ public class ExecPaymentAuto {
 			e.printStackTrace();
 		}
 		return json;
+	}
+	
+	
+
+	public String getOrderId() {
+		return orderId;
+	}
+
+	public void setOrderId(String orderId) {
+		this.orderId = orderId;
 	}
 
 	public String getRequestId() {

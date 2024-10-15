@@ -7,8 +7,9 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
-import vn.paytech.processors.paymentAuto.RCKContractProcessor;
+import vn.paytech.processors.paymentAuto.APPContractProcessor;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
+import vn.paytech.processors.paymentAuto.NEWContractProcessor;
 import vn.paytech.processors.virtualAccount.PENProcessor;
 import vn.paytech.utilities.Classloader;
 
@@ -46,14 +47,16 @@ public class MainProcessor {
 //			PENProcessor.shareInstance().start();
 //			VOCProcessor.shareInstance().start();
 //			PENPincodeProcessor.shareInstance().start();
+			
 			// auto payment bill
 //			REQContractProcessor.shareInstance().start();
-			RCKContractProcessor.shareInstance().start();
+//			RCKContractProcessor.shareInstance().start();
+			APPContractProcessor.shareInstance().start();
 			
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
-					(REQContractProcessor.shareInstance().isAlive() == false) &&
+					(NEWContractProcessor.shareInstance().isAlive() == false) &&
 					(RCKProcessor.shareInstance().isAlive() == false) &&
 					(RYTProcessor.shareInstance().isAlive() == false) &&
 					(REVProcessor.shareInstance().isAlive() == false) &&

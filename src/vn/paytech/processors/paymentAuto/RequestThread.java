@@ -22,6 +22,7 @@ public class RequestThread extends Thread {
 			//	SETUP
 			execPaymentAutos.setRequestId(UUID.randomUUID().toString().replace("-", ""));
 			
+			System.out.println("execPaymentAutos.getType(): "+ execPaymentAutos.getType());
 			
 			//	REQ 
 			if(execPaymentAutos.getType().equalsIgnoreCase("REQ")) {
@@ -36,6 +37,23 @@ public class RequestThread extends Thread {
 				
 				
 				System.out.println(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+			}
+			
+			//	WFP 
+			else if(execPaymentAutos.getType().equalsIgnoreCase("APP")) {
+				
+				System.out.println(">> CONFIRM ORDER - Request: ["+execPaymentAutos.toJSON()+"]");
+				 
+				
+				FileLogger.log(">> CONFIRM ORDER - Request: ["+execPaymentAutos.toJSON()+"]", LogType.MAIN);
+				String result = MainAPI.confirmOrder(execPaymentAutos);
+				FileLogger.log(">> CONFIRM ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.MAIN);
+				
+				
+				
+				System.out.println(">> CONFIRM ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+				
+				
 			}
 
 			

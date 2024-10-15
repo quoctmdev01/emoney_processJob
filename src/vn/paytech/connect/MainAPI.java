@@ -22,6 +22,7 @@ import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.Transaction;
+import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.utilities.FileLogger;
 import vn.paytech.utilities.MD5;
 
@@ -453,7 +454,6 @@ public class MainAPI {
 									.type("application/x-www-form-urlencoded")
 									.post(ClientResponse.class, values);
 			
-			System.out.println("post mainAPI: "+ response);
 		} catch (Exception e) {
 			
 			response = null;
@@ -471,9 +471,6 @@ public class MainAPI {
 			return Suggest.PENDING;
 		}
 		String	jsonResponse	=	response.getEntity(String.class);
-		System.out.println(">> JSON 222: " + jsonResponse);
-		
-//		System.exit(1);
 		
 		FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);		
 		
@@ -497,7 +494,9 @@ public class MainAPI {
 				String 	partnerId 		=	xOrder.get("partnerId").toString();
 				String 	accountId 		=	xOrder.get("accountId").toString();
 				String 	status 			=	xOrder.get("status").toString();
-				
+				if(status.equalsIgnoreCase("NEW")){
+					status = "REQ";
+				}
 				
 				OrderPayment orderPayment = new OrderPayment();
 				orderPayment.setOrderId(orderId);
@@ -506,11 +505,31 @@ public class MainAPI {
 				orderPayment.setStatus(status);
 				orderPayment.setConfigId(execPaymentAutos.getConfigId());
 				
-				System.out.println(">> orderPayment: " + orderPayment.toJSON());
+				
 //				
 				String save = ContractDAO.insert(orderPayment);
 				System.out.println(">> save: " + save);
+				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//					System.out.println(">> orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
+					
+					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ save: "+save+" | "+orderPayment.toJSON()+"]");
+					notify.start();
+					return Suggest.PENDING;
+				}
 				
+				if(status.equalsIgnoreCase("REA")) {
+					// Gui mail thong bao cuoc
+					// ...
+					
+					System.out.println(">> Gui mail thong bao cuoc ngay");
+					
+					
+					
+					//	Co can duyet don ngay khong ???
+					
+					
+					
+				}
 				
 			}
 			
@@ -518,6 +537,117 @@ public class MainAPI {
 			e.printStackTrace();
 			FileLogger.log(e.getStackTrace(), LogType.MAIN);
 		}
+		return result;	
+	}
+	
+	// Duyet don hang - Thuongnv
+	public static String confirmOrder(ExecPaymentAuto execPaymentAutos) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {
+			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"CONFIRM_ORDERS");
+			values.add("accountId", 	execPaymentAutos.getAccountId());
+			values.add("partnerId", 	execPaymentAutos.getPartnerId());
+			values.add("orderId", 		execPaymentAutos.getOrderId());
+			values.add("status", 		execPaymentAutos.getStatus());
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(execPaymentAutos.getRequestId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		execPaymentAutos.getRequestId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			execPaymentAutos.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			execPaymentAutos.setReason("HTTP Status: " + response.getStatus());
+			System.out.println(response.toString());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON: " + jsonResponse);
+		FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Confirm Code: " + code);
+			System.out.println(">> Confirm Message: " + message);
+			
+			if(code.equalsIgnoreCase("SUC")) {
+				//	DO NOTHING
+				result = Suggest.SUCCESS;
+				
+				JSONObject xOrder	= 	(JSONObject) new JSONParser().parse(x.get("order").toString());
+				String 	orderId		=	xOrder.get("orderId").toString();
+				String 	status		=	xOrder.get("status").toString();
+				String 	partnerId	=	xOrder.get("partnerId").toString();
+				String 	accountId	=	xOrder.get("accountId").toString();
+				
+				//	UPDATE				
+				OrderPayment orderPayment = new OrderPayment();
+				orderPayment.setOrderId(orderId);
+				orderPayment.setPartnerId(partnerId);
+				orderPayment.setAccountId(accountId);
+				orderPayment.setOldStatus("REA");
+				orderPayment.setStatus("APP");
+				
+				if(status.equalsIgnoreCase("SUC")) {
+					
+					//	Cap nhat trang thai don hang orderPayment
+					orderPayment.setOldStatus("REA");
+					orderPayment.setStatus("SUC");
+					
+					
+					// Gui mail thong bao doi soat & cap nhat trang thai gui mail
+					System.out.println(">> Gui mail thong bao doi soat");
+					
+					
+				}
+				
+				String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+				if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					
+					System.out.println(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+					
+					NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+					notify.start();
+					return Suggest.SYSTEM_BUSY;
+				}
+				
+				
+			}
+			
+			
+			
+			
+			
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		
 		return result;	
 	}
 }
