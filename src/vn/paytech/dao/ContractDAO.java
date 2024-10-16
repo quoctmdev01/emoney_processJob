@@ -215,7 +215,7 @@ public class ContractDAO extends BaseDAO{
 		return result;
 	}
 	
-	public static String updateOrderPayment__(OrderPayment exec) {
+	public static String updateOrderPayment(OrderPayment exec) {
 		
 		Connection conn = null;
 		CallableStatement proc = null;
@@ -228,15 +228,19 @@ public class ContractDAO extends BaseDAO{
 			String sql = "";
 			//
 			
-			if(exec.getOrderStatus().equalsIgnoreCase("REA") == true && exec.getStatus().equalsIgnoreCase("REQ") == true) {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = 0, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = 'REQ'";
-				stmt.addBatch(sql);
-			}else {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
-				stmt.addBatch(sql);
-			}
+//			if(exec.getOrderStatus().equalsIgnoreCase("REA") == true && exec.getStatus().equalsIgnoreCase("REQ") == true) {
+//				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = 0, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+//				stmt.addBatch(sql);
+//			}else {
+//				sql = "UPDATE TBL_ORDER_PAYMENTS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+//				stmt.addBatch(sql);
+//			}
 			
+			sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
 			System.out.println("sql: "+ sql);
+			stmt.addBatch(sql);
+			
+			
 			
 			//
 			int[] count = stmt.executeBatch();

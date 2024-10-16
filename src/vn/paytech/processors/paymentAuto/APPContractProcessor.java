@@ -49,6 +49,7 @@ public class APPContractProcessor extends Thread {
 		
 		/*
 		-- 	Quét duyệt đơn hàng tự động
+		
 		- 	Đến 12h hệ thống tự động lấy danh sách đơn REA -> So sánh số dư của Đại lý với tiền đơn hàng
 		- 	Nếu số dư < tiền đơn hàng 	-> Gửi cảnh báo nạp tiền lên tele
 		- 	Nếu số dư >= tiền đơn hàng 	-> Hệ thống gọi hàm xác nhận đơn hàng tự động & update status = APP
@@ -64,7 +65,6 @@ public class APPContractProcessor extends Thread {
 			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 			
 			System.out.println("orderPayments.size(): "+ orderPayments.size());
-			System.out.println("orderPayments.toString(): "+ orderPayments.toString());
 			
 			if(orderPayments.size() > 0){
 				
@@ -93,28 +93,26 @@ public class APPContractProcessor extends Thread {
 					}
 					
 					System.out.println("orderId: "+ orderId);
-					System.out.println("account balance: "+ account.getBalance());
-					System.out.println("paymentAmount: "+ paymentAmount);
+					System.out.println("Tien dang co: "+ account.getBalance());
+					System.out.println("Can thanh toan: "+ paymentAmount);
 					System.out.println("status: "+ orderPayment.getStatus());
 					System.out.println("orderStatus: "+ orderPayment.getOrderStatus());
 					System.out.println("#####################################");
 					
-					//	Kiem tra so du					
-					if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) {
-						
+					//	Kiem tra so du
+					if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) {
+						flgContinue 	= 	0;
+					}else {
 						if(paymentAmount > account.getBalance()) {
 							//	Gửi cảnh báo nạp tiền qua tele
 							flgContinue 	= 	0;
 							
 							
 						}
-					}else if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) {
-						flgContinue 	= 	0;
 					}
 					
 					
-					if(flgContinue == 1) {
-						
+					if(flgContinue == 1) {						
 						
 						//	Gọi hàm duyệt đơn hàng
 						ExecPaymentAuto trans = new ExecPaymentAuto();
@@ -127,26 +125,7 @@ public class APPContractProcessor extends Thread {
 						
 						RequestThread newRequest = new RequestThread(trans);
 						requests.add(newRequest);
-						TEMP.put(trans.getAccountId(), "1");
-						
-						
-						//	Nếu gạch thành công ngay -> Gọi hàm gửi mail đối soát
-						// Cap nhat bang TBL_ORDER_PAYMENTS						
-//						String update = ContractDAO.updateOrderPayment(orderPayment);
-//						if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//							
-//							System.out.println(">> RELOAD: [ Update: "+update+" | "+orderPayment.toJSON()+"]");
-//							
-//							NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+update+" | "+orderPayment.toJSON()+"]");
-//							notify.start();
-//							return;
-//						}
-
-						
-						
-						// Gui mail thong bao doi soat
-						// ...
-						
+						TEMP.put(trans.getAccountId(), "1");						
 						
 					}
 					

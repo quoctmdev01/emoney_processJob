@@ -494,6 +494,7 @@ public class MainAPI {
 				String 	partnerId 		=	xOrder.get("partnerId").toString();
 				String 	accountId 		=	xOrder.get("accountId").toString();
 				String 	status 			=	xOrder.get("status").toString();
+				String 	reason 			=	xOrder.get("reason").toString();
 				if(status.equalsIgnoreCase("NEW")){
 					status = "REQ";
 				}
@@ -503,6 +504,7 @@ public class MainAPI {
 				orderPayment.setPartnerId(partnerId);
 				orderPayment.setAccountId(accountId);
 				orderPayment.setStatus(status);
+				orderPayment.setReason(reason);
 				orderPayment.setConfigId(execPaymentAutos.getConfigId());
 				
 				
@@ -611,12 +613,14 @@ public class MainAPI {
 				orderPayment.setAccountId(accountId);
 				orderPayment.setOldStatus("REA");
 				orderPayment.setStatus("APP");
+				orderPayment.setOrderStatus("APP");
 				
 				if(status.equalsIgnoreCase("SUC")) {
 					
 					//	Cap nhat trang thai don hang orderPayment
 					orderPayment.setOldStatus("REA");
 					orderPayment.setStatus("SUC");
+					orderPayment.setOrderStatus("SUC");
 					
 					
 					// Gui mail thong bao doi soat & cap nhat trang thai gui mail
@@ -639,6 +643,23 @@ public class MainAPI {
 			}
 			
 			
+			
+			//	
+			// Cap nhat bang TBL_ORDER_PAYMENTS						
+//			String update = ContractDAO.updateOrderPayment(orderPayment);
+//			if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//				
+//				System.out.println(">> RELOAD: [ Update: "+update+" | "+orderPayment.toJSON()+"]");
+//				
+//				NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+update+" | "+orderPayment.toJSON()+"]");
+//				notify.start();
+//				return;
+//			}
+
+			
+			
+			// Gui mail thong bao doi soat
+			// ...
 			
 			
 			

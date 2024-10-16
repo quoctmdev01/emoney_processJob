@@ -42,6 +42,7 @@ public class NEWContractProcessor extends Thread {
 		
 		/*
 		-- 	Quét đại lý đăng ký trích nợ tự động có trạng thái chưa quét & tạo đơn tự động
+		
 		-	Lấy danh sách đại lý đăng ký trích nợ tự động chưa quét
 		-	Lấy mã hợp đồng đăng ký trích nợ theo đại lý
 		-	Tạo đơn hàng theo đại lý

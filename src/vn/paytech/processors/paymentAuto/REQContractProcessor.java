@@ -38,6 +38,7 @@ public class REQContractProcessor extends Thread {
 		
 		/*
 		--	Kiểm tra trạng thái truy vấn & gửi mail thông báo cước
+		
 		- 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
 		-	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA -> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA
 		- 	Cập nhật tăng số lượt reload_count
@@ -47,6 +48,7 @@ public class REQContractProcessor extends Thread {
 		
 		FileLogger.debug("-------------------------------------------------------");
 		FileLogger.debug(">> REQContractProcessor is starting up ...");
+		System.out.println("REQContractProcessor is starting up ...");
 		
 		try {		
 			
@@ -55,26 +57,22 @@ public class REQContractProcessor extends Thread {
 			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 			
 			System.out.println("orderPayments.size(): "+ orderPayments.size());
-			System.out.println("orderPayments.toString(): "+ orderPayments.toString());
 			
+			//
 			if(orderPayments.size() > 0){
 				
 				//
-				ArrayList<RequestThread> requests = new ArrayList<RequestThread>();
-				
 				for (OrderPayment orderPayment : orderPayments) {
 					
-					String orderId = orderPayment.getOrderId();
-					
-					//	UPDATE
+					//	UPDATE RELOAD_COUNT kiem tra TRUY VAN
 					orderPayment.setOldStatus("REQ");
 					orderPayment.setStatus("REQ");
-					String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
-					if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					String updateREQ = ContractDAO.updateOrderPayment(orderPayment);
+					if(updateREQ.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						
-						System.out.println(">> RELOAD: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+						System.out.println(">> updateOrderPayment: [ updateREQ: "+updateREQ+" | "+orderPayment.toJSON()+"]");
 						
-						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+						NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateREQ+" | "+orderPayment.toJSON()+"]");
 						notify.start();
 						return;
 					}
@@ -82,18 +80,20 @@ public class REQContractProcessor extends Thread {
 					
 					//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
 					//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
-					if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true && orderPayment.getStatus().equalsIgnoreCase("REQ") == true) {
+					if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
+						orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
+					{
 						
 						
-						
-						
-						// Cap nhat bang TBL_ORDER_PAYMENTS						
-						String reload = ContractDAO.updateOrderPayment(orderPayment);
-						if(reload.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						// Cap nhat bang TBL_ORDER_PAYMENTS		
+						orderPayment.setOldStatus("REQ");
+						orderPayment.setStatus("REA");
+						String updateREA = ContractDAO.updateOrderPayment(orderPayment);
+						if(updateREA.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 							
-							System.out.println(">> RELOAD: [ Update: "+reload+" | "+orderPayment.toJSON()+"]");
+							System.out.println(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
 							
-							NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+reload+" | "+orderPayment.toJSON()+"]");
+							NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
 							notify.start();
 							return;
 						}
@@ -107,19 +107,15 @@ public class REQContractProcessor extends Thread {
 					}
 					
 					
-					
-					if(orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true && orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE) {
-						// Gui canh bao tele
+					// Gui canh bao tele
+					if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+						orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true) {
 						
 						
 						
 					}
 					
-					
-					
 				}	
-				
-				
 				
 			}
 		} catch (Exception e) {
@@ -129,6 +125,8 @@ public class REQContractProcessor extends Thread {
 		
 		FileLogger.debug(">> REQContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
+		
+		System.out.println("REQContractProcessor was stoped working ...");
 	}
 	
 	public static String getExpiryDate(long time){
