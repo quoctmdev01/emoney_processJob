@@ -49,9 +49,9 @@ public class MainProcessor {
 //			PENPincodeProcessor.shareInstance().start();
 			
 			// auto payment bill
-//			NEWContractProcessor.shareInstance().start();
+			NEWContractProcessor.shareInstance().start();
 //			REQContractProcessor.shareInstance().start();
-			APPContractProcessor.shareInstance().start();
+//			APPContractProcessor.shareInstance().start();
 			
 			while(true){
 				if(
