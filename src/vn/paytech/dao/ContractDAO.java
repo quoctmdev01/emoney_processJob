@@ -26,32 +26,11 @@ public class ContractDAO extends BaseDAO{
 		Statement command = null;
 		ResultSet rs = null;
 		try {
-//			String replace_status = "", replace_count = "";
-//			if(status.equalsIgnoreCase("REQ")) {
-//				replace_status 	= "STATUS = 'REQ'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("RCK")) {
-//				replace_status 	= "STATUS = 'RCK'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("RYT")) {
-//				replace_status 	= "STATUS = 'RYT'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RYT_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("REV")) {
-//				replace_status 	= "STATUS = 'REV'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REV_PROCESS;
-//			}
-//			else if(status.equalsIgnoreCase("VOC")) {
-//				replace_status 	= "STATUS = 'VOC'";
-//				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_VOC_PROCESS;
-//			}
 			
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
-					"        A.PARTNER_ID, A.ACCOUNT_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL, " + 
-					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, " + 
+					"        A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
+					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, " + 
 					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
@@ -86,12 +65,18 @@ public class ContractDAO extends BaseDAO{
 					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
 					paymentAuto.setDayOfWeek(rs.getString("DAY_OF_WEEK"));
 					paymentAuto.setDayOfMonth(rs.getString("DAY_OF_MONTH"));
-					paymentAuto.setStartTime(rs.getDate("START_TIME"));
+					paymentAuto.setStartTime(rs.getTime("START_TIME"));
+					paymentAuto.setConfirmTime(rs.getTime("CONFIRM_TIME"));
 					
 					try {
-						paymentAuto.setEmails(rs.getString("EMAIL"));
-					} catch (Exception e) {
-					}
+						paymentAuto.setEmailTo(rs.getString("EMAIL_TO"));
+					} catch (Exception e) {}
+					try {
+						paymentAuto.setEmailCC(rs.getString("EMAIL_CC"));
+					} catch (Exception e) {}
+					try {
+						paymentAuto.setEmailBCC(rs.getString("EMAIL_BCC"));
+					} catch (Exception e) {}
 					
 					
 					//

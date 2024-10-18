@@ -3,6 +3,7 @@
  */
 package vn.paytech.entities;
 
+import java.sql.Time;
 import java.util.Date;
 
 import com.google.gson.Gson;
@@ -21,12 +22,15 @@ public class PaymentAuto {
 	private String productType;
 	private int priority;
 	private int transferFlag;
-	private String emails;
+	private String emailTo;
+	private String emailCC;
+	private String emailBCC;
 	private String configName;
 	private String cycleType;
 	private String dayOfWeek;
 	private String dayOfMonth;
-	private Date startTime;
+	private Time startTime;
+	private Time confirmTime;
 	
 	public String toJSON() {
 		String json = "";
@@ -95,12 +99,28 @@ public class PaymentAuto {
 		this.transferFlag = transferFlag;
 	}
 
-	public String getEmails() {
-		return emails;
+	public String getEmailTo() {
+		return emailTo;
 	}
 
-	public void setEmails(String emails) {
-		this.emails = emails;
+	public void setEmailTo(String emailTo) {
+		this.emailTo = emailTo;
+	}
+
+	public String getEmailCC() {
+		return emailCC;
+	}
+
+	public void setEmailCC(String emailCC) {
+		this.emailCC = emailCC;
+	}
+
+	public String getEmailBCC() {
+		return emailBCC;
+	}
+
+	public void setEmailBCC(String emailBCC) {
+		this.emailBCC = emailBCC;
 	}
 
 	public String getConfigName() {
@@ -139,9 +159,16 @@ public class PaymentAuto {
 		return startTime;
 	}
 
-	public void setStartTime(Date startTime) {
+	public void setStartTime(Time startTime) {
 		this.startTime = startTime;
 	}
 
+	public Date getConfirmTime() {
+		return confirmTime;
+	}
+
+	public void setConfirmTime(Time confirmTime) {
+		this.confirmTime = confirmTime;
+	}
 
 }

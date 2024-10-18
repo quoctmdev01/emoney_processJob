@@ -4,6 +4,9 @@
 package vn.paytech.processors.paymentAuto;
 
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
@@ -11,13 +14,18 @@ import java.util.List;
 
 import com.google.gson.Gson;
 
+import vn.paytech.commons.Function;
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Product;
+import vn.paytech.entities.Transaction;
+import vn.paytech.processors.MainProcessor;
+import vn.paytech.processors.RequestThread;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -38,6 +46,13 @@ public class NEWContractProcessor extends Thread {
 
 	public static long last_time_scanned 	=	0;
 	
+	/*
+	->  reload 5 phút/ lần
+	->  lấy time start trong cấu hình DB để quét tạo đơn
+	->  lấy time confirm trong cấu hình DB để quét duyệt đơn
+	->  2 luồng quét kiểm tra truy vấn và quét kiểm tra thanh toán chạy liên tục 5 phút check 1 lần
+	*/
+	
 	public void run() {
 		
 		/*
@@ -52,100 +67,173 @@ public class NEWContractProcessor extends Thread {
 		FileLogger.debug("-------------------------------------------------------");
 		FileLogger.debug(">> NEWContractProcessor is starting up ...");
 		
-		try {
-			
-			// Lists doi tac
-			ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
-			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
-			
-			System.out.println("partnerPayments.size(): "+ partnerPayments.size());
-			
-			if(partnerPayments.size() > 0){
-				
-				//
-				ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
-				
-				for (PaymentAuto partnerPayment : partnerPayments) {
+		
+		while (MainProcessor.isRunning) {
+			try {
+				Thread.sleep(5000);
+				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
+					last_time_scanned	=	(new Date()).getTime();
+					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
+					//
+					// Lists doi tac
+					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
+					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 					
-					String partnerId = partnerPayment.getPartnerId();
-					String accountId = partnerPayment.getAccountId();
-					System.out.println("partnerId: "+ partnerId);
-					System.out.println("accountId: "+ accountId);
-					
-					// Lists hop dong
-					ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
-					
-					System.out.println("contractRegs.size(): "+ contractRegs.size());
+					System.out.println("partnerPayments.size(): "+ partnerPayments.size());
 					
 					
-					if(contractRegs.size() > 0){
+					
+					
+					
+					
+					// Thời gian hiện tại
+			        LocalTime now = LocalTime.now();
+			        System.out.println("now: "+ now);
+			        
+			        // Thời gian 00:00:00
+			        LocalTime midnight = LocalTime.MIDNIGHT;
+			        System.out.println("midnight: "+ midnight);
+			        
+			        // Cộng thêm 5 phút vào 00:00:00
+			        LocalTime midnightPlus5Minutes = midnight.plusMinutes(5);
+			        System.out.println("midnightPlus5Minutes: "+ midnightPlus5Minutes);
+			        
+			        // So sánh
+			        if (now.isBefore(midnightPlus5Minutes)) {
+			            System.out.println("Thời gian hiện tại nhỏ hơn 00:00:00 cộng 5 phút.");
+			        } else {
+			            System.out.println("Thời gian hiện tại lớn hơn hoặc bằng 00:00:00 cộng 5 phút.");
+			        }
+			        
+			        System.exit(1);
+					
+					
+					
+			        // DAILY | WEEKLY | MONTHLY | QUARTERLY
+					
+					
+					if(partnerPayments.size() > 0){
 						
-						ExecPaymentAuto trans = new ExecPaymentAuto();
-						trans.setPartnerId(partnerId);
-						trans.setAccountId(accountId);
-						String refer = getDayNow();
-						trans.setRefer(refer);
-						trans.setAutoCharge(0);
-						trans.setEmail(partnerPayment.getEmails());
-						trans.setType("REQ");
-						trans.setConfigId(partnerPayment.getConfigId());
+						//
+						ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
 						
-						// Tạo danh sách các đối tượng Product
-				        List<Product> products = new ArrayList<>();
-				        
-						
-						for (ContractReg contractReg : contractRegs) {
+						for (PaymentAuto partnerPayment : partnerPayments) {
 							
-							System.out.println("contractId: "+ contractReg.getContractId());
+							String partnerId 	= 	partnerPayment.getPartnerId();
+							String accountId 	= 	partnerPayment.getAccountId();
+							String cycleType 	= 	partnerPayment.getCycleType();
+							String dayOfWeek 	= 	partnerPayment.getDayOfWeek();
+							String dayOfMonth 	= 	partnerPayment.getDayOfMonth();
+							Date startTime 		= 	partnerPayment.getStartTime();
+							Date confirmTime 	= 	partnerPayment.getConfirmTime();
+							System.out.println("partnerId: "+ partnerId);
+							System.out.println("accountId: "+ accountId);
+							System.out.println("StartTime: "+ partnerPayment.getStartTime());
+							System.out.println("ConfirmTime: "+ partnerPayment.getConfirmTime());
 							
-							String productId 	= 	"EVN";
-							if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
-								productId 	= 	contractReg.getProductId();
+							
+							// Lấy ngày hiện tại
+					        LocalDate today 			= 	LocalDate.now();					        
+					        // Lấy thứ trong tuần (DayOfWeek)
+					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();					        
+					        // In ra kết quả
+					        System.out.println("today: " + today);
+					        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
+							
+							
+							if(cycleType.equalsIgnoreCase("DAILY") == true) {
+								// Tinh theo thoi gian
+								
+								
+							}else if(cycleType.equalsIgnoreCase("WEEKLY") == true) {
+								// Lay ngay trong tuan
+								
+								
+							}else if(cycleType.equalsIgnoreCase("MONTHLY") == true) {
+								// Lay ngay trong thang
+								
+								
 							}
 							
-							products.add(new Product(productId, contractReg.getContractId(), 1, 1));
-						}
-						
-						// In ra chuỗi JSON của danh sách
-				        System.out.println("products size=" + products.size());
-						
-						if(products.size() > 0){
-							// Sử dụng Gson để chuyển đổi danh sách sang JSON
-					        Gson gson = new Gson();
-					        String json = gson.toJson(products);
-					        trans.setProducts(json);
-					        
-					        System.out.println("products json=" + json);
-					        
-					        RequestThread newRequest = new RequestThread(trans);
-							requests.add(newRequest);
-							TEMP.put(trans.getAccountId(), "1");
+//							if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000)
+							
+							// Lists hop dong
+							ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
+							
+							System.out.println("contractRegs.size(): "+ contractRegs.size());
 							
 							
-						}
+							if(contractRegs.size() > 0){
+								
+								ExecPaymentAuto trans = new ExecPaymentAuto();
+								trans.setPartnerId(partnerId);
+								trans.setAccountId(accountId);
+								String refer = getDayNow();
+								trans.setRefer(refer);
+								trans.setAutoCharge(0);
+								trans.setEmail(partnerPayment.getEmailTo());
+								trans.setType("REQ");
+								trans.setConfigId(partnerPayment.getConfigId());
+								
+								// Tạo danh sách các đối tượng Product
+						        List<Product> products = new ArrayList<>();
+						        
+								
+								for (ContractReg contractReg : contractRegs) {
+									
+									System.out.println("contractId: "+ contractReg.getContractId());
+									
+									String productId 	= 	"EVN";
+									if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
+										productId 	= 	contractReg.getProductId();
+									}
+									
+									products.add(new Product(productId, contractReg.getContractId(), 1, 1));
+								}
+								
+								// In ra chuỗi JSON của danh sách
+						        System.out.println("products size=" + products.size());
+								
+								if(products.size() > 0){
+									// Sử dụng Gson để chuyển đổi danh sách sang JSON
+							        Gson gson = new Gson();
+							        String json = gson.toJson(products);
+							        trans.setProducts(json);
+							        
+							        System.out.println("products json=" + json);
+							        
+//							        RequestThread newRequest = new RequestThread(trans);
+//									requests.add(newRequest);
+//									TEMP.put(trans.getAccountId(), "1");
+									
+									
+								}
+								
+							}
+							
+							System.out.println("--------------------------");
+							
+							
+						}	
 						
-					}
-					
-					System.out.println("--------------------------");
-					
-					
-				}	
-				
-				
-				if(requests.size() <= 0) partnerPayments.clear();
-				else{
-					for (RequestThread reqProcess : requests) {
-						reqProcess.start();
-					}
-					for (RequestThread reqProcess : requests) {
-						reqProcess.join();
+						System.out.println("requests.size: " + requests.size());
+						
+//						if(requests.size() <= 0) partnerPayments.clear();
+//						else{
+//							for (RequestThread reqProcess : requests) {
+//								reqProcess.start();
+//							}
+//							for (RequestThread reqProcess : requests) {
+//								reqProcess.join();
+//							}
+//						}
+						
 					}
 				}
-				
+			} catch (Exception e) {
+				e.printStackTrace();
+				FileLogger.log(e, LogType.ERROR);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			FileLogger.log(e, LogType.ERROR);
 		}
 		
 		FileLogger.debug(">> NEWContractProcessor was stoped working ...");

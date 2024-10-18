@@ -121,8 +121,11 @@ public class MainConfig extends BaseConfig {
 	public static int MAX_THREAD_PEN_PINCODE_PROCESS    =	10;
 	public static int 		ALLOW_PEN_PINCODE_PROCESSOR	=	1;
 	
+	public static int 		ALLOW_PAYMENT_AUTO_PROCESSOR	=	1;
+	public static int 		TIME_RELOAD_PAYMENT_AUTO	=	300;
 	public static int 		LIMIT_NOTI_TELE				=	3;
 	public static int 		TIME_RELOAD_ACCOUNTS		=	30;
+	
 	
 	//
 	@Override
@@ -229,8 +232,10 @@ public class MainConfig extends BaseConfig {
 		MAX_THREAD_PEN_PINCODE_PROCESS			= getInt("MAX_THREAD_PEN_PINCODE_PROCESS", 					MAX_THREAD_PEN_PINCODE_PROCESS);	
 		ALLOW_PEN_PINCODE_PROCESSOR				= getInt("ALLOW_PEN_PINCODE_PROCESSOR", 					ALLOW_PEN_PINCODE_PROCESSOR);
 		
-		LIMIT_NOTI_TELE				= getInt("LIMIT_NOTI_TELE", 				LIMIT_NOTI_TELE);	
-		TIME_RELOAD_ACCOUNTS 		= getInt("TIME_RELOAD_ACCOUNTS", 			TIME_RELOAD_ACCOUNTS);
+		ALLOW_PAYMENT_AUTO_PROCESSOR			= getInt("ALLOW_PAYMENT_AUTO_PROCESSOR",	ALLOW_PAYMENT_AUTO_PROCESSOR);	
+		TIME_RELOAD_PAYMENT_AUTO				= getInt("TIME_RELOAD_PAYMENT_AUTO",		TIME_RELOAD_PAYMENT_AUTO);	
+		LIMIT_NOTI_TELE							= getInt("LIMIT_NOTI_TELE", 				LIMIT_NOTI_TELE);	
+		TIME_RELOAD_ACCOUNTS 					= getInt("TIME_RELOAD_ACCOUNTS", 			TIME_RELOAD_ACCOUNTS);
 	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {
