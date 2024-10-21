@@ -10,6 +10,7 @@ import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.processors.paymentAuto.APPContractProcessor;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
 import vn.paytech.processors.paymentAuto.NEWContractProcessor;
+import vn.paytech.processors.paymentAuto.RCKContractProcessor;
 import vn.paytech.processors.virtualAccount.PENProcessor;
 import vn.paytech.utilities.Classloader;
 
@@ -50,8 +51,9 @@ public class MainProcessor {
 			
 			// auto payment bill
 			NEWContractProcessor.shareInstance().start();
-//			REQContractProcessor.shareInstance().start();
-//			APPContractProcessor.shareInstance().start();
+			REQContractProcessor.shareInstance().start();
+			APPContractProcessor.shareInstance().start();
+			RCKContractProcessor.shareInstance().start();
 			
 			while(true){
 				if(

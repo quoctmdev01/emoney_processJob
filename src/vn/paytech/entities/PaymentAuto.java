@@ -4,6 +4,7 @@
 package vn.paytech.entities;
 
 import java.sql.Time;
+import java.time.LocalTime;
 import java.util.Date;
 
 import com.google.gson.Gson;
@@ -29,8 +30,8 @@ public class PaymentAuto {
 	private String cycleType;
 	private String dayOfWeek;
 	private String dayOfMonth;
-	private Time startTime;
-	private Time confirmTime;
+	private LocalTime startTime;
+	private LocalTime confirmTime;
 	
 	public String toJSON() {
 		String json = "";
@@ -155,19 +156,19 @@ public class PaymentAuto {
 		this.dayOfMonth = dayOfMonth;
 	}
 
-	public Date getStartTime() {
+	public LocalTime getStartTime() {
 		return startTime;
 	}
 
-	public void setStartTime(Time startTime) {
-		this.startTime = startTime;
+	public void setStartTime(LocalTime time) {
+		this.startTime = time;
 	}
 
-	public Date getConfirmTime() {
+	public LocalTime getConfirmTime() {
 		return confirmTime;
 	}
 
-	public void setConfirmTime(Time confirmTime) {
+	public void setConfirmTime(LocalTime confirmTime) {
 		this.confirmTime = confirmTime;
 	}
 

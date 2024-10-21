@@ -4,6 +4,8 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.sql.Time;
+import java.time.LocalTime;
 import java.util.ArrayList;
 
 import vn.paytech.commons.LogType;
@@ -65,8 +67,18 @@ public class ContractDAO extends BaseDAO{
 					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
 					paymentAuto.setDayOfWeek(rs.getString("DAY_OF_WEEK"));
 					paymentAuto.setDayOfMonth(rs.getString("DAY_OF_MONTH"));
-					paymentAuto.setStartTime(rs.getTime("START_TIME"));
-					paymentAuto.setConfirmTime(rs.getTime("CONFIRM_TIME"));
+					
+					Time startTime1 	= 	rs.getTime("START_TIME");
+					if (startTime1 != null) {
+					    LocalTime startTime = startTime1.toLocalTime();
+					    paymentAuto.setStartTime(startTime);
+					}
+					
+					Time confirmTime 	= 	rs.getTime("CONFIRM_TIME");
+					if (confirmTime != null) {
+					    LocalTime startConfirmTime 	= 	confirmTime.toLocalTime();
+					    paymentAuto.setConfirmTime(startConfirmTime);
+					}
 					
 					try {
 						paymentAuto.setEmailTo(rs.getString("EMAIL_TO"));

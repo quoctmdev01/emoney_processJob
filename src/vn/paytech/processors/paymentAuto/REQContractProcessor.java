@@ -4,16 +4,28 @@
 package vn.paytech.processors.paymentAuto;
 
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
+import java.util.List;
+
+import com.google.gson.Gson;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.entities.ContractReg;
+import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
+import vn.paytech.entities.PaymentAuto;
+import vn.paytech.entities.Product;
 import vn.paytech.notification.NotificationProcessor;
+import vn.paytech.processors.MainProcessor;
+import vn.paytech.processors.RequestThread;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -50,83 +62,92 @@ public class REQContractProcessor extends Thread {
 		FileLogger.debug(">> REQContractProcessor is starting up ...");
 		System.out.println("REQContractProcessor is starting up ...");
 		
-		try {		
-			
-			// 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
-			ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REQ");
-			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
-			
-			System.out.println("orderPayments.size(): "+ orderPayments.size());
-			
-			//
-			if(orderPayments.size() > 0){
-				
-				//
-				for (OrderPayment orderPayment : orderPayments) {
+		
+		while (MainProcessor.isRunning) {
+			try {
+				Thread.sleep(5000);
+				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
+					last_time_scanned	=	(new Date()).getTime();
+					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
+					//
 					
-					//	UPDATE RELOAD_COUNT kiem tra TRUY VAN
-					orderPayment.setOldStatus("REQ");
-					orderPayment.setStatus("REQ");
-					String updateREQ = ContractDAO.updateOrderPayment(orderPayment);
-					if(updateREQ.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-						
-						System.out.println(">> updateOrderPayment: [ updateREQ: "+updateREQ+" | "+orderPayment.toJSON()+"]");
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateREQ+" | "+orderPayment.toJSON()+"]");
-						notify.start();
-						return;
-					}
+					//	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
+					ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REQ");
+					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 					
+					System.out.println("REQContractProcessor orderPayments.size(): "+ orderPayments.size());
 					
-					//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
-					//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
-					if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
-						orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
-					{
+					//
+					if(orderPayments.size() > 0){
 						
-						
-						// Cap nhat bang TBL_ORDER_PAYMENTS		
-						orderPayment.setOldStatus("REQ");
-						orderPayment.setStatus("REA");
-						String updateREA = ContractDAO.updateOrderPayment(orderPayment);
-						if(updateREA.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						//
+						for (OrderPayment orderPayment : orderPayments) {
 							
-							System.out.println(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
+							//	UPDATE RELOAD_COUNT kiem tra TRUY VAN
+							orderPayment.setOldStatus("REQ");
+							orderPayment.setStatus("REQ");
+							String updateREQ = ContractDAO.updateOrderPayment(orderPayment);
+							if(updateREQ.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+								
+								System.out.println(">> updateOrderPayment: [ updateREQ: "+updateREQ+" | "+orderPayment.toJSON()+"]");
+								
+								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateREQ+" | "+orderPayment.toJSON()+"]");
+								notify.start();
+								return;
+							}
 							
-							NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
-							notify.start();
-							return;
-						}
+							
+							//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
+							//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
+							if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
+							{
+								
+								
+								// Cap nhat bang TBL_ORDER_PAYMENTS		
+								orderPayment.setOldStatus("REQ");
+								orderPayment.setStatus("REA");
+								String updateREA = ContractDAO.updateOrderPayment(orderPayment);
+								if(updateREA.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									
+									System.out.println(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
+									notify.start();
+									return;
+								}
 
-						
-						// Gui mail thong bao cuoc
-						// ...
-						
-						
+								
+								// Gui mail thong bao cuoc
+								// ...
+								
+								
+								
+							}
+							
+							
+							// Gui canh bao tele
+							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true) {
+								
+								
+								
+							}
+							
+						}	
 						
 					}
-					
-					
-					// Gui canh bao tele
-					if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-						orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true) {
-						
-						
-						
-					}
-					
-				}	
-				
+				}
+			} catch (Exception e) {
+				e.printStackTrace();
+				FileLogger.log(e, LogType.ERROR);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			FileLogger.log(e, LogType.ERROR);
 		}
+		
+		System.out.println("REQContractProcessor was stoped working ...");
 		
 		FileLogger.debug(">> REQContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
-		
-		System.out.println("REQContractProcessor was stoped working ...");
 	}
 	
 	public static String getExpiryDate(long time){

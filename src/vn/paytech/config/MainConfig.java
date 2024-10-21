@@ -125,6 +125,7 @@ public class MainConfig extends BaseConfig {
 	public static int 		TIME_RELOAD_PAYMENT_AUTO	=	300;
 	public static int 		LIMIT_NOTI_TELE				=	3;
 	public static int 		TIME_RELOAD_ACCOUNTS		=	30;
+	public static int 		MIN_START_TIME_PAYMENT		=	5;
 	
 	
 	//
@@ -236,6 +237,7 @@ public class MainConfig extends BaseConfig {
 		TIME_RELOAD_PAYMENT_AUTO				= getInt("TIME_RELOAD_PAYMENT_AUTO",		TIME_RELOAD_PAYMENT_AUTO);	
 		LIMIT_NOTI_TELE							= getInt("LIMIT_NOTI_TELE", 				LIMIT_NOTI_TELE);	
 		TIME_RELOAD_ACCOUNTS 					= getInt("TIME_RELOAD_ACCOUNTS", 			TIME_RELOAD_ACCOUNTS);
+		MIN_START_TIME_PAYMENT 					= getInt("MIN_START_TIME_PAYMENT", 			MIN_START_TIME_PAYMENT);
 	}	
 	
 	public static boolean recognizeAxisFaultIsFail(Exception e) {
