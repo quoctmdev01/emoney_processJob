@@ -18,6 +18,8 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderPaymentDAO;
+import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
@@ -523,9 +525,19 @@ public class MainAPI {
 					// Gui mail thong bao cuoc
 					// ...
 					
+					// Update send to 099 // Chờ gửi mail
+					execPaymentAutos.setSendCount(0);
+					execPaymentAutos.setSendMail("099");
+					
+					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						notify.start();
+					}
+					
 					System.out.println(">> Gui mail thong bao cuoc ngay");
-					
-					
 					
 					//	Co can duyet don ngay khong ???
 					
@@ -622,6 +634,17 @@ public class MainAPI {
 					orderPayment.setStatus("SUC");
 					orderPayment.setOrderStatus("SUC");
 					
+					// Update send to 099 // Chờ gửi mail
+					execPaymentAutos.setSendCount(0);
+					execPaymentAutos.setSendMail("099");
+					
+					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						notify.start();
+					}
 					
 					// Gui mail thong bao doi soat & cap nhat trang thai gui mail
 					System.out.println(">> Gui mail thong bao doi soat");
