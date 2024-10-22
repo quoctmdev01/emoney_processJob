@@ -55,11 +55,9 @@ public class MainProcessor {
 			// auto payment bill
 			NEWContractProcessor.shareInstance().start();
 			REQContractProcessor.shareInstance().start();
-
-			APPContractProcessor_bk.shareInstance().start();
-			RCKContractProcessor.shareInstance().start();
-
 			APPContractProcessor.shareInstance().start();
+			RCKContractProcessor.shareInstance().start();			
+			
 			REASendMailProcessor.shareInstance().start();
 			SUCSendMailProcessor.shareInstance().start();
 			
