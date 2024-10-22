@@ -526,6 +526,8 @@ public class MainAPI {
 					// ...
 					
 					// Update send to 099 // Chờ gửi mail
+					execPaymentAutos.setOrderId(orderId);
+					execPaymentAutos.setStatus(status);
 					execPaymentAutos.setSendCount(0);
 					execPaymentAutos.setSendMail("099");
 					
@@ -635,6 +637,7 @@ public class MainAPI {
 					orderPayment.setOrderStatus("SUC");
 					
 					// Update send to 099 // Chờ gửi mail
+					execPaymentAutos.setStatus(status);
 					execPaymentAutos.setSendCount(0);
 					execPaymentAutos.setSendMail("099");
 					
