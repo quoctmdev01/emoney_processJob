@@ -240,7 +240,7 @@ public class ContractDAO extends BaseDAO{
 //			}
 			
 			sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
-			System.out.println("updateOrderPayment: "+ sql);
+//			System.out.println("updateOrderPayment: "+ sql);
 			stmt.addBatch(sql);
 			
 			
@@ -288,7 +288,7 @@ public class ContractDAO extends BaseDAO{
 			//
 			
 			sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getId();
-			System.out.println("updateStatusJob: "+ sql);
+//			System.out.println("updateStatusJob: "+ sql);
 			stmt.addBatch(sql);
 			
 			
@@ -345,7 +345,7 @@ public class ContractDAO extends BaseDAO{
 							"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
 							"WHERE "+statusPayment+" ORDER BY A.CREATED_TIME ASC";
 			
-			System.out.println("getOrderPayments: "+ sql);
+//			System.out.println("getOrderPayments: "+ sql);
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
 			rs = command.executeQuery(sql);

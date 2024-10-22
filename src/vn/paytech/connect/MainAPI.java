@@ -23,6 +23,7 @@ import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
+import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Transaction;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.utilities.FileLogger;
@@ -286,7 +287,7 @@ public class MainAPI {
 			values.add("orderId", 		trans.getOrderId());
 			values.add("transactionId", trans.getTransactionId());
 			values.add("status", 		"REC");
-			values.add("reason", 		"Hoàn trả tự động");
+			values.add("reason", 		"HoÃ n tráº£ tá»± Ä‘á»™ng");
 			
 			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
 									.header("checksum", 	MD5.hash(trans.getReferenceId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
@@ -525,7 +526,7 @@ public class MainAPI {
 					// Gui mail thong bao cuoc
 					// ...
 					
-					// Update send to 099 // Chờ gửi mail
+					// Update send to 099 // Chá»� gá»­i mail
 					execPaymentAutos.setOrderId(orderId);
 					execPaymentAutos.setStatus(status);
 					execPaymentAutos.setSendCount(0);
@@ -636,10 +637,26 @@ public class MainAPI {
 					orderPayment.setStatus("SUC");
 					orderPayment.setOrderStatus("SUC");
 					
-					// Update send to 099 // Chờ gửi mail
+					
+					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet			
+					PaymentAuto partnerPayment = new PaymentAuto();
+					partnerPayment.setScanStatus("SUC");
+					partnerPayment.setScanReason("Thanh cong");
+					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
+					if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						
+						System.out.println(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+						notify.start();
+//						return Suggest.SYSTEM_BUSY;
+					}
+					
+					// Update send to 099 // Cho gui mail
 					execPaymentAutos.setStatus(status);
 					execPaymentAutos.setSendCount(0);
 					execPaymentAutos.setSendMail("099");
+					
 					
 					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {

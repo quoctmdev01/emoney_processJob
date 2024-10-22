@@ -16,6 +16,7 @@ import vn.paytech.dao.ContractDAO;
 import vn.paytech.entities.Account;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
+import vn.paytech.entities.PaymentAuto;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.processors.MainProcessor;
 import vn.paytech.utilities.FileLogger;
@@ -65,7 +66,7 @@ public class RCKContractProcessor extends Thread {
 					ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("APP");
 					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 					
-					System.out.println("RCKContractProcessor orderPayments.size(): "+ orderPayments.size());
+//					System.out.println("RCKContractProcessor orderPayments.size(): "+ orderPayments.size());
 					
 					//
 					if(orderPayments.size() > 0){
@@ -102,6 +103,20 @@ public class RCKContractProcessor extends Thread {
 									System.out.println(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
 									
 									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
+									notify.start();
+									return;
+								}
+								
+								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet			
+								PaymentAuto partnerPayment = new PaymentAuto();
+								partnerPayment.setScanStatus("SUC");
+								partnerPayment.setScanReason("Thanh cong");
+								String updateJobSUC = ContractDAO.updateStatusJob(partnerPayment);
+								if(updateJobSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									
+									System.out.println(">> updateStatusJob: [ updateJobSUC: "+updateJobSUC+" | "+partnerPayment.toJSON()+"]");
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
 									notify.start();
 									return;
 								}

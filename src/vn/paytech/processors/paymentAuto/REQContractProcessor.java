@@ -75,7 +75,7 @@ public class REQContractProcessor extends Thread {
 					ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REQ");
 					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 					
-					System.out.println("REQContractProcessor orderPayments.size(): "+ orderPayments.size());
+//					System.out.println("REQContractProcessor orderPayments.size(): "+ orderPayments.size());
 					
 					//
 					if(orderPayments.size() > 0){

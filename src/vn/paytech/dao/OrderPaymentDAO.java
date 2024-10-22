@@ -34,7 +34,7 @@ public class OrderPaymentDAO extends BaseDAO {
 			//
 			String sql = "UPDATE TBL_ORDER_PAYMENTS SET SEND_TIME = now(), SEND_COUNT ="+execPaymentAuto.getSendCount()+", SEND_MAIL = '"+execPaymentAuto.getSendMail()+"'  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
 			stmt.addBatch(sql);
-			System.out.println(">> SQL: " + sql);
+//			System.out.println(">> SQL: " + sql);
 			//
 			int[] count = stmt.executeBatch();
 			boolean execute	= true;
@@ -82,7 +82,7 @@ public class OrderPaymentDAO extends BaseDAO {
 			}
 			String sql = "SELECT * FROM TBL_ORDER_PAYMENTS WHERE SEND_MAIL ='099' AND "+replace_status+" AND "+replace_count+" AND SEND_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_ORDER_PAYMENT+" SECOND) ORDER BY SEND_TIME ASC LIMIT " + MainConfig.MAX_ORDER_PAYMENT_LOAD;
 			
-			System.out.println(">> SQL: " + sql);
+//			System.out.println(">> SQL: " + sql);
 			
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
@@ -131,7 +131,7 @@ public class OrderPaymentDAO extends BaseDAO {
 			//
 			String sql = "UPDATE TBL_ORDER_PAYMENTS SET SEND_TIME = now(), SEND_COUNT = SEND_COUNT + 1  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
 			stmt.addBatch(sql);
-			System.out.println(">> SQL: " + sql);
+//			System.out.println(">> SQL: " + sql);
 			//
 			int[] count = stmt.executeBatch();
 			boolean execute	= true;
