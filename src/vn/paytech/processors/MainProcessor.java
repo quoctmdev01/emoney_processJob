@@ -8,10 +8,12 @@ import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.processors.paymentAuto.APPContractProcessor;
+import vn.paytech.processors.paymentAuto.APPContractProcessor_bk;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
 import vn.paytech.processors.paymentAuto.senMail.REASendMailProcessor;
 import vn.paytech.processors.paymentAuto.senMail.SUCSendMailProcessor;
 import vn.paytech.processors.paymentAuto.NEWContractProcessor;
+import vn.paytech.processors.paymentAuto.RCKContractProcessor;
 import vn.paytech.processors.virtualAccount.PENProcessor;
 import vn.paytech.utilities.Classloader;
 
@@ -53,10 +55,15 @@ public class MainProcessor {
 			// auto payment bill
 			NEWContractProcessor.shareInstance().start();
 			REQContractProcessor.shareInstance().start();
+
+			APPContractProcessor_bk.shareInstance().start();
+			RCKContractProcessor.shareInstance().start();
+
 			APPContractProcessor.shareInstance().start();
 			REASendMailProcessor.shareInstance().start();
 			SUCSendMailProcessor.shareInstance().start();
 			
+
 			
 			while(true){
 				if(

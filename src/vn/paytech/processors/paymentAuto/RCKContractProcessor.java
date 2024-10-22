@@ -11,9 +11,13 @@ import java.util.Hashtable;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
+import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.entities.Account;
+import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.notification.NotificationProcessor;
+import vn.paytech.processors.MainProcessor;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -48,79 +52,89 @@ public class RCKContractProcessor extends Thread {
 		FileLogger.debug(">> RCKContractProcessor is starting up ...");
 		System.out.println("RCKContractProcessor is starting up ...");
 		
-		try {		
-			
-			// 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
-			ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("APP");
-			Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
-			
-			System.out.println("orderPayments.size(): "+ orderPayments.size());
-			
-			//
-			if(orderPayments.size() > 0){
-				
-				//
-				for (OrderPayment orderPayment : orderPayments) {
+		
+		while (MainProcessor.isRunning) {
+			try {
+				Thread.sleep(5000);
+				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
+					last_time_scanned	=	(new Date()).getTime();
+					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
+					//
 					
-					//	UPDATE RELOAD_COUNT kiem tra GACH CUOC
-					orderPayment.setOldStatus("APP");
-					orderPayment.setStatus("APP");
-					String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
-					if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-						
-						System.out.println(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
-						notify.start();
-						return;
-					}
+//				 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
+					ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("APP");
+					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 					
+					System.out.println("RCKContractProcessor orderPayments.size(): "+ orderPayments.size());
 					
-					//	Nếu TBL_ORDER_PAYMENTS.STATUS = APP, TBL_ORDERS.STATUS = SUC 
-					//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = SUC -> Gọi hàm gửi mail thông báo đối soát
-					if(orderPayment.getStatus().equalsIgnoreCase("APP") == true && 
-						orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
-					{
+					//
+					if(orderPayments.size() > 0){
 						
-						// Cap nhat bang TBL_ORDER_PAYMENTS
-						orderPayment.setOldStatus("APP");
-						orderPayment.setStatus("SUC");
-						String updateSUC = ContractDAO.updateOrderPayment(orderPayment);
-						if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						//
+						for (OrderPayment orderPayment : orderPayments) {
 							
-							System.out.println(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
+							//	UPDATE RELOAD_COUNT kiem tra GACH CUOC
+							orderPayment.setOldStatus("APP");
+							orderPayment.setStatus("APP");
+							String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
+							if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+								
+								System.out.println(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
+								
+								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
+								notify.start();
+								return;
+							}
 							
-							NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
-							notify.start();
-							return;
-						}
+							
+							//	Nếu TBL_ORDER_PAYMENTS.STATUS = APP, TBL_ORDERS.STATUS = SUC 
+							//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = SUC -> Gọi hàm gửi mail thông báo đối soát
+							if(orderPayment.getStatus().equalsIgnoreCase("APP") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
+							{
+								
+								// Cap nhat bang TBL_ORDER_PAYMENTS
+								orderPayment.setOldStatus("APP");
+								orderPayment.setStatus("SUC");
+								String updateSUC = ContractDAO.updateOrderPayment(orderPayment);
+								if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									
+									System.out.println(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
+									notify.start();
+									return;
+								}
 
-						
-						// Gui mail thong bao cuoc
-						// ...
-						
-						
+								
+								// Gui mail thong bao cuoc
+								// ...
+								
+								
+								
+							}
+							
+							
+							// Gui canh bao tele
+							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("APP") == true) 
+							{
+								
+								
+								
+								
+							}
+							
+						}	
 						
 					}
-					
-					
-					// Gui canh bao tele
-					if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-						orderPayment.getOrderStatus().equalsIgnoreCase("APP") == true) 
-					{
-						
-						
-						
-						
-					}
-					
-				}	
-				
+				}
+			} catch (Exception e) {
+				e.printStackTrace();
+				FileLogger.log(e, LogType.ERROR);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			FileLogger.log(e, LogType.ERROR);
 		}
+		
 		
 		FileLogger.debug(">> RCKContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");

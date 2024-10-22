@@ -3,6 +3,8 @@
  */
 package vn.paytech.entities;
 
+import java.sql.Time;
+import java.time.LocalTime;
 import java.util.Date;
 
 import com.google.gson.Gson;
@@ -14,19 +16,28 @@ import com.google.gson.Gson;
 
 public class PaymentAuto {
 	
-	private String partnerId;
+	private int id;
 	private String accountId;
+	private String partnerId;
 	private int configId;
 	private String serviceType;
 	private String productType;
 	private int priority;
+	private String oldScanStatus;
+	private String scanStatus;
+	private String scanReason;
+	private Date lastRunTime;
+	private Date nextRunTime;
 	private int transferFlag;
-	private String emails;
+	private String emailTo;
+	private String emailCC;
+	private String emailBCC;
 	private String configName;
 	private String cycleType;
 	private String dayOfWeek;
 	private String dayOfMonth;
-	private Date startTime;
+	private LocalTime startTime;
+	private LocalTime confirmTime;
 	
 	public String toJSON() {
 		String json = "";
@@ -39,12 +50,13 @@ public class PaymentAuto {
 		return json;
 	}
 
-	public String getPartnerId() {
-		return partnerId;
+	
+	public int getId() {
+		return id;
 	}
 
-	public void setPartnerId(String partnerId) {
-		this.partnerId = partnerId;
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	public String getAccountId() {
@@ -53,6 +65,14 @@ public class PaymentAuto {
 
 	public void setAccountId(String accountId) {
 		this.accountId = accountId;
+	}
+	
+	public String getPartnerId() {
+		return partnerId;
+	}
+
+	public void setPartnerId(String partnerId) {
+		this.partnerId = partnerId;
 	}
 
 	public int getConfigId() {
@@ -87,6 +107,47 @@ public class PaymentAuto {
 		this.priority = priority;
 	}
 
+	public String getOldScanStatus() {
+		return oldScanStatus;
+	}
+
+	public void setOldScanStatus(String oldScanStatus) {
+		this.oldScanStatus = oldScanStatus;
+	}
+
+
+	public String getScanStatus() {
+		return scanStatus;
+	}
+
+	public void setScanStatus(String scanStatus) {
+		this.scanStatus = scanStatus;
+	}
+
+	public String getScanReason() {
+		return scanReason;
+	}
+
+	public void setScanReason(String scanReason) {
+		this.scanReason = scanReason;
+	}
+
+	public Date getLastRunTime() {
+		return lastRunTime;
+	}
+
+	public void setLastRunTime(Date lastRunTime) {
+		this.lastRunTime = lastRunTime;
+	}
+
+	public Date getNextRunTime() {
+		return nextRunTime;
+	}
+
+	public void setNextRunTime(Date nextRunTime) {
+		this.nextRunTime = nextRunTime;
+	}
+
 	public int getTransferFlag() {
 		return transferFlag;
 	}
@@ -95,12 +156,28 @@ public class PaymentAuto {
 		this.transferFlag = transferFlag;
 	}
 
-	public String getEmails() {
-		return emails;
+	public String getEmailTo() {
+		return emailTo;
 	}
 
-	public void setEmails(String emails) {
-		this.emails = emails;
+	public void setEmailTo(String emailTo) {
+		this.emailTo = emailTo;
+	}
+
+	public String getEmailCC() {
+		return emailCC;
+	}
+
+	public void setEmailCC(String emailCC) {
+		this.emailCC = emailCC;
+	}
+
+	public String getEmailBCC() {
+		return emailBCC;
+	}
+
+	public void setEmailBCC(String emailBCC) {
+		this.emailBCC = emailBCC;
 	}
 
 	public String getConfigName() {
@@ -135,13 +212,20 @@ public class PaymentAuto {
 		this.dayOfMonth = dayOfMonth;
 	}
 
-	public Date getStartTime() {
+	public LocalTime getStartTime() {
 		return startTime;
 	}
 
-	public void setStartTime(Date startTime) {
-		this.startTime = startTime;
+	public void setStartTime(LocalTime time) {
+		this.startTime = time;
 	}
 
+	public LocalTime getConfirmTime() {
+		return confirmTime;
+	}
+
+	public void setConfirmTime(LocalTime confirmTime) {
+		this.confirmTime = confirmTime;
+	}
 
 }

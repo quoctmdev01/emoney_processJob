@@ -496,9 +496,9 @@ public class MainAPI {
 				String 	partnerId 		=	xOrder.get("partnerId").toString();
 				String 	accountId 		=	xOrder.get("accountId").toString();
 				String 	status 			=	xOrder.get("status").toString();
-				String 	reason 			=	xOrder.get("reason").toString();
+				String 	reason			=	xOrder.get("message").toString();
 				if(status.equalsIgnoreCase("NEW")){
-					status = "REQ";
+					status 	= 	"REQ";
 				}
 				
 				OrderPayment orderPayment = new OrderPayment();
