@@ -14,18 +14,16 @@ import java.util.List;
 
 import com.google.gson.Gson;
 
-import vn.paytech.commons.Function;
 import vn.paytech.commons.LogType;
+import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
-import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Product;
-import vn.paytech.entities.Transaction;
+import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.processors.MainProcessor;
-import vn.paytech.processors.RequestThread;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -107,62 +105,70 @@ public class NEWContractProcessor extends Thread {
 							String dayOfWeek 		= 	partnerPayment.getDayOfWeek();
 							String dayOfMonth 		= 	partnerPayment.getDayOfMonth();
 							LocalTime startTime		= 	partnerPayment.getStartTime();
-							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();							
+							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
+							String scanStatus		= 	partnerPayment.getScanStatus();
+							
+							System.out.println("++++++++++++++++++++++++");
 							System.out.println("partnerId: "+ partnerId);
 							System.out.println("accountId: "+ accountId);
 							System.out.println("cycleType: "+ cycleType);
 							System.out.println("StartTime: "+ startTime);
+							System.out.println("dayOfWeek: "+ dayOfWeek);
+							System.out.println("dayOfMonth: "+ dayOfMonth);
 							System.out.println("ConfirmTime: "+ confirmTime);
+							System.out.println("scanStatus: "+ scanStatus);
 							
-							
-							// Lấy ngày hiện tại
-					        LocalDate today 			= 	LocalDate.now();					        
-					        // Lấy thứ trong tuần (DayOfWeek)
-					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();					        
-					        // In ra kết quả
-					        System.out.println("today: " + today);
-					        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
-							
-							
-							if(cycleType.equalsIgnoreCase("DAILY") == true) {
-								// Tinh theo thoi gian
-								
-								// Thời gian hiện tại
+					        
+					        // Chay lai ngay bat cu time nao
+					        if (scanStatus.equalsIgnoreCase("REC")) {
+					        	runProcess 	= 	true;
+					        	// partnerPayment.setOldScanStatus("REC");
+					        	System.out.println("Chạy lại ngay...");
+					        	
+					        }else {
+					        	
+					        	// partnerPayment.setOldScanStatus("NEW");
+					        	
+					        	// Lấy ngày hiện tại
+						        LocalDate today 			= 	LocalDate.now();					        
+						        // Lấy thứ trong tuần (DayOfWeek)
+						        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();					        
+						        // In ra kết quả
+						        System.out.println("today: " + today);
+						        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
+						        
+						        
+						        // Thời gian hiện tại
 						        LocalTime 	now 	= 	LocalTime.now();
 						        System.out.println("now: "+ now);
 						        
 						        // Thời gian 00:00:00
 						        LocalTime midnight 	= 	startTime;
 						        System.out.println("midnight: "+ midnight);
-						        
-						        // Cộng thêm 5 phút vào 00:00:00
-						        LocalTime 	timePlus	= 	midnight.plusMinutes(MainConfig.MIN_START_TIME_PAYMENT);
+					        	
+					        	// Cộng thêm 60 phút vào 00:00:00
+						        LocalTime 	timePlus	= 	midnight.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 						        System.out.println("timePlus: "+ timePlus);
-						        
-						        // So sánh
-						        if (now.isBefore(timePlus)) {
+					        	
+					        	// Tinh theo ngay
+								if(cycleType.equalsIgnoreCase("DAILY") == true && now.isBefore(timePlus) && scanStatus.equalsIgnoreCase("NEW")) {
+	
 						        	runProcess 	= 	true;
 						            System.out.println("Thời gian hiện tại nhỏ hơn "+midnight+" cộng "+timePlus+" phút.");
-						        } else {
-						            System.out.println("Thời gian hiện tại lớn hơn hoặc bằng "+midnight+" cộng "+timePlus+" phút.");
-						        }						        
-								
-								
-							}else if(cycleType.equalsIgnoreCase("WEEKLY") == true) {
-								// Lay ngay trong tuan
-								
-								runProcess 	= 	true;
-								
-								
-							}else if(cycleType.equalsIgnoreCase("MONTHLY") == true) {
-								// Lay ngay trong thang
-								
-								runProcess 	= 	true;
-								
-								
-							}
-							
-							
+									
+						        // Check thu trong tuan
+								}else if(cycleType.equalsIgnoreCase("WEEKLY") == true && currentDayOfWeek.equals(dayOfWeek) && scanStatus.equalsIgnoreCase("NEW")) {
+									
+									runProcess 	= 	true;
+									
+								// Check ngay trong thang
+								}else if(cycleType.equalsIgnoreCase("MONTHLY") == true && today.equals(dayOfMonth) && scanStatus.equalsIgnoreCase("NEW")) {
+									
+									runProcess 	= 	true;
+									
+								}
+					        }
+					        
 							
 							if(runProcess) {
 								
@@ -171,6 +177,8 @@ public class NEWContractProcessor extends Thread {
 								
 								System.out.println("contractRegs.size(): "+ contractRegs.size());
 								
+								partnerPayment.setScanStatus("SUC");
+								partnerPayment.setScanReason("Không có hợp đồng đăng ký trích nợ");
 								
 								if(contractRegs.size() > 0){
 									
@@ -204,6 +212,11 @@ public class NEWContractProcessor extends Thread {
 							        System.out.println("products size=" + products.size());
 									
 									if(products.size() > 0){
+										
+										// Co
+										partnerPayment.setScanStatus("PRC");
+										partnerPayment.setScanReason("Đang xử lý");
+										
 										// Sử dụng Gson để chuyển đổi danh sách sang JSON
 								        Gson gson = new Gson();
 								        String json = gson.toJson(products);
@@ -211,13 +224,25 @@ public class NEWContractProcessor extends Thread {
 								        
 								        System.out.println("products json=" + json);
 								        
-//								        RequestThread newRequest = new RequestThread(trans);
-//										requests.add(newRequest);
-//										TEMP.put(trans.getAccountId(), "1");
+								        RequestThread newRequest = new RequestThread(trans);
+										requests.add(newRequest);
+										TEMP.put(trans.getAccountId(), "1");
 										
 										
 									}
 									
+								}
+								
+								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet
+								
+								String update = ContractDAO.updateStatusJob(partnerPayment);
+								if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									
+									System.out.println(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
+									notify.start();
+									return;
 								}
 								
 								System.out.println("--------------------------");
@@ -225,19 +250,19 @@ public class NEWContractProcessor extends Thread {
 							
 							
 							
-						}	
+						}
 						
 						System.out.println("requests.size: " + requests.size());
 						
-//						if(requests.size() <= 0) partnerPayments.clear();
-//						else{
-//							for (RequestThread reqProcess : requests) {
-//								reqProcess.start();
-//							}
-//							for (RequestThread reqProcess : requests) {
-//								reqProcess.join();
-//							}
-//						}
+						if(requests.size() <= 0) partnerPayments.clear();
+						else{
+							for (RequestThread reqProcess : requests) {
+								reqProcess.start();
+							}
+							for (RequestThread reqProcess : requests) {
+								reqProcess.join();
+							}
+						}
 						
 					}
 				}

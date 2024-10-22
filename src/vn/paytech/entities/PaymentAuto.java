@@ -16,12 +16,18 @@ import com.google.gson.Gson;
 
 public class PaymentAuto {
 	
-	private String partnerId;
+	private int id;
 	private String accountId;
+	private String partnerId;
 	private int configId;
 	private String serviceType;
 	private String productType;
 	private int priority;
+	private String oldScanStatus;
+	private String scanStatus;
+	private String scanReason;
+	private Date lastRunTime;
+	private Date nextRunTime;
 	private int transferFlag;
 	private String emailTo;
 	private String emailCC;
@@ -44,12 +50,13 @@ public class PaymentAuto {
 		return json;
 	}
 
-	public String getPartnerId() {
-		return partnerId;
+	
+	public int getId() {
+		return id;
 	}
 
-	public void setPartnerId(String partnerId) {
-		this.partnerId = partnerId;
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	public String getAccountId() {
@@ -58,6 +65,14 @@ public class PaymentAuto {
 
 	public void setAccountId(String accountId) {
 		this.accountId = accountId;
+	}
+	
+	public String getPartnerId() {
+		return partnerId;
+	}
+
+	public void setPartnerId(String partnerId) {
+		this.partnerId = partnerId;
 	}
 
 	public int getConfigId() {
@@ -90,6 +105,47 @@ public class PaymentAuto {
 
 	public void setPriority(int priority) {
 		this.priority = priority;
+	}
+
+	public String getOldScanStatus() {
+		return oldScanStatus;
+	}
+
+	public void setOldScanStatus(String oldScanStatus) {
+		this.oldScanStatus = oldScanStatus;
+	}
+
+
+	public String getScanStatus() {
+		return scanStatus;
+	}
+
+	public void setScanStatus(String scanStatus) {
+		this.scanStatus = scanStatus;
+	}
+
+	public String getScanReason() {
+		return scanReason;
+	}
+
+	public void setScanReason(String scanReason) {
+		this.scanReason = scanReason;
+	}
+
+	public Date getLastRunTime() {
+		return lastRunTime;
+	}
+
+	public void setLastRunTime(Date lastRunTime) {
+		this.lastRunTime = lastRunTime;
+	}
+
+	public Date getNextRunTime() {
+		return nextRunTime;
+	}
+
+	public void setNextRunTime(Date nextRunTime) {
+		this.nextRunTime = nextRunTime;
 	}
 
 	public int getTransferFlag() {

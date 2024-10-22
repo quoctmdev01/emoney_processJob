@@ -31,7 +31,7 @@ public class ContractDAO extends BaseDAO{
 			
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
-					"        A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
+					"        A.ID, A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.SCAN_STATUS, A.SCAN_REASON, A.LAST_RUN_TIME, A.NEXT_RUN_TIME, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
 					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, " + 
 					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
@@ -56,12 +56,18 @@ public class ContractDAO extends BaseDAO{
 				try {
 					PaymentAuto paymentAuto	=	new PaymentAuto();
 					//
-					paymentAuto.setPartnerId(rs.getString("PARTNER_ID"));
+					
+					paymentAuto.setId(rs.getInt("ID"));
 					paymentAuto.setAccountId(rs.getString("ACCOUNT_ID"));
+					paymentAuto.setPartnerId(rs.getString("PARTNER_ID"));
 					paymentAuto.setConfigId(rs.getInt("CONFIG_ID"));					
 					paymentAuto.setServiceType(rs.getString("SERVICE_TYPE"));
 					paymentAuto.setProductType(rs.getString("PRODUCT_TYPE"));
 					paymentAuto.setPriority(rs.getInt("PRIORITY"));
+					paymentAuto.setScanStatus(rs.getString("SCAN_STATUS"));
+					paymentAuto.setScanReason(rs.getString("SCAN_REASON"));
+					paymentAuto.setLastRunTime(rs.getDate("LAST_RUN_TIME"));
+					paymentAuto.setNextRunTime(rs.getDate("NEXT_RUN_TIME"));					
 					paymentAuto.setTransferFlag(rs.getInt("TRANSFER_FLAG"));					
 					paymentAuto.setConfigName(rs.getString("CONFIG_NAME"));
 					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
@@ -234,7 +240,55 @@ public class ContractDAO extends BaseDAO{
 //			}
 			
 			sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
-			System.out.println("sql: "+ sql);
+			System.out.println("updateOrderPayment: "+ sql);
+			stmt.addBatch(sql);
+			
+			
+			
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String updateStatusJob(PaymentAuto exec) {
+		
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+			String sql = "";
+			//
+			
+			sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getId();
+			System.out.println("updateStatusJob: "+ sql);
 			stmt.addBatch(sql);
 			
 			
