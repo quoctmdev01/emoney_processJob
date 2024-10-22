@@ -22,6 +22,9 @@ public class ExecPaymentAuto {
 	int 	configId = 0;
 
 	String 	products;
+	int 	sendCount;
+	long 	sendTime;
+	String	sendMail;
 	
 	public String toJSON() {
 		String json = "";
@@ -155,6 +158,31 @@ public class ExecPaymentAuto {
 	public void setConfigId(int configId) {
 		this.configId = configId;
 	}
+
+	public int getSendCount() {
+		return sendCount;
+	}
+
+	public void setSendCount(int sendCount) {
+		this.sendCount = sendCount;
+	}
+
+	public long getSendTime() {
+		return sendTime;
+	}
+
+	public void setSendTime(long sendTime) {
+		this.sendTime = sendTime;
+	}
+
+	public String getSendMail() {
+		return sendMail;
+	}
+
+	public void setSendMail(String sendMail) {
+		this.sendMail = sendMail;
+	}
+	
 	
 	
 }

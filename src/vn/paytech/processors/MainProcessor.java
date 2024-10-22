@@ -7,8 +7,11 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
+import vn.paytech.processors.paymentAuto.APPContractProcessor;
 import vn.paytech.processors.paymentAuto.APPContractProcessor_bk;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
+import vn.paytech.processors.paymentAuto.senMail.REASendMailProcessor;
+import vn.paytech.processors.paymentAuto.senMail.SUCSendMailProcessor;
 import vn.paytech.processors.paymentAuto.NEWContractProcessor;
 import vn.paytech.processors.paymentAuto.RCKContractProcessor;
 import vn.paytech.processors.virtualAccount.PENProcessor;
@@ -37,23 +40,30 @@ public class MainProcessor {
 			//
 			KeywordProcessor.shareInstance().start();			
 			ReloadProcessor.shareInstance().start();
-//			REQProcessor.shareInstance().start();
-//			RCKProcessor.shareInstance().start();
-//			RYTProcessor.shareInstance().start();
-//			REVProcessor.shareInstance().start();
+			REQProcessor.shareInstance().start();
+			RCKProcessor.shareInstance().start();
+			RYTProcessor.shareInstance().start();
+			REVProcessor.shareInstance().start();
 			// Mypoint
-//			ScanProcessor.shareInstance().start();
-//			RewardProcessor.shareInstance().start();
+			ScanProcessor.shareInstance().start();
+			RewardProcessor.shareInstance().start();
 			//VA
-//			PENProcessor.shareInstance().start();
-//			VOCProcessor.shareInstance().start();
-//			PENPincodeProcessor.shareInstance().start();
+			PENProcessor.shareInstance().start();
+			VOCProcessor.shareInstance().start();
+			PENPincodeProcessor.shareInstance().start();
 			
 			// auto payment bill
 			NEWContractProcessor.shareInstance().start();
 			REQContractProcessor.shareInstance().start();
+
 			APPContractProcessor_bk.shareInstance().start();
 			RCKContractProcessor.shareInstance().start();
+
+			APPContractProcessor.shareInstance().start();
+			REASendMailProcessor.shareInstance().start();
+			SUCSendMailProcessor.shareInstance().start();
+			
+
 			
 			while(true){
 				if(
@@ -66,7 +76,9 @@ public class MainProcessor {
 					(RewardProcessor.shareInstance().isAlive() == false)&&
 					(PENProcessor.shareInstance().isAlive() == false) &&
 					(VOCProcessor.shareInstance().isAlive() == false) &&
-					(PENPincodeProcessor.shareInstance().isAlive() == false)
+					(PENPincodeProcessor.shareInstance().isAlive() == false) &&
+					(SUCSendMailProcessor.shareInstance().isAlive() == false) &&
+					(REASendMailProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else
