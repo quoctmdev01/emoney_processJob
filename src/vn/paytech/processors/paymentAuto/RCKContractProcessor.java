@@ -75,6 +75,7 @@ public class RCKContractProcessor extends Thread {
 						for (OrderPayment orderPayment : orderPayments) {
 							
 							//	UPDATE RELOAD_COUNT kiem tra GACH CUOC
+							orderPayment.setMappingId(orderPayment.getMappingId());
 							orderPayment.setOldStatus("APP");
 							orderPayment.setStatus("APP");
 							String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
@@ -109,6 +110,7 @@ public class RCKContractProcessor extends Thread {
 								
 								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet			
 								PaymentAuto partnerPayment = new PaymentAuto();
+								partnerPayment.setMappingId(orderPayment.getMappingId());
 								partnerPayment.setScanStatus("SUC");
 								partnerPayment.setScanReason("Thanh cong");
 								String updateJobSUC = ContractDAO.updateStatusJob(partnerPayment);

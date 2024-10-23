@@ -109,15 +109,15 @@ public class APPContractProcessor extends Thread {
 							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
 							String scanStatus		= 	partnerPayment.getScanStatus();
 							
-//							System.out.println("++++++++++++++++++++++++");
+							System.out.println("+++++++++++ APP +++++++++++++");
 //							System.out.println("partnerId: "+ partnerId);
 //							System.out.println("accountId: "+ accountId);
 //							System.out.println("cycleType: "+ cycleType);
 //							System.out.println("StartTime: "+ startTime);
 //							System.out.println("dayOfWeek: "+ dayOfWeek);
 //							System.out.println("dayOfMonth: "+ dayOfMonth);
-							System.out.println("scanStatus: "+ scanStatus);
-							System.out.println("ConfirmTime: "+ confirmTime);
+//							System.out.println("scanStatus: "+ scanStatus);
+//							System.out.println("ConfirmTime: "+ confirmTime);
 							
 							
 					        
@@ -146,7 +146,7 @@ public class APPContractProcessor extends Thread {
 						        
 					        	
 					        	// Cộng thêm 60 phút vào 00:00:00
-						        LocalTime 	timeConfirmPlus	= 	confirmTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
+						        LocalTime 	timeConfirmPlus	= 	now.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 						        System.out.println("timeConfirmPlus: "+ timeConfirmPlus);
 					        	
 					        	// Tinh theo ngay
@@ -169,7 +169,7 @@ public class APPContractProcessor extends Thread {
 //					        }
 					        
 								
-							System.out.println("runProcess DUYET don: "+ runProcess);
+							System.out.println("accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | ConfirmTime: "+ confirmTime +" | runProcess DUYET don: "+ runProcess);
 							
 							if(runProcess) {
 								
@@ -177,7 +177,7 @@ public class APPContractProcessor extends Thread {
 								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REA");
 								Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 								
-//								System.out.println("APPContractProcessor orderPayments.size(): "+ orderPayments.size());
+								System.out.println("APP orderPayments.size(): "+ orderPayments.size());
 								
 								if(orderPayments.size() > 0){
 									
@@ -229,6 +229,8 @@ public class APPContractProcessor extends Thread {
 											
 											//	Gọi hàm duyệt đơn hàng
 											ExecPaymentAuto trans = new ExecPaymentAuto();
+											trans.setMappingId(orderPayment.getMappingId());
+											trans.setConfigId(orderPayment.getConfigId());
 											trans.setPartnerId(orderPayment.getPartnerId());
 											trans.setAccountId(orderPayment.getAccountId());
 											trans.setOrderId(orderPayment.getOrderId());
@@ -258,7 +260,7 @@ public class APPContractProcessor extends Thread {
 									
 								}
 								
-								System.out.println("--------------------------");
+								System.out.println("------------- APP -------------");
 							}
 							
 							
@@ -311,6 +313,31 @@ public class APPContractProcessor extends Thread {
 	
 	public static void main(String[] args) {
 		
+//		LocalTime now2 = LocalTime.now(); // Lấy thời gian hiện tại
+//        LocalTime specificTime = LocalTime.of(17, 11); // Tạo thời gian 17:11
+//
+//        if (now2.isBefore(specificTime)) {
+//            System.out.println("Thời gian hiện tại trước 17:11");
+//        } else {
+//            System.out.println("Thời gian hiện tại sau hoặc bằng 17:11");
+//        }
+		
+		LocalTime now2 = LocalTime.now(); // Lấy thời gian hiện tại
+		LocalTime now3 = LocalTime.of(16, 11); // Lấy thời gian hiện tại
+		LocalTime oneHourLater = now3.plusHours(1); // Tạo thời gian hiện tại cộng thêm 1 giờ
+		
+		System.out.println("now2: "+ now2);
+		System.out.println("oneHourLater: "+ oneHourLater);
+		
+		// Kiểm tra nếu thời gian hiện tại nằm trong khoảng từ bây giờ đến 1 giờ sau
+		if (now2.isBefore(oneHourLater)) {
+		    System.out.println("Chạy ứng dụng, thời gian nằm trong khoảng từ bây giờ đến 1 giờ sau");
+		} else {
+		    System.out.println("Không nằm trong khoảng thời gian hợp lệ");
+		}
+        
+        System.exit(1);
+		
 		
 		// Lấy ngày hiện tại
         LocalDate today 			= 	LocalDate.now();					        
@@ -320,7 +347,7 @@ public class APPContractProcessor extends Thread {
 //        System.out.println("today: " + today);
 //        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
         
-        LocalTime confirmTime = LocalTime.of(17, 15, 0);  // Giờ: 16, Phút: 15, Giây: 00
+        LocalTime confirmTime = LocalTime.of(16, 11, 0);  // Giờ: 16, Phút: 15, Giây: 00
         System.out.println("Confirm time: " + confirmTime);
         
         

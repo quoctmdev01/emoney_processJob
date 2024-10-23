@@ -508,16 +508,24 @@ public class MainAPI {
 				orderPayment.setAccountId(accountId);
 				orderPayment.setStatus(status);
 				orderPayment.setReason(reason);
-				orderPayment.setConfigId(execPaymentAutos.getConfigId());
+				orderPayment.setMappingId(execPaymentAutos.getMappingId());
+				orderPayment.setConfigId(execPaymentAutos.getConfigId());	
 				
+//				// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet								
+//				String update = ContractDAO.updateStatusJob(partnerPayment);
+//				if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//					
+//					NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
+//					notify.start();
+//					return Suggest.PENDING;
+//				}
 				
 //				
 				String save = ContractDAO.insert(orderPayment);
 				System.out.println(">> save: " + save);
 				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//					System.out.println(">> orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
 					
-					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ save: "+save+" | "+orderPayment.toJSON()+"]");
+					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
 					notify.start();
 					return Suggest.PENDING;
 				}
@@ -640,6 +648,7 @@ public class MainAPI {
 					
 					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet			
 					PaymentAuto partnerPayment = new PaymentAuto();
+					partnerPayment.setMappingId(execPaymentAutos.getMappingId());
 					partnerPayment.setScanStatus("SUC");
 					partnerPayment.setScanReason("Thanh cong");
 					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);

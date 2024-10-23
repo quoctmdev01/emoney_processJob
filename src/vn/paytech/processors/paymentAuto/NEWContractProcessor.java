@@ -99,16 +99,18 @@ public class NEWContractProcessor extends Thread {
 							
 							boolean runProcess = false;
 							
-							String partnerId 		= 	partnerPayment.getPartnerId();
-							String accountId 		= 	partnerPayment.getAccountId();
-							String cycleType 		= 	partnerPayment.getCycleType();
-							String dayOfWeek 		= 	partnerPayment.getDayOfWeek();
-							String dayOfMonth 		= 	partnerPayment.getDayOfMonth();
-							LocalTime startTime		= 	partnerPayment.getStartTime();
-							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
+							int 	mappingId 		= 	partnerPayment.getMappingId();
+							int 	configId 		= 	partnerPayment.getConfigId();
+							String 	partnerId 		= 	partnerPayment.getPartnerId();
+							String 	accountId 		= 	partnerPayment.getAccountId();
+							String 	cycleType 		= 	partnerPayment.getCycleType();
+							String 	dayOfWeek 		= 	partnerPayment.getDayOfWeek();
+							String 	dayOfMonth 		= 	partnerPayment.getDayOfMonth();
+							String 	emailTo 		= 	partnerPayment.getEmailTo();
+							LocalTime startTime		= 	partnerPayment.getStartTime();	
 							String scanStatus		= 	partnerPayment.getScanStatus();
 							
-//							System.out.println("++++++++++++++++++++++++");
+							System.out.println("+++++++++++ NEW +++++++++++++");
 //							System.out.println("partnerId: "+ partnerId);
 //							System.out.println("accountId: "+ accountId);
 //							System.out.println("cycleType: "+ cycleType);
@@ -169,7 +171,7 @@ public class NEWContractProcessor extends Thread {
 								}
 					        }
 					        
-					        System.out.println("runProcess tao don: "+ runProcess);
+					        System.out.println("accountId: "+ accountId + " | runProcess TAO don: "+ runProcess);
 					        
 							if(runProcess) {
 								
@@ -178,8 +180,9 @@ public class NEWContractProcessor extends Thread {
 								
 //								System.out.println("contractRegs.size(): "+ contractRegs.size());
 								
-								partnerPayment.setScanStatus("SUC");
-								partnerPayment.setScanReason("Không có hợp đồng đăng ký trích nợ");
+//								partnerPayment.setMappingId(mappingId);
+//								partnerPayment.setScanStatus("SUC");
+//								partnerPayment.setScanReason("Không có hợp đồng đăng ký trích nợ");
 								
 								if(contractRegs.size() > 0){
 									
@@ -189,17 +192,16 @@ public class NEWContractProcessor extends Thread {
 									String refer = getDayNow();
 									trans.setRefer(refer);
 									trans.setAutoCharge(0);
-									trans.setEmail(partnerPayment.getEmailTo());
+									trans.setEmail(emailTo);
 									trans.setType("REQ");
-									trans.setConfigId(partnerPayment.getConfigId());
+									trans.setMappingId(mappingId);
+									trans.setConfigId(configId);
 									
 									// Tạo danh sách các đối tượng Product
 							        List<Product> products = new ArrayList<>();
 							        
 									
 									for (ContractReg contractReg : contractRegs) {
-										
-//										System.out.println("contractId: "+ contractReg.getContractId());
 										
 										String productId 	= 	"EVN";
 										if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
@@ -210,11 +212,8 @@ public class NEWContractProcessor extends Thread {
 									}
 									
 									// In ra chuỗi JSON của danh sách
-//							        System.out.println("products size=" + products.size());
-									
 									if(products.size() > 0){
 										
-										// Co
 										partnerPayment.setScanStatus("PRC");
 										partnerPayment.setScanReason("Đang xử lý");
 										
@@ -223,37 +222,24 @@ public class NEWContractProcessor extends Thread {
 								        String json = gson.toJson(products);
 								        trans.setProducts(json);
 								        
-//								        System.out.println("products json=" + json);
-								        
 								        RequestThread newRequest = new RequestThread(trans);
 										requests.add(newRequest);
 										TEMP.put(trans.getAccountId(), "1");
-										
-										
 									}
-									
 								}
 								
-								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet
+//								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet								
+//								String update = ContractDAO.updateStatusJob(partnerPayment);
+//								if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//									
+//									NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
+//									notify.start();
+//									return;
+//								}
 								
-								String update = ContractDAO.updateStatusJob(partnerPayment);
-								if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-									
-									System.out.println(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
-									
-									NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
-									notify.start();
-									return;
-								}
-								
-								System.out.println("--------------------------");
+								System.out.println("------------- NEW -------------");
 							}
-							
-							
-							
 						}
-						
-//						System.out.println("requests.size: " + requests.size());
 						
 						if(requests.size() <= 0) partnerPayments.clear();
 						else{
@@ -264,7 +250,6 @@ public class NEWContractProcessor extends Thread {
 								reqProcess.join();
 							}
 						}
-						
 					}
 				}
 			} catch (Exception e) {

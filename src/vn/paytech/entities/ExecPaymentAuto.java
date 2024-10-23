@@ -19,6 +19,7 @@ public class ExecPaymentAuto {
 	String 	oldStatus;
 	String 	message;
 	String 	reason;
+	int 	mappingId = 0;
 	int 	configId = 0;
 
 	String 	products;
@@ -149,6 +150,14 @@ public class ExecPaymentAuto {
 
 	public void setReason(String reason) {
 		this.reason = reason;
+	}
+
+	public int getMappingId() {
+		return mappingId;
+	}
+
+	public void setMappingId(int mappingId) {
+		this.mappingId = mappingId;
 	}
 
 	public int getConfigId() {

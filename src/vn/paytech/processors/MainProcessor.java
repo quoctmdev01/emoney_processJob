@@ -8,7 +8,6 @@ import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.processors.paymentAuto.APPContractProcessor;
-import vn.paytech.processors.paymentAuto.APPContractProcessor_bk;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
 import vn.paytech.processors.paymentAuto.senMail.REASendMailProcessor;
 import vn.paytech.processors.paymentAuto.senMail.SUCSendMailProcessor;

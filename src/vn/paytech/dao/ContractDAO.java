@@ -57,7 +57,7 @@ public class ContractDAO extends BaseDAO{
 					PaymentAuto paymentAuto	=	new PaymentAuto();
 					//
 					
-					paymentAuto.setId(rs.getInt("ID"));
+					paymentAuto.setMappingId(rs.getInt("ID"));
 					paymentAuto.setAccountId(rs.getString("ACCOUNT_ID"));
 					paymentAuto.setPartnerId(rs.getString("PARTNER_ID"));
 					paymentAuto.setConfigId(rs.getInt("CONFIG_ID"));					
@@ -166,7 +166,7 @@ public class ContractDAO extends BaseDAO{
 		return contractRegs;
 	}
 	
-	public static String insert(OrderPayment order) {
+	public static String insert(OrderPayment orderPayment) {
 
 		Connection conn = null;
 		CallableStatement proc = null;
@@ -178,10 +178,15 @@ public class ContractDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			stmt.addBatch(
-					"INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, CONFIG_ID, STATUS, REASON) VALUES('"
-							+ order.getOrderId() + "', '" + order.getPartnerId() + "', '" + order.getAccountId() + "', "
-							+ order.getConfigId() + ", '" + order.getStatus() + "', '" + order.getReason() +"')");
+			stmt.addBatch("INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON) VALUES('"
+							+ orderPayment.getOrderId() + "', '" + orderPayment.getPartnerId() + "', '" + orderPayment.getAccountId() + "', "
+							+ orderPayment.getMappingId() +", "+ orderPayment.getConfigId() + ", '" + orderPayment.getStatus() + "', '" + orderPayment.getReason() +"')");
+			
+			stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'PRC', SCAN_REASON = 'Đang xử lý', LAST_RUN_TIME = NOW() WHERE ID = "+orderPayment.getMappingId());
+			
+//			if (order.getStatus().equalsIgnoreCase("")){
+//				
+//			}
 
 			int[] count = stmt.executeBatch();
 			boolean execute = true;
@@ -287,7 +292,7 @@ public class ContractDAO extends BaseDAO{
 			String sql = "";
 			//
 			
-			sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getId();
+			sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId();
 //			System.out.println("updateStatusJob: "+ sql);
 			stmt.addBatch(sql);
 			
@@ -356,13 +361,13 @@ public class ContractDAO extends BaseDAO{
 					orderPayment.setOrderId(rs.getString("ORDER_ID"));
 					orderPayment.setPartnerId(rs.getString("PARTNER_ID"));
 					orderPayment.setAccountId(rs.getString("ACCOUNT_ID"));
+					orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
 					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
 					orderPayment.setStatus(rs.getString("STATUS"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
 					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));					
-					orderPayment.setSendMail(rs.getInt("SEND_MAIL"));
-					
+					orderPayment.setSendMail(rs.getInt("SEND_MAIL"));					
 					orderPayment.setOrderStatus(rs.getString("ORDER_STATUS"));
 					orderPayment.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
 					orderPayment.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
