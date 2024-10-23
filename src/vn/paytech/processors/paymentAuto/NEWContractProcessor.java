@@ -69,7 +69,7 @@ public class NEWContractProcessor extends Thread {
 		
 		while (MainProcessor.isRunning) {
 			try {
-				Thread.sleep(5000);
+				Thread.sleep(1000);
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
@@ -97,7 +97,8 @@ public class NEWContractProcessor extends Thread {
 						
 						for (PaymentAuto partnerPayment : partnerPayments) {
 							
-							boolean runProcess = false;
+							boolean runProcess 		= 	false;
+							boolean resetProcess 	= 	false;
 							
 							int 	mappingId 		= 	partnerPayment.getMappingId();
 							int 	configId 		= 	partnerPayment.getConfigId();
@@ -118,7 +119,7 @@ public class NEWContractProcessor extends Thread {
 //							System.out.println("dayOfWeek: "+ dayOfWeek);
 //							System.out.println("dayOfMonth: "+ dayOfMonth);
 //							System.out.println("ConfirmTime: "+ confirmTime);
-//							System.out.println("scanStatus: "+ scanStatus);
+							System.out.println("scanStatus: "+ scanStatus);
 							
 					        
 					        // Chay lai ngay bat cu time nao
@@ -143,35 +144,44 @@ public class NEWContractProcessor extends Thread {
 						        // Thời gian hiện tại
 						        LocalTime 	now 	= 	LocalTime.now();
 //						        System.out.println("now: "+ now);
+					        	
+					        	// Cộng thêm MainConfig.MINUTE_START_TIME_PAYMENT phút vào startTime
+						        LocalTime 	timePlus	= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
+						        System.out.println("time cộng: "+ timePlus);
 						        
-						        // Thời gian 00:00:00
-						        LocalTime midnight 	= 	startTime;
-//						        System.out.println("midnight: "+ midnight);
+						        LocalTime 	timeMinus 	= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
+						        System.out.println("time trừ: "+ timeMinus);
 					        	
-					        	// Cộng thêm 60 phút vào 00:00:00
-						        LocalTime 	timePlus	= 	midnight.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
-//						        System.out.println("timePlus: "+ timePlus);
-					        	
-					        	// Tinh theo ngay
-								if(cycleType.equalsIgnoreCase("DAILY") == true && now.isBefore(timePlus) && scanStatus.equalsIgnoreCase("NEW")) {
+						        // Check tao don theo ngay | Tuan | Thang
+								if(		(scanStatus.equalsIgnoreCase("NEW") && now.isBefore(timePlus) && cycleType.equalsIgnoreCase("DAILY") 	== true ) 
+									|| 	(scanStatus.equalsIgnoreCase("NEW") && now.isBefore(timePlus) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
+									|| 	(scanStatus.equalsIgnoreCase("NEW") && now.isBefore(timePlus) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
+								) {
 	
-						        	runProcess 	= 	true;
-//						            System.out.println("Thời gian hiện tại nhỏ hơn "+midnight+" cộng "+timePlus+" phút.");
-									
-						        // Check thu trong tuan
-								}else if(cycleType.equalsIgnoreCase("WEEKLY") == true && currentDayOfWeek.equals(dayOfWeek) && scanStatus.equalsIgnoreCase("NEW")) {
-									
-									runProcess 	= 	true;
-									
-								// Check ngay trong thang
-								}else if(cycleType.equalsIgnoreCase("MONTHLY") == true && today.equals(dayOfMonth) && scanStatus.equalsIgnoreCase("NEW")) {
-									
-									runProcess 	= 	true;
-									
+					        		runProcess 	= 	true;									
 								}
+								
+								if (now.isBefore(timeMinus)) {
+						            System.out.println("Thời gian hiện tại bé hơn thời gian cấu hình trừ đi 1 giờ, ứng dụng sẽ chạy.");
+						            // Chạy ứng dụng
+						        } else {
+						            System.out.println("Thời gian hiện tại không đáp ứng điều kiện.");
+						        }
+								
+								// Check reset chu ky theo ngay | Tuan | Thang
+								
+								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("DAILY") 	== true) 
+									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
+									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
+								) {
+	
+									resetProcess 	= 	true;									
+								}
+								
 					        }
 					        
 					        System.out.println("accountId: "+ accountId + " | runProcess TAO don: "+ runProcess);
+					        System.out.println("accountId: "+ accountId + " | resetProcess RESET: "+ resetProcess);
 					        
 							if(runProcess) {
 								
@@ -281,5 +291,26 @@ public class NEWContractProcessor extends Thread {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		return format.format(new Date());
 	}
+	
+	
+	public static void main(String[] args) {
+        // Thời gian hiện tại
+        LocalTime currentTime = LocalTime.now();
+
+        // Giả sử đây là thời gian cấu hình từ MainConfig
+        LocalTime configTime = LocalTime.of(18, 55); // Ví dụ là 10:00 AM
+
+        // Trừ đi 1 giờ từ thời gian cấu hình
+        LocalTime configMinusOneHour = configTime.minusHours(1);
+        System.out.println("configMinusOneHour: "+ configMinusOneHour);
+        
+        if (currentTime.isAfter(configMinusOneHour) && currentTime.isBefore(configTime)) {
+            System.out.println("Thời gian hiện tại nằm trong phạm vi 1 giờ trước giờ cấu hình, ứng dụng sẽ chạy.");
+            // Chạy ứng dụng
+        } else {
+            System.out.println("Thời gian hiện tại không nằm trong phạm vi yêu cầu.");
+        }
+
+    }
 
 }

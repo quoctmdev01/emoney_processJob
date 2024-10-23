@@ -112,7 +112,7 @@ public class RCKContractProcessor extends Thread {
 								PaymentAuto partnerPayment = new PaymentAuto();
 								partnerPayment.setMappingId(orderPayment.getMappingId());
 								partnerPayment.setScanStatus("SUC");
-								partnerPayment.setScanReason("Thanh cong");
+								partnerPayment.setScanReason("Thành công");
 								String updateJobSUC = ContractDAO.updateStatusJob(partnerPayment);
 								if(updateJobSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 									
