@@ -161,9 +161,9 @@ public class REQContractProcessor extends Thread {
 								String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
 								
 								StringBuilder sb = new StringBuilder();
-								sb.append("⚠️ TRUY VẤN TỰ ĐỘNG PENDING ⚠️\n");
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(orderPayment.getAccountId(), 18)));
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(orderPayment.getAccountId(),18)));
+								sb.append("⚠️ *TRUY VẤN TỰ ĐỘNG PENDING* ⚠️\n");
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
 								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
 								
 								//sb.append(pendingSb);

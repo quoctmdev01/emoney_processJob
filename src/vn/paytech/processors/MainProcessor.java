@@ -4,6 +4,7 @@ import java.util.TimeZone;
 
 import vn.paytech.config.DBConfig;
 import vn.paytech.config.MainConfig;
+import vn.paytech.dao.AccountDAO;
 import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
@@ -91,6 +92,7 @@ public class MainProcessor {
 
 	public static void main(String[] args) {
 		Classloader.loadLib();
+		AccountDAO.shareInstance();
 		MainProcessor mainControl = new MainProcessor();
 		mainControl.start();
 	}

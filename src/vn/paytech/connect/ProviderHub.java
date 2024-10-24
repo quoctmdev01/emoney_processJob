@@ -12,6 +12,7 @@ import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Telegram;
+import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
 import vn.paytech.utilities.TypeReconcileFomat;
 
@@ -88,9 +89,9 @@ public class ProviderHub {
 		try {
 			Client client = Client.create();
 			client.setConnectTimeout(MainConfig.PROXY_GW_TIMEOUT * 1000);
-			//WebResource webResource = client.resource(MainConfig.PROVIDER_HUB_URL+"/report/send-telegram");
+			WebResource webResource = client.resource(MainConfig.PROVIDER_HUB_URL+"/report/send-telegram");
 			
-			WebResource webResource = client.resource("http://localhost:9898/provider-hub/api/v1/report/send-telegram");
+			//WebResource webResource = client.resource("http://localhost:9898/provider-hub/api/v1/report/send-telegram");
 			
 			//String body = "{\"botID\": " + request.getBotId() + ", \"chatID\": " + request.getGroupId() + ", \"text\": \"" + request.getText() + "\"}";
 			
@@ -155,14 +156,29 @@ public class ProviderHub {
 //		
 //		System.out.println("Staus: "+ sendMailProviderHub(execPaymentAutos));
 		
-		StringBuilder sb = new StringBuilder();
-		sb.append("⚠️ *THANH TOÁN TỰ ĐỘNG PENDING* ⚠️\n");
+		StringBuilder sb1 = new StringBuilder();
+		sb1.append("⚠️ *THANH TOÁN TỰ ĐỘNG PENDING* ⚠️\n");
+		sb1.append(String.format("`%s: %s`\n", getAlignedString("Đại lý", 15), getAlignedString("ThuongDVL", 18)));
+		sb1.append(String.format("`%s: %s`\n", getAlignedString("Mã đơn hàng",15), getAlignedString("123456789456123456789",18)));
+		sb1.append(String.format("`%s: %s`\n", getAlignedString("Lượng pending",15), getAlignedString("2/13",18)));
 		
-		sb.append(String.format("`%s: %s`\n", getAlignedString("Đại lý", 15), getAlignedString("ThuongDVL", 18)));
-		sb.append(String.format("`%s: %s`\n", getAlignedString("Mã đơn hàng",15), getAlignedString("123456789456123456789",18)));
-		sb.append(String.format("`%s: %s`", getAlignedString("Lượng pending",15), getAlignedString("2/13",18)));
+		StringBuilder sb2 = new StringBuilder();
+		sb2.append("⚠️ TRUY VẤN TỰ ĐỘNG PENDING ⚠️\n");
+		sb2.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString("ThuongDVL", 18)));
+		sb2.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString("123456789456123456789",18)));
+		sb2.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString("2/13",18)));
+		
+		StringBuilder sb3 = new StringBuilder();
+		sb3.append("🆘💰CẢNH BÁO SỐ DƯ KHÔNG ĐỦ 💰🆘\n");
+		sb3.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString("ThuongDVL", 18)));
+		sb3.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString("123456789456123456789",18)));
+		sb3.append(String.format("`%s: %s`\n", Commons.getAlignedString("Tiền cần thanh toán",15), Commons.getAlignedString(String.valueOf(1200000),18)));
+		sb3.append(String.format("`%s: %s`\n", Commons.getAlignedString("Số dư hiện tại",15), Commons.getAlignedString(String.valueOf(100000),18)));
+		sb3.append(String.format("`%s: %s`\n", Commons.getAlignedString("Tiền cần nạp thêm",15), Commons.getAlignedString(String.valueOf(20000),18)));
 	
-		System.out.println("Staus: "+ sendTelegramProviderHub(new Telegram(2, 26, sb.toString())));
+		System.out.println("Staus: "+ sendTelegramProviderHub(new Telegram(2, 26, sb1.toString())));
+		System.out.println("Staus: "+ sendTelegramProviderHub(new Telegram(2, 26, sb2.toString())));
+		System.out.println("Staus: "+ sendTelegramProviderHub(new Telegram(2, 26, sb3.toString())));
 		
 		
 	}

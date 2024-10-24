@@ -17,15 +17,21 @@ import com.sun.jersey.core.util.MultivaluedMapImpl;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
+import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderDAO;
 import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.dao.TransactionDAO;
+import vn.paytech.entities.Account;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.Order;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
+import vn.paytech.entities.Telegram;
 import vn.paytech.entities.Transaction;
 import vn.paytech.notification.NotificationProcessor;
+import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
 import vn.paytech.utilities.MD5;
 
@@ -648,7 +654,39 @@ public class MainAPI {
 					orderPayment.setOrderStatus("SUC");
 					orderPayment.setReason("Gạch nợ Thành công");					
 					
+				} else if(status.equalsIgnoreCase("FAI") && message.contains("BL010")) {
+					
+					//	Cảnh báo tele số dư không đủ
+					try {
+						Order order = OrderDAO.getOrder(orderPayment.getOrderId());
+						if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
+							FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
+						}
+						
+						Account account = AccountDAO.getAccount(order.getAccountId());
+						if (account == null) {
+							FileLogger.log(">> RESULT SEND TELEGRAM NOT BALANCE ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
+						}
+						
+						long balance = account.getBalance();
+						long depositBalance = order.getTotalAmount() - balance;
+						
+						StringBuilder sb = new StringBuilder();
+						sb.append("🆘💰*CẢNH BÁO SỐ DƯ KHÔNG ĐỦ* 💰🆘\n");
+						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
+						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
+						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Tiền cần thanh toán",15), Commons.getAlignedString(String.valueOf(order.getTotalAmount()),18)));
+						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Số dư hiện tại",15), Commons.getAlignedString(String.valueOf(balance),18)));
+						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Tiền cần nạp thêm",15), Commons.getAlignedString(String.valueOf(depositBalance),18)));
+						
+						//sb.append(pendingSb);
+						String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
+						FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
+					} catch (Exception e) {
+					}					
+					
 				}
+					
 				
 				String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
 				if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
@@ -679,13 +717,6 @@ public class MainAPI {
 				
 			}
 
-			
-			
-			// Gui mail thong bao doi soat
-			// ...
-			
-			
-			
 			
 		} catch (Exception e) {
 			e.printStackTrace();
