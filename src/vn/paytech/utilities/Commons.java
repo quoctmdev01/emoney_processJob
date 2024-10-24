@@ -349,4 +349,15 @@ public class Commons {
 	public static void main(String[] args) {
 		getLocalIP();
 	}
+	
+	public static String getAlignedString(String text, int size) {
+		if (text != null && !text.trim().isEmpty()) {
+			text = text.trim();
+			if (text.length() >= size) {
+				return text;
+			}
+			return text.concat(new String(new char[size - text.length()]));
+		}
+		return new String(new char[size]);
+	}
 }

@@ -145,6 +145,9 @@ public class MainConfig extends BaseConfig {
 	public static int		MAX_THREAD_REA_SENDMAIL_PROCESSOR   = 	10;
 	public static int		LIMIT_NUMBER_REA_SENDMAIL_PROCESSOR = 	5;
 	
+	public static int		REPORT_BOT_ID   					= 	10;
+	public static int		REPORT_GROUP_ID 					= 	5;
+	
 	//
 	@Override
 	protected void getAllParas() {
@@ -275,6 +278,9 @@ public class MainConfig extends BaseConfig {
 		MAX_ROUND_REA_SENDMAIL_PROCESSOR	= getInt("MAX_ROUND_REA_SENDMAIL_PROCESSOR", 	MAX_ROUND_REA_SENDMAIL_PROCESSOR);	
 		MAX_THREAD_REA_SENDMAIL_PROCESSOR	= getInt("MAX_THREAD_REA_SENDMAIL_PROCESSOR", 	MAX_THREAD_REA_SENDMAIL_PROCESSOR);	
 		LIMIT_NUMBER_REA_SENDMAIL_PROCESSOR	= getInt("LIMIT_NUMBER_REA_SENDMAIL_PROCESSOR", LIMIT_NUMBER_REA_SENDMAIL_PROCESSOR);
+		
+		REPORT_BOT_ID						= getInt("REPORT_BOT_ID", 	REPORT_BOT_ID);	
+		REPORT_GROUP_ID						= getInt("REPORT_GROUP_ID", REPORT_GROUP_ID);
 
 	}	
 	

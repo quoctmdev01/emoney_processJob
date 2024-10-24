@@ -113,6 +113,10 @@ public class FileLogger {
 				LOG_FOLDER = "CALLBACK";
 				file_name = "Callback";
 				break;
+			case LogType.PRVIDER_HUB:			
+				LOG_FOLDER = "PRVIDER_HUB";
+				file_name = "PRVIDER_HUB";
+				break;
 			default:
 				break;
 			}
