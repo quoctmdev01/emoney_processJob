@@ -517,16 +517,7 @@ public class MainAPI {
 				orderPayment.setMappingId(execPaymentAutos.getMappingId());
 				orderPayment.setConfigId(execPaymentAutos.getConfigId());	
 				
-//				// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet								
-//				String update = ContractDAO.updateStatusJob(partnerPayment);
-//				if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//					
-//					NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
-//					notify.start();
-//					return Suggest.PENDING;
-//				}
-				
-//				
+				//	
 				String save = ContractDAO.insert(orderPayment);
 				System.out.println(">> save: " + save);
 				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
