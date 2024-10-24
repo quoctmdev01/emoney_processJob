@@ -113,7 +113,7 @@ public class APPContractProcessor extends Thread {
 				        		runProcess 	= 	true;									
 							}
 								
-							String logAPP = "accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | confirmTime: "+ confirmTime + " | time cong: "+ timePlus + " | now: "+now+" | DUYET don: "+ runProcess;
+							String logAPP = "accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | confirmTime: "+ confirmTime + " | confirmTime cong: "+ timePlus + " | now: "+now+" | DUYET don: "+ runProcess;
 							
 					        System.out.println(logAPP);
 					        
@@ -262,31 +262,6 @@ public class APPContractProcessor extends Thread {
         } else {
             System.out.println("Thời gian duyệt đơn không nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
         }
-        
-        
-        System.exit(1);
-        
-        
-		// Giả sử thời gian cấu hình là 11:45
-        LocalTime configTime = LocalTime.of(11, 45);
-
-        // Tính thời gian cấu hình + 1 giờ
-        LocalTime configTimePlusOneHour = configTime.plusHours(1);
-
-        // Giả sử thời gian duyệt đơn là 12:10
-        LocalTime confirmTime2 = LocalTime.of(12, 10);
-
-        // Kiểm tra confirmTime có nằm trong khoảng từ configTime đến configTimePlusOneHour hay không
-        if (confirmTime2.isAfter(configTime) && confirmTime2.isBefore(configTimePlusOneHour)) {
-            System.out.println("Thời gian duyệt đơn nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
-        } else {
-            System.out.println("Thời gian duyệt đơn không nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
-        }
-
-        // Hiển thị thông tin
-        System.out.println("Thời gian cấu hình: " + configTime);
-        System.out.println("Thời gian cấu hình + 1 giờ: " + configTimePlusOneHour);
-        System.out.println("Thời gian duyệt đơn: " + confirmTime);
 		
 	}
 

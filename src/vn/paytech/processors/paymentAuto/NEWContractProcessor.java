@@ -141,7 +141,7 @@ public class NEWContractProcessor extends Thread {
 					        }
 					        
 					        
-					        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | time cong: "+ timePlus + " | time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
+					        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
 					        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
 					        
 							if(runProcess) {
