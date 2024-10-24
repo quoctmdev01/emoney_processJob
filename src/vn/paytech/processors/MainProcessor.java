@@ -39,17 +39,17 @@ public class MainProcessor {
 			//
 			KeywordProcessor.shareInstance().start();			
 			ReloadProcessor.shareInstance().start();
-//			REQProcessor.shareInstance().start();
-//			RCKProcessor.shareInstance().start();
-//			RYTProcessor.shareInstance().start();
-//			REVProcessor.shareInstance().start();
-//			// Mypoint
-//			ScanProcessor.shareInstance().start();
-//			RewardProcessor.shareInstance().start();
-//			//VA
-//			PENProcessor.shareInstance().start();
-//			VOCProcessor.shareInstance().start();
-//			PENPincodeProcessor.shareInstance().start();
+			REQProcessor.shareInstance().start();
+			RCKProcessor.shareInstance().start();
+			RYTProcessor.shareInstance().start();
+			REVProcessor.shareInstance().start();
+			// Mypoint
+			ScanProcessor.shareInstance().start();
+			RewardProcessor.shareInstance().start();
+			//VA
+			PENProcessor.shareInstance().start();
+			VOCProcessor.shareInstance().start();
+			PENPincodeProcessor.shareInstance().start();
 			
 			// auto payment bill
 			NEWContractProcessor.shareInstance().start();
@@ -59,8 +59,6 @@ public class MainProcessor {
 			
 			REASendMailProcessor.shareInstance().start();
 			SUCSendMailProcessor.shareInstance().start();
-			
-
 			
 			while(true){
 				if(
