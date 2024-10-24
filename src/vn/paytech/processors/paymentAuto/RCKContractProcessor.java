@@ -11,14 +11,20 @@ import java.util.Hashtable;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
+import vn.paytech.connect.ProviderHub;
 import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderDAO;
+import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.Account;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.Order;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
+import vn.paytech.entities.Telegram;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.processors.MainProcessor;
+import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -94,7 +100,20 @@ public class RCKContractProcessor extends Thread {
 
 								
 								// Gui mail thong bao cuoc
-								// ...
+								// Update send to 099 // Chá»� gá»­i mail
+								ExecPaymentAuto execPaymentAutos = new ExecPaymentAuto();
+								execPaymentAutos.setOrderId(orderPayment.getOrderId());
+								execPaymentAutos.setStatus(orderPayment.getStatus());
+								execPaymentAutos.setSendCount(0);
+								execPaymentAutos.setSendMail("099");
+								
+								String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+								if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+									notify.start();
+								}
 								
 								
 								
@@ -119,10 +138,24 @@ public class RCKContractProcessor extends Thread {
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("APP") == true) 
 							{
+								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
+								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
+									FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
+									return;
+								}
 								
+								String ratioOrderPending = order.getRemainCount() + "/" + order.getTotalCount();
 								
+								StringBuilder sb = new StringBuilder();
+								sb.append("⚠️ CẢNH BÁO GẠCH CƯỚC PENDING ⚠️\n");
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(orderPayment.getAccountId(), 18)));
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(orderPayment.getAccountId(),18)));
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
 								
-								
+								//sb.append(pendingSb);
+
+								String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
+								FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
 							}
 							
 						}	

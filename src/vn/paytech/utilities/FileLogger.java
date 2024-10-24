@@ -117,6 +117,10 @@ public class FileLogger {
 				LOG_FOLDER = "AUTOPAYMENT";
 				file_name = "AutoPayment";
 				break;
+			case LogType.PRVIDER_HUB:			
+				LOG_FOLDER = "PRVIDER_HUB";
+				file_name = "PRVIDER_HUB";
+				break;
 			default:
 				break;
 			}

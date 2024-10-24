@@ -10,4 +10,6 @@ public class LogType {
 	public static final int PORTAL	 		= 7;
 	public static final int CALLBACK 		= 8;
 	public static final int AUTOPAYMENT 	= 9;
+	public static final int PRVIDER_HUB 	= 10;
+
 }
