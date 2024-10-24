@@ -62,32 +62,15 @@ public class RCKContractProcessor extends Thread {
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
 					//
 					
-//				 	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
+					//	Lay don da duyet
 					ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("APP");
 					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
-					
-//					System.out.println("RCKContractProcessor orderPayments.size(): "+ orderPayments.size());
 					
 					//
 					if(orderPayments.size() > 0){
 						
 						//
-						for (OrderPayment orderPayment : orderPayments) {
-							
-							//	UPDATE RELOAD_COUNT kiem tra GACH CUOC
-							orderPayment.setMappingId(orderPayment.getMappingId());
-							orderPayment.setOldStatus("APP");
-							orderPayment.setStatus("APP");
-							String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
-							if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-								
-								System.out.println(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
-								
-								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
-								notify.start();
-								return;
-							}
-							
+						for (OrderPayment orderPayment : orderPayments) {							
 							
 							//	Nếu TBL_ORDER_PAYMENTS.STATUS = APP, TBL_ORDERS.STATUS = SUC 
 							//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = SUC -> Gọi hàm gửi mail thông báo đối soát
@@ -98,27 +81,13 @@ public class RCKContractProcessor extends Thread {
 								// Cap nhat bang TBL_ORDER_PAYMENTS
 								orderPayment.setOldStatus("APP");
 								orderPayment.setStatus("SUC");
+								orderPayment.setReason("Gạch nợ Thành công");
 								String updateSUC = ContractDAO.updateOrderPayment(orderPayment);
 								if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 									
 									System.out.println(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
 									
 									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
-									notify.start();
-									return;
-								}
-								
-								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet			
-								PaymentAuto partnerPayment = new PaymentAuto();
-								partnerPayment.setMappingId(orderPayment.getMappingId());
-								partnerPayment.setScanStatus("SUC");
-								partnerPayment.setScanReason("Thành công");
-								String updateJobSUC = ContractDAO.updateStatusJob(partnerPayment);
-								if(updateJobSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-									
-									System.out.println(">> updateStatusJob: [ updateJobSUC: "+updateJobSUC+" | "+partnerPayment.toJSON()+"]");
-									
-									NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
 									notify.start();
 									return;
 								}
@@ -129,6 +98,20 @@ public class RCKContractProcessor extends Thread {
 								
 								
 								
+							}else {
+								
+								//	UPDATE RELOAD_COUNT OrderPayment
+								orderPayment.setMappingId(orderPayment.getMappingId());
+								orderPayment.setOldStatus("APP");
+								orderPayment.setStatus("APP");
+								orderPayment.setReason("Đã duyệt");
+								String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
+								if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
+									notify.start();
+									return;
+								}
 							}
 							
 							

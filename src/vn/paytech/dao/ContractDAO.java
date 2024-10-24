@@ -244,10 +244,24 @@ public class ContractDAO extends BaseDAO{
 //				stmt.addBatch(sql);
 //			}
 			
-			sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
-//			System.out.println("updateOrderPayment: "+ sql);
-			stmt.addBatch(sql);
 			
+			
+			if(exec.getStatus().equalsIgnoreCase("SUC") == true) {
+				
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+				
+				stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'");
+				
+				System.out.println("update TBL_TEMPLATE_MAPPINGS: "+ "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'");
+				
+				
+			}else {
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+				
+			}
+			
+			System.out.println("updateOrderPayment: "+ exec.getOrderId() + " | STATUS: "+ exec.getStatus() + " --> "+ sql);
+			stmt.addBatch(sql);
 			
 			
 			//
@@ -290,13 +304,15 @@ public class ContractDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 			String sql = "";
-			//
 			
-			sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId();
-//			System.out.println("updateStatusJob: "+ sql);
+			if(exec.getScanStatus().equalsIgnoreCase("NEW") == true && exec.getOldScanStatus().equalsIgnoreCase("SUC") == true) {
+				sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"' WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = '"+exec.getOldScanStatus()+"'";
+			}else{
+				sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = '"+exec.getOldScanStatus()+"'";
+			}
+			System.out.println("updateStatusJob: "+ sql);
+				
 			stmt.addBatch(sql);
-			
-			
 			
 			//
 			int[] count = stmt.executeBatch();
@@ -350,7 +366,7 @@ public class ContractDAO extends BaseDAO{
 							"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
 							"WHERE "+statusPayment+" ORDER BY A.CREATED_TIME ASC";
 			
-//			System.out.println("getOrderPayments: "+ sql);
+			// System.out.println("getOrderPayments: "+ sql);
 			conn = getConnection();
 			command = conn.prepareStatement(sql);
 			rs = command.executeQuery(sql);

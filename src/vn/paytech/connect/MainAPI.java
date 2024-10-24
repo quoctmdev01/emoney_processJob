@@ -631,12 +631,14 @@ public class MainAPI {
 				
 				//	UPDATE				
 				OrderPayment orderPayment = new OrderPayment();
+				orderPayment.setMappingId(execPaymentAutos.getMappingId());
 				orderPayment.setOrderId(orderId);
 				orderPayment.setPartnerId(partnerId);
 				orderPayment.setAccountId(accountId);
 				orderPayment.setOldStatus("REA");
 				orderPayment.setStatus("APP");
 				orderPayment.setOrderStatus("APP");
+				orderPayment.setReason("Đã duyệt");
 				
 				if(status.equalsIgnoreCase("SUC")) {
 					
@@ -644,40 +646,7 @@ public class MainAPI {
 					orderPayment.setOldStatus("REA");
 					orderPayment.setStatus("SUC");
 					orderPayment.setOrderStatus("SUC");
-					
-					
-					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet			
-					PaymentAuto partnerPayment = new PaymentAuto();
-					partnerPayment.setMappingId(execPaymentAutos.getMappingId());
-					partnerPayment.setScanStatus("SUC");
-					partnerPayment.setScanReason("Thanh cong");
-					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
-					if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-						
-						System.out.println(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
-						notify.start();
-//						return Suggest.SYSTEM_BUSY;
-					}
-					
-					// Update send to 099 // Cho gui mail
-					execPaymentAutos.setStatus(status);
-					execPaymentAutos.setSendCount(0);
-					execPaymentAutos.setSendMail("099");
-					
-					
-					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
-					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
-						notify.start();
-					}
-					
-					// Gui mail thong bao doi soat & cap nhat trang thai gui mail
-					System.out.println(">> Gui mail thong bao doi soat");
-					
+					orderPayment.setReason("Gạch nợ Thành công");					
 					
 				}
 				
@@ -691,22 +660,24 @@ public class MainAPI {
 					return Suggest.SYSTEM_BUSY;
 				}
 				
+				// Gui mail thong bao doi soat
+				if(orderPayment.getStatus().equalsIgnoreCase("SUC")) {
+					// Update send to 099 // Cho gui mail
+					execPaymentAutos.setStatus(status);
+					execPaymentAutos.setSendCount(0);
+					execPaymentAutos.setSendMail("099");
+					String sendMail 	= 	OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					
+					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						notify.start();
+					}
+				}
+				
 				
 			}
-			
-			
-			
-			//	
-			// Cap nhat bang TBL_ORDER_PAYMENTS						
-//			String update = ContractDAO.updateOrderPayment(orderPayment);
-//			if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//				
-//				System.out.println(">> RELOAD: [ Update: "+update+" | "+orderPayment.toJSON()+"]");
-//				
-//				NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+update+" | "+orderPayment.toJSON()+"]");
-//				notify.start();
-//				return;
-//			}
 
 			
 			

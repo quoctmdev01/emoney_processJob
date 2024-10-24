@@ -64,8 +64,6 @@ public class NEWContractProcessor extends Thread {
 		
 		FileLogger.debug("-------------------------------------------------------");
 		FileLogger.debug(">> NEWContractProcessor is starting up ...");
-		System.out.println("NEWContractProcessor is starting up ...");
-		
 		
 		while (MainProcessor.isRunning) {
 			try {
@@ -73,126 +71,83 @@ public class NEWContractProcessor extends Thread {
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
-					//
 					// Lists doi tac
 					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
 					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 					
-//					System.out.println("==================================");
-//					System.out.println("partnerPayments.size(): "+ partnerPayments.size());
-//					System.out.println("==================================");
+					System.out.println("++++++++++++++ NEW START ++++++++++++++++");
 					
-					
-					
-					
-			        // DAILY | WEEKLY | MONTHLY | QUARTERLY
-					
-					
-					
-					
-					if(partnerPayments.size() > 0){
-						
+					if(partnerPayments.size() > 0){						
 						//
 						ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
 						
 						for (PaymentAuto partnerPayment : partnerPayments) {
 							
-							boolean runProcess 		= 	false;
-							boolean resetProcess 	= 	false;
+							boolean runProcess 			= 	false;
+							boolean resetProcess 		= 	false;							
+							int 	mappingId 			= 	partnerPayment.getMappingId();
+							int 	configId 			= 	partnerPayment.getConfigId();
+							String 	partnerId 			= 	partnerPayment.getPartnerId();
+							String 	accountId 			= 	partnerPayment.getAccountId();
+							String 	cycleType 			= 	partnerPayment.getCycleType();
+							String 	dayOfWeek 			= 	partnerPayment.getDayOfWeek();
+							String 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
+							String 	emailTo 			= 	partnerPayment.getEmailTo();
+							LocalTime startTime			= 	partnerPayment.getStartTime();	
+							String scanStatus			= 	partnerPayment.getScanStatus();							
+							// Lấy ngày hiện tại
+					        LocalDate today 			= 	LocalDate.now();					        
+					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();
+					        LocalTime now 				= 	LocalTime.now();
+					        LocalTime timePlus			= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
+					        LocalTime timeMinus 		= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
 							
-							int 	mappingId 		= 	partnerPayment.getMappingId();
-							int 	configId 		= 	partnerPayment.getConfigId();
-							String 	partnerId 		= 	partnerPayment.getPartnerId();
-							String 	accountId 		= 	partnerPayment.getAccountId();
-							String 	cycleType 		= 	partnerPayment.getCycleType();
-							String 	dayOfWeek 		= 	partnerPayment.getDayOfWeek();
-							String 	dayOfMonth 		= 	partnerPayment.getDayOfMonth();
-							String 	emailTo 		= 	partnerPayment.getEmailTo();
-							LocalTime startTime		= 	partnerPayment.getStartTime();	
-							String scanStatus		= 	partnerPayment.getScanStatus();
-							
-							System.out.println("+++++++++++ NEW +++++++++++++");
-//							System.out.println("partnerId: "+ partnerId);
-//							System.out.println("accountId: "+ accountId);
-//							System.out.println("cycleType: "+ cycleType);
-							System.out.println("StartTime: "+ startTime);
-//							System.out.println("dayOfWeek: "+ dayOfWeek);
-//							System.out.println("dayOfMonth: "+ dayOfMonth);
-//							System.out.println("ConfirmTime: "+ confirmTime);
-							System.out.println("scanStatus: "+ scanStatus);
-							
-					        
 					        // Chay lai ngay bat cu time nao
 					        if (scanStatus.equalsIgnoreCase("REC")) {
 					        	runProcess 	= 	true;
 					        	// partnerPayment.setOldScanStatus("REC");
-					        	System.out.println("Chạy lại ngay...");
+					        	System.out.println("Tao don moi ngay...");
 					        	
 					        }else {
-					        	
-					        	// partnerPayment.setOldScanStatus("NEW");
-					        	
-					        	// Lấy ngày hiện tại
-						        LocalDate today 			= 	LocalDate.now();					        
-						        // Lấy thứ trong tuần (DayOfWeek)
-						        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();					        
-						        // In ra kết quả
-//						        System.out.println("today: " + today);
-//						        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
 						        
-						        
-						        // Thời gian hiện tại
-						        LocalTime 	now 	= 	LocalTime.now();
-//						        System.out.println("now: "+ now);
-					        	
-					        	// Cộng thêm MainConfig.MINUTE_START_TIME_PAYMENT phút vào startTime
-						        LocalTime 	timePlus	= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
-						        System.out.println("time cộng: "+ timePlus);
-						        
-						        LocalTime 	timeMinus 	= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
-						        System.out.println("time trừ: "+ timeMinus);
-					        	
-						        // Check tao don theo ngay | Tuan | Thang
-								if(		(scanStatus.equalsIgnoreCase("NEW") && now.isBefore(timePlus) && cycleType.equalsIgnoreCase("DAILY") 	== true ) 
-									|| 	(scanStatus.equalsIgnoreCase("NEW") && now.isBefore(timePlus) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-									|| 	(scanStatus.equalsIgnoreCase("NEW") && now.isBefore(timePlus) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
-								) {
-	
-					        		runProcess 	= 	true;									
-								}
-								
-								if (now.isBefore(timeMinus)) {
-						            System.out.println("Thời gian hiện tại bé hơn thời gian cấu hình trừ đi 1 giờ, ứng dụng sẽ chạy.");
-						            // Chạy ứng dụng
-						        } else {
-						            System.out.println("Thời gian hiện tại không đáp ứng điều kiện.");
-						        }
-								
-								// Check reset chu ky theo ngay | Tuan | Thang
-								
+						        // Check reset chu ky theo ngay | Tuan | Thang								
 								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("DAILY") 	== true) 
 									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
 									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
 								) {
 	
-									resetProcess 	= 	true;									
+									resetProcess 	= 	true;
+									
+									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
+									partnerPayment.setOldScanStatus("SUC");
+									partnerPayment.setScanStatus("NEW");
+									partnerPayment.setScanReason("Chờ quét");
+									String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
+									if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+										
+										NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+										notify.start();
+									}
 								}
-								
+					        	
+						        // Check TAO DON theo ngay | Tuan | Thang
+								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("DAILY") 	== true ) 
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
+								) {
+	
+					        		runProcess 	= 	true;									
+								}								
 					        }
 					        
-					        System.out.println("accountId: "+ accountId + " | runProcess TAO don: "+ runProcess);
-					        System.out.println("accountId: "+ accountId + " | resetProcess RESET: "+ resetProcess);
+					        
+					        System.out.println("accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | time cong: "+ timePlus + " | time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess);
+					        
 					        
 							if(runProcess) {
 								
 								// Lists hop dong
 								ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
-								
-//								System.out.println("contractRegs.size(): "+ contractRegs.size());
-								
-//								partnerPayment.setMappingId(mappingId);
-//								partnerPayment.setScanStatus("SUC");
-//								partnerPayment.setScanReason("Không có hợp đồng đăng ký trích nợ");
 								
 								if(contractRegs.size() > 0){
 									
@@ -237,17 +192,6 @@ public class NEWContractProcessor extends Thread {
 										TEMP.put(trans.getAccountId(), "1");
 									}
 								}
-								
-//								// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet								
-//								String update = ContractDAO.updateStatusJob(partnerPayment);
-//								if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//									
-//									NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ update: "+update+" | "+partnerPayment.toJSON()+"]");
-//									notify.start();
-//									return;
-//								}
-								
-								System.out.println("------------- NEW -------------");
 							}
 						}
 						
@@ -261,6 +205,8 @@ public class NEWContractProcessor extends Thread {
 							}
 						}
 					}
+					
+					System.out.println("++++++++++++++  NEW END  ++++++++++++++++");
 				}
 			} catch (Exception e) {
 				e.printStackTrace();

@@ -126,6 +126,7 @@ public class MainConfig extends BaseConfig {
 	public static int 		LIMIT_NOTI_TELE				=	3;
 	public static int 		TIME_RELOAD_ACCOUNTS		=	30;
 	public static int 		MINUTE_START_TIME_PAYMENT	=	5;
+	public static int 		MINUTE_CONFIRM_TIME_PAYMENT	=	5;
 	public static int 		MINUTE_START_TIME_RESET		=	5;
 	
 	
@@ -256,6 +257,7 @@ public class MainConfig extends BaseConfig {
 		LIMIT_NOTI_TELE							= getInt("LIMIT_NOTI_TELE", 				LIMIT_NOTI_TELE);	
 		TIME_RELOAD_ACCOUNTS 					= getInt("TIME_RELOAD_ACCOUNTS", 			TIME_RELOAD_ACCOUNTS);
 		MINUTE_START_TIME_PAYMENT 				= getInt("MINUTE_START_TIME_PAYMENT", 			MINUTE_START_TIME_PAYMENT);
+		MINUTE_CONFIRM_TIME_PAYMENT 			= getInt("MINUTE_CONFIRM_TIME_PAYMENT", 		MINUTE_CONFIRM_TIME_PAYMENT);
 		MINUTE_START_TIME_RESET 				= getInt("MINUTE_START_TIME_RESET", 			MINUTE_START_TIME_RESET);
 
 		LIMIT_NOTI_TELE				= getInt("LIMIT_NOTI_TELE", 				LIMIT_NOTI_TELE);	

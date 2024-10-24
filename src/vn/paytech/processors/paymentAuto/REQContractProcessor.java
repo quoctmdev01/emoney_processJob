@@ -86,6 +86,7 @@ public class REQContractProcessor extends Thread {
 							//	UPDATE RELOAD_COUNT kiem tra TRUY VAN
 							orderPayment.setOldStatus("REQ");
 							orderPayment.setStatus("REQ");
+							orderPayment.setReason("Đang truy vấn");
 							String updateREQ = ContractDAO.updateOrderPayment(orderPayment);
 							if(updateREQ.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 								
@@ -107,6 +108,7 @@ public class REQContractProcessor extends Thread {
 								// Cap nhat bang TBL_ORDER_PAYMENTS		
 								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("REA");
+								orderPayment.setReason("Chờ xác nhận thanh toán");
 								String updateREA = ContractDAO.updateOrderPayment(orderPayment);
 								if(updateREA.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 									

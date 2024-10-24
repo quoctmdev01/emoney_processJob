@@ -75,21 +75,10 @@ public class APPContractProcessor extends Thread {
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
-					//
 					// Lists doi tac
-					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();
+					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();					
 					
-//					System.out.println("==================================");
-//					System.out.println("partnerPayments.size(): "+ partnerPayments.size());
-//					System.out.println("==================================");
-					
-					
-					
-					
-			        // DAILY | WEEKLY | MONTHLY | QUARTERLY
-					
-					
-					
+					System.out.println("++++++++++++++ APP START ++++++++++++++++");
 					
 					if(partnerPayments.size() > 0){
 						
@@ -107,69 +96,29 @@ public class APPContractProcessor extends Thread {
 							String dayOfMonth 		= 	partnerPayment.getDayOfMonth();
 							LocalTime startTime		= 	partnerPayment.getStartTime();
 							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
-							String scanStatus		= 	partnerPayment.getScanStatus();
-							
-							System.out.println("+++++++++++ APP +++++++++++++");
-//							System.out.println("partnerId: "+ partnerId);
-//							System.out.println("accountId: "+ accountId);
-//							System.out.println("cycleType: "+ cycleType);
-//							System.out.println("StartTime: "+ startTime);
-//							System.out.println("dayOfWeek: "+ dayOfWeek);
-//							System.out.println("dayOfMonth: "+ dayOfMonth);
-//							System.out.println("scanStatus: "+ scanStatus);
-//							System.out.println("ConfirmTime: "+ confirmTime);
-							
-							
+							String scanStatus		= 	partnerPayment.getScanStatus();					        	
+							// Lấy ngày hiện tại
+					        LocalDate today 			= 	LocalDate.now();					        
+					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();
+					        LocalTime now 				= 	LocalTime.now();
+					        LocalTime timePlus			= 	confirmTime.plusMinutes(MainConfig.MINUTE_CONFIRM_TIME_PAYMENT);
+					        				        
 					        
-					        // Chay lai ngay bat cu time nao
-//					        if (scanStatus.equalsIgnoreCase("REC")) {
-//					        	runProcess 	= 	true;
-//					        	// partnerPayment.setOldScanStatus("REC");
-//					        	System.out.println("Chạy lại ngay...");
-//					        	
-//					        }else {
-					        	
-					        	// partnerPayment.setOldScanStatus("NEW");
-					        	
-					        	// Lấy ngày hiện tại
-						        LocalDate today 			= 	LocalDate.now();					        
-						        // Lấy thứ trong tuần (DayOfWeek)
-						        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();					        
-						        // In ra kết quả
-//						        System.out.println("today: " + today);
-//						        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
-						        
-						        
-						        // Thời gian hiện tại
-						        LocalTime 	now 	= 	LocalTime.now();
-						        System.out.println("now: "+ now);
-						        
-					        	
-					        	// Cộng thêm 60 phút vào 00:00:00
-						        LocalTime 	timeConfirmPlus	= 	now.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
-						        System.out.println("timeConfirmPlus: "+ timeConfirmPlus);
-					        	
-					        	// Tinh theo ngay
-								if(cycleType.equalsIgnoreCase("DAILY") == true && now.isBefore(timeConfirmPlus) && scanStatus.equalsIgnoreCase("PRC")) {
-	
-						        	runProcess 	= 	true;
-						            System.out.println("Vao duyet don.");
-									
-						        // Check thu trong tuan
-								}else if(cycleType.equalsIgnoreCase("WEEKLY") == true && currentDayOfWeek.equals(dayOfWeek) && scanStatus.equalsIgnoreCase("PRC")) {
-									
-									runProcess 	= 	true;
-									
-								// Check ngay trong thang
-								}else if(cycleType.equalsIgnoreCase("MONTHLY") == true && today.equals(dayOfMonth) && scanStatus.equalsIgnoreCase("PRC")) {
-									
-									runProcess 	= 	true;
-									
-								}
-//					        }
-					        
+					        // Check DUYET DON theo ngay | Tuan | Thang
+							if(		(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("DAILY") 	== true ) 
+								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
+								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("MONTHLY") == true && today.equals(dayOfMonth))
+							) {
+
+				        		runProcess 	= 	true;									
+							}
 								
-							System.out.println("accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | ConfirmTime: "+ confirmTime +" | runProcess DUYET don: "+ runProcess);
+							String logAPP = "accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | confirmTime: "+ confirmTime + " | time cong: "+ timePlus + " | now: "+now+" | DUYET don: "+ runProcess;
+							
+					        System.out.println(logAPP);
+					        
+					        FileLogger.log(">> APPROVE ORDER - logAPP: ["+logAPP+"]", LogType.AUTOPAYMENT);					        
+					        
 							
 							if(runProcess) {
 								
@@ -177,13 +126,11 @@ public class APPContractProcessor extends Thread {
 								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REA");
 								Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 								
-								System.out.println("APP orderPayments.size(): "+ orderPayments.size());
+								FileLogger.log(">> APPROVE ORDER - tk: "+ accountId +" | Tong don cho duyet: ["+orderPayments.size()+"]", LogType.AUTOPAYMENT);
 								
 								if(orderPayments.size() > 0){
 									
 									//
-//									ArrayList<RequestThread> requests = new ArrayList<RequestThread>();
-									
 									for (OrderPayment orderPayment : orderPayments) {
 										
 										String orderId 		= 	orderPayment.getOrderId();
@@ -196,25 +143,31 @@ public class APPContractProcessor extends Thread {
 										if (account == null) {
 
 											flgContinue 	= 	0;
+											
+											FileLogger.log(">> CANH BAO: Khong tim thay tai khoan: ["+accountId+"]", LogType.AUTOPAYMENT);
 										}
 										if (account.getActive() != 1) {
 
 											flgContinue 	= 	0;
+
+											FileLogger.log(">> CANH BAO: Tai khoan dang bi khoa: ["+accountId+"]", LogType.AUTOPAYMENT);
+											
 										} else if (account.getPartnerId().equalsIgnoreCase(orderPayment.getPartnerId()) == false) {
 
 											flgContinue 	= 	0;
+											
+											FileLogger.log(">> CANH BAO: Tai khoan khong chinh xac: ["+accountId+"]", LogType.AUTOPAYMENT);
 										}
 										
-//										System.out.println("orderId: "+ orderId);
-//										System.out.println("Tien dang co: "+ account.getBalance());
-//										System.out.println("Can thanh toan: "+ paymentAmount);
-//										System.out.println("status: "+ orderPayment.getStatus());
-//										System.out.println("orderStatus: "+ orderPayment.getOrderStatus());
-//										System.out.println("#####################################");
-										
-										//	Kiem tra so du
+										//	Kiem tra trang thai trong TBL_ORDERS
 										if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) {
 											flgContinue 	= 	0;
+											
+											NotificationProcessor notify	=	new NotificationProcessor(">> TRICH NO TU DONG: Don hang lech trang thai voi order payment: ["+orderPayment.getOrderStatus()+"]");
+											notify.start();
+											
+											FileLogger.log(">> CANH BAO: tk: "+accountId+" | Don hang lech trang thai - TBL_ORDERS: "+orderPayment.getOrderStatus()+" vs TBL_ORDER_PAYMENTS: "+orderPayment.getStatus(), LogType.AUTOPAYMENT);
+											
 										}else {
 											if(paymentAmount > account.getBalance()) {
 												//	Gửi cảnh báo nạp tiền qua tele
@@ -224,10 +177,9 @@ public class APPContractProcessor extends Thread {
 											}
 										}
 										
-										
+										//	Gọi hàm duyệt đơn hàng
 										if(flgContinue == 1) {						
 											
-											//	Gọi hàm duyệt đơn hàng
 											ExecPaymentAuto trans = new ExecPaymentAuto();
 											trans.setMappingId(orderPayment.getMappingId());
 											trans.setConfigId(orderPayment.getConfigId());
@@ -240,12 +192,10 @@ public class APPContractProcessor extends Thread {
 											
 											RequestThread newRequest = new RequestThread(trans);
 											requests.add(newRequest);
-											TEMP.put(trans.getAccountId(), "1");						
-											
+											TEMP.put(trans.getAccountId(), "1");
 										}
 										
 									}	
-									
 									
 									
 									if(requests.size() <= 0) orderPayments.clear();
@@ -259,27 +209,11 @@ public class APPContractProcessor extends Thread {
 									}
 									
 								}
-								
-								System.out.println("------------- APP -------------");
-							}
-							
-							
-							
+							}							
 						}
-						
-//						System.out.println("requests.size: " + requests.size());
-						
-//						if(requests.size() <= 0) partnerPayments.clear();
-//						else{
-//							for (RequestThread reqProcess : requests) {
-//								reqProcess.start();
-//							}
-//							for (RequestThread reqProcess : requests) {
-//								reqProcess.join();
-//							}
-//						}
-						
 					}
+					
+					System.out.println("++++++++++++++  APP END  ++++++++++++++++");
 				}
 			} catch (Exception e) {
 				e.printStackTrace();
@@ -313,65 +247,46 @@ public class APPContractProcessor extends Thread {
 	
 	public static void main(String[] args) {
 		
-//		LocalTime now2 = LocalTime.now(); // Lấy thời gian hiện tại
-//        LocalTime specificTime = LocalTime.of(17, 11); // Tạo thời gian 17:11
-//
-//        if (now2.isBefore(specificTime)) {
-//            System.out.println("Thời gian hiện tại trước 17:11");
-//        } else {
-//            System.out.println("Thời gian hiện tại sau hoặc bằng 17:11");
-//        }
-		
-		LocalTime now2 = LocalTime.now(); // Lấy thời gian hiện tại
-		LocalTime now3 = LocalTime.of(16, 11); // Lấy thời gian hiện tại
-		LocalTime oneHourLater = now3.plusHours(1); // Tạo thời gian hiện tại cộng thêm 1 giờ
-		
-		System.out.println("now2: "+ now2);
-		System.out.println("oneHourLater: "+ oneHourLater);
-		
-		// Kiểm tra nếu thời gian hiện tại nằm trong khoảng từ bây giờ đến 1 giờ sau
-		if (now2.isBefore(oneHourLater)) {
-		    System.out.println("Chạy ứng dụng, thời gian nằm trong khoảng từ bây giờ đến 1 giờ sau");
-		} else {
-		    System.out.println("Không nằm trong khoảng thời gian hợp lệ");
-		}
+		// Giả sử thời gian cấu hình là 11:45
+        LocalTime confirmTime = LocalTime.of(13, 48);
+
+        // Tính thời gian cấu hình + 1 giờ
+        LocalTime timePlus = confirmTime.plusMinutes(MainConfig.MINUTE_CONFIRM_TIME_PAYMENT);
+
+        // Giả sử thời gian duyệt đơn là 12:10
+        LocalTime now = LocalTime.now();
+
+        // Kiểm tra confirmTime có nằm trong khoảng từ configTime đến configTimePlusOneHour hay không
+        if (now.isAfter(confirmTime) && now.isBefore(timePlus)) {
+            System.out.println("Thời gian duyệt đơn nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
+        } else {
+            System.out.println("Thời gian duyệt đơn không nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
+        }
+        
         
         System.exit(1);
-		
-		
-		// Lấy ngày hiện tại
-        LocalDate today 			= 	LocalDate.now();					        
-        // Lấy thứ trong tuần (DayOfWeek)
-        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();					        
-        // In ra kết quả
-//        System.out.println("today: " + today);
-//        System.out.println("currentDayOfWeek: " + currentDayOfWeek);
-        
-        LocalTime confirmTime = LocalTime.of(16, 11, 0);  // Giờ: 16, Phút: 15, Giây: 00
-        System.out.println("Confirm time: " + confirmTime);
         
         
-        // Thời gian hiện tại
-        LocalTime 	now 	= 	LocalTime.now();
-        System.out.println("now: "+ now);
-        
-    	
-    	// Cộng thêm 60 phút vào 00:00:00
-        LocalTime 	timePlus	= 	confirmTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
-        System.out.println("timePlus: "+ timePlus);
-        
-        String cycleType = "DAILY";
-        String scanStatus = "PRC";
-    	
-    	// Tinh theo ngay
-		if(cycleType.equalsIgnoreCase("DAILY") == true && now.isBefore(timePlus) && scanStatus.equalsIgnoreCase("PRC")) {
+		// Giả sử thời gian cấu hình là 11:45
+        LocalTime configTime = LocalTime.of(11, 45);
 
-            System.out.println("Vao duyet don.");
-			
-        // Check thu trong tuan
-		}else {
-			System.out.println("Không .......");
-		}
+        // Tính thời gian cấu hình + 1 giờ
+        LocalTime configTimePlusOneHour = configTime.plusHours(1);
+
+        // Giả sử thời gian duyệt đơn là 12:10
+        LocalTime confirmTime2 = LocalTime.of(12, 10);
+
+        // Kiểm tra confirmTime có nằm trong khoảng từ configTime đến configTimePlusOneHour hay không
+        if (confirmTime2.isAfter(configTime) && confirmTime2.isBefore(configTimePlusOneHour)) {
+            System.out.println("Thời gian duyệt đơn nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
+        } else {
+            System.out.println("Thời gian duyệt đơn không nằm trong khoảng thời gian cấu hình cộng thêm 1 giờ.");
+        }
+
+        // Hiển thị thông tin
+        System.out.println("Thời gian cấu hình: " + configTime);
+        System.out.println("Thời gian cấu hình + 1 giờ: " + configTimePlusOneHour);
+        System.out.println("Thời gian duyệt đơn: " + confirmTime);
 		
 	}
 
