@@ -149,7 +149,7 @@ public class REQContractProcessor extends Thread {
 							
 							// Gui canh bao tele
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true) {
+								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
 								
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
 								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
@@ -163,8 +163,8 @@ public class REQContractProcessor extends Thread {
 								StringBuilder sb = new StringBuilder();
 								sb.append("⚠️ *TRUY VẤN TỰ ĐỘNG PENDING* ⚠️\n");
 								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
 								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
 								
 								//sb.append(pendingSb);
 

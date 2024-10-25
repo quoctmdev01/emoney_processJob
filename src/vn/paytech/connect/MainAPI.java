@@ -674,10 +674,10 @@ public class MainAPI {
 						StringBuilder sb = new StringBuilder();
 						sb.append("🆘💰*CẢNH BÁO SỐ DƯ KHÔNG ĐỦ* 💰🆘\n");
 						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
-						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
 						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Tiền cần thanh toán",15), Commons.getAlignedString(String.valueOf(order.getTotalAmount()),18)));
 						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Số dư hiện tại",15), Commons.getAlignedString(String.valueOf(balance),18)));
 						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Tiền cần nạp thêm",15), Commons.getAlignedString(String.valueOf(depositBalance),18)));
+						sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
 						
 						//sb.append(pendingSb);
 						String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
