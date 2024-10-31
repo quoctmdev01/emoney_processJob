@@ -157,7 +157,7 @@ public class REQContractProcessor extends Thread {
 									return;
 								}
 								
-								int countOrderPending = order.getTotalCount() - order.getRemainCount();
+								int countOrderPending = order.getTotalCount() - order.getQueryCount();
 								String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
 								
 								StringBuilder sb = new StringBuilder();
