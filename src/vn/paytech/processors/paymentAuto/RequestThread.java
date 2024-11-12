@@ -3,8 +3,13 @@ package vn.paytech.processors.paymentAuto;
 import java.util.UUID;
 
 import vn.paytech.commons.LogType;
+import vn.paytech.commons.Suggest;
 import vn.paytech.connect.MainAPI;
+import vn.paytech.dao.ContractDAO;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.OrderPayment;
+import vn.paytech.notification.NotificationProcessor;
+import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
 
 public class RequestThread extends Thread {
@@ -25,22 +30,42 @@ public class RequestThread extends Thread {
 			System.out.println("execPaymentAutos.getType(): "+ execPaymentAutos.getType());
 			
 			//	REQ 
-			if(execPaymentAutos.getType().equalsIgnoreCase("REQ")) {
+			if(execPaymentAutos.getType().equalsIgnoreCase("CREATE")) {
 				
 				System.out.println(">> QUERY - Request: ["+execPaymentAutos.toJSON()+"]");
-				 
 				
-				FileLogger.log(">> QUERY - Request: ["+execPaymentAutos.toJSON()+"]", LogType.MAIN);
-				String result = MainAPI.registerOrder(execPaymentAutos);
-				FileLogger.log(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.MAIN);
+				// Luu don hang trich no
+				String orderId = execPaymentAutos.getPrefix() + Commons.getUUID();
 				
+				OrderPayment orderPayment = new OrderPayment();
+				orderPayment.setOrderId(orderId);
+				orderPayment.setPartnerId(execPaymentAutos.getPartnerId());
+				orderPayment.setAccountId(execPaymentAutos.getAccountId());
+				orderPayment.setMappingId(execPaymentAutos.getMappingId());
+				orderPayment.setConfigId(execPaymentAutos.getConfigId());
+				orderPayment.setStatus("NEW");
+				orderPayment.setReason("Khởi tạo");
 				
-				
-				System.out.println(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+				//	
+				String save = ContractDAO.insert(orderPayment);
+				System.out.println(">> save: " + save);
+				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					
+					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
+					notify.start();
+					
+				}else {
+					
+					FileLogger.log(">> QUERY - Request: ["+execPaymentAutos.toJSON()+"]", LogType.MAIN);
+					String result = MainAPI.registerOrder(execPaymentAutos);
+					FileLogger.log(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.MAIN);
+					
+					System.out.println(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+				}
 			}
 			
 			//	WFP 
-			else if(execPaymentAutos.getType().equalsIgnoreCase("APP")) {
+			else if(execPaymentAutos.getType().equalsIgnoreCase("APPROVE")) {
 				
 				System.out.println(">> CONFIRM ORDER - Request: ["+execPaymentAutos.toJSON()+"]");
 				 

@@ -8,6 +8,7 @@ public class ExecPaymentAuto {
 	String 	requestId;
 	String 	accountId;
 	String 	partnerId;
+	String 	prefix;
 	String 	refer;
 	String 	secret;
 	int 	autoCharge = 0;
@@ -70,6 +71,14 @@ public class ExecPaymentAuto {
 
 	public void setPartnerId(String partnerId) {
 		this.partnerId = partnerId;
+	}
+
+	public String getPrefix() {
+		return prefix;
+	}
+
+	public void setPrefix(String prefix) {
+		this.prefix = prefix;
 	}
 
 	public String getRefer() {
