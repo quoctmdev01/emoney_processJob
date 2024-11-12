@@ -124,9 +124,9 @@ public class ContractDAO extends BaseDAO{
 			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.ISSUER_ID, B.PRODUCT_ID, B.`STATUS` CONTRACT_STATUS\r\n" + 
 						"	FROM TBL_CONTRACT_REGS A\r\n" + 
 						"		LEFT JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
-						"	WHERE\r\n" + 
-						"		A.ACCOUNT_ID = '"+accountId+"' AND\r\n" + 
+						"	WHERE\r\n" + 						
 						"		A.STATUS = 'APP' AND\r\n" + 
+						"		A.ACCOUNT_ID = '"+accountId+"' AND\r\n" + 
 						"		A.ACTIVE = 1";
 			
 			conn = getConnection();
@@ -374,9 +374,16 @@ public class ContractDAO extends BaseDAO{
 					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
 					orderPayment.setStatus(rs.getString("STATUS"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
-					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
-					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));					
-					orderPayment.setSendMail(rs.getInt("SEND_MAIL"));					
+					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));		
+					
+					orderPayment.setBillStatus(rs.getString("BILL_STATUS"));
+					orderPayment.setBillTime(rs.getDate("BILL_TIME"));
+					orderPayment.setBillCount(rs.getInt("BILL_COUNT"));
+					
+					orderPayment.setReconStatus(rs.getString("RECON_STATUS"));
+					orderPayment.setReconTime(rs.getDate("RECON_TIME"));
+					orderPayment.setReconCount(rs.getInt("RECON_COUNT"));
+					
 					orderPayment.setOrderStatus(rs.getString("ORDER_STATUS"));
 					orderPayment.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
 					orderPayment.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));

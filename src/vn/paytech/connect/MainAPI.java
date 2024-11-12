@@ -495,7 +495,7 @@ public class MainAPI {
 			// save orderPayment
 			if(code.equalsIgnoreCase("SUC")) {
 				
-//				DO NOTHING
+				// DO NOTHING
 				result = Suggest.SUCCESS;
 				
 				JSONObject xOrder 		= 	(JSONObject) new JSONParser().parse(x.get("order").toString());
