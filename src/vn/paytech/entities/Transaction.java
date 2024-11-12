@@ -37,6 +37,8 @@ public class Transaction {
 	int		priority		=	0;
 	int		retry			=	0;
 	
+	String requestId;
+	
 	public int getRetry() {
 		return retry;
 	}
@@ -197,4 +199,12 @@ public class Transaction {
 		}
 		return json;
 	}
+	public String getRequestId() {
+		return requestId;
+	}
+	public void setRequestId(String requestId) {
+		this.requestId = requestId;
+	}
+	
+	
 }

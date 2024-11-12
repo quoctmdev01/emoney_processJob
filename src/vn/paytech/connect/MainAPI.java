@@ -370,7 +370,7 @@ public class MainAPI {
 			values.add("function", 		"CONFIRM_CANCEL_TRANSACTIONS");
 			values.add("accountId", 	trans.getAccountId());
 			values.add("partnerId", 	trans.getPartnerId());
-			values.add("requestId", 	trans.getOrderId());
+			values.add("requestId", 	trans.getRequestId());
 			values.add("transactionId", trans.getTransactionId());
 			values.add("status", 		"REVOID");
 			values.add("reason", 		"Inquiry Cancel Pending");

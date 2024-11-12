@@ -136,7 +136,7 @@ public class RCKContractProcessor extends Thread {
 							
 							// Gui canh bao tele
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("APP") == true) 
+								orderPayment.getStatus().equalsIgnoreCase("APP") == true) 
 							{
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
 								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
@@ -144,18 +144,21 @@ public class RCKContractProcessor extends Thread {
 									return;
 								}
 								
-								String ratioOrderPending = order.getRemainCount() + "/" + order.getTotalCount();
-								
-								StringBuilder sb = new StringBuilder();
-								sb.append("⚠️ CẢNH BÁO GẠCH CƯỚC PENDING ⚠️\n");
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
-								
-								//sb.append(pendingSb);
+								if (order.getRemainCount() > 0) {
+									String ratioOrderPending = order.getRemainCount() + "/" + order.getTotalCount();
+									
+									StringBuilder sb = new StringBuilder();
+									sb.append("⚠️ *CẢNH BÁO GẠCH CƯỚC PENDING* ⚠️\n");
+									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
+									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
+									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
+									
+									//sb.append(pendingSb);
 
-								String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
-								FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
+									String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
+									FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
+								}
+								
 							}
 							
 						}	
