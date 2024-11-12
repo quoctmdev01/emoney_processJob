@@ -449,6 +449,7 @@ public class MainAPI {
 			values.add("function", 		"REGISTER_ORDERS");
 			values.add("accountId", 	execPaymentAutos.getAccountId());
 			values.add("partnerId", 	execPaymentAutos.getPartnerId());
+			values.add("orderId", 		execPaymentAutos.getOrderId());
 			values.add("refer", 		execPaymentAutos.getRefer());
 			values.add("secret", 		execPaymentAutos.getSecret());
 			values.add("autoCharge", 	execPaymentAutos.getAutoCharge());
@@ -529,6 +530,26 @@ public class MainAPI {
 //				}
 				
 				if(status.equalsIgnoreCase("REA")) {
+					
+					// Cap nhat trang thai don hang orderPayment		
+					OrderPayment orderPayment = new OrderPayment();
+					orderPayment.setOrderId(orderId);					
+					orderPayment.setOldStatus("NEW");
+					orderPayment.setStatus("REA");
+					orderPayment.setOrderStatus("REA");
+					orderPayment.setReason(reason);
+					
+					String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+					if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						
+						System.out.println(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+						notify.start();
+						return Suggest.SYSTEM_BUSY;
+					}
+					
+					
 					// Gui mail thong bao cuoc
 					// ...
 					

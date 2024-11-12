@@ -92,7 +92,7 @@ public class NEWContractProcessor extends Thread {
 							String 	partnerId 			= 	partnerPayment.getPartnerId();
 							String 	accountId 			= 	partnerPayment.getAccountId();
 							String 	cycleType 			= 	partnerPayment.getCycleType();
-							String 	dayOfWeek 			= 	partnerPayment.getDayOfWeek();
+							DayOfWeek 	dayOfWeek 		= 	DayOfWeek.valueOf(partnerPayment.getDayOfWeek());							
 							String 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							String 	emailTo 			= 	partnerPayment.getEmailTo();
 							LocalTime startTime			= 	partnerPayment.getStartTime();	
@@ -118,15 +118,12 @@ public class NEWContractProcessor extends Thread {
 					        	System.out.println("accountId: "+ accountId + " -> scanStatus: "+ scanStatus + " | now: "+ now +" | timeMinus: "+ timeMinus + " | startTime: "+ startTime + " | cycleType: "+ cycleType + " | currentDayOfWeek: "+ currentDayOfWeek + " | dayOfWeek: "+ dayOfWeek);
 						        
 						        // Check reset chu ky theo ngay | Tuan | Thang								
-								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("DAILY") 	== true) 
-									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
+								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
+									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currentDayOfWeek.equals(dayOfWeek))
+									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && today.equals(dayOfMonth))
 								) {
 	
 									resetProcess 	= 	true;
-									
-									System.out.println("goooooo");
-//									System.exit(1);
 									
 									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
 									partnerPayment.setOldScanStatus("SUC");
@@ -141,9 +138,9 @@ public class NEWContractProcessor extends Thread {
 								}
 					        	
 						        // Check TAO DON theo ngay | Tuan | Thang
-								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("DAILY") 	== true ) 
-									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
+								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && today.equals(dayOfMonth))
 								) {
 	
 					        		runProcess 	= 	true;

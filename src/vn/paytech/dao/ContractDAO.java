@@ -235,7 +235,7 @@ public class ContractDAO extends BaseDAO{
 			Statement stmt = conn.createStatement();
 			String sql = "";
 			//
-			if(exec.getStatus().equalsIgnoreCase("SUC") == true) {
+			if(exec.getStatus().equalsIgnoreCase("SUC") || exec.getStatus().equalsIgnoreCase("REJ")) {
 				
 				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
 				
