@@ -296,7 +296,11 @@ public class ContractDAO extends BaseDAO{
 			Statement stmt = conn.createStatement();
 			String sql = "";
 			
-			if(exec.getScanStatus().equalsIgnoreCase("NEW") == true && exec.getOldScanStatus().equalsIgnoreCase("SUC") == true) {
+			if(
+				(exec.getScanStatus().equalsIgnoreCase("NEW") == true && exec.getOldScanStatus().equalsIgnoreCase("SUC") == true) ||
+				(exec.getScanStatus().equalsIgnoreCase("REJ") == true && exec.getOldScanStatus().equalsIgnoreCase("PRC") == true)
+					
+			) {
 				sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"' WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = '"+exec.getOldScanStatus()+"'";
 			}else{
 				sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = '"+exec.getOldScanStatus()+"'";

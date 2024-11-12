@@ -18,8 +18,10 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.PartnerDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.Partner;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Product;
 import vn.paytech.notification.NotificationProcessor;
@@ -101,6 +103,9 @@ public class NEWContractProcessor extends Thread {
 					        LocalTime now 				= 	LocalTime.now();
 					        LocalTime timePlus			= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 					        LocalTime timeMinus 		= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
+					        
+					        Partner partner 			= 	new Partner();
+					        String 	prefix 				=	"";
 							
 					        // Chay lai ngay bat cu time nao
 					        if (scanStatus.equalsIgnoreCase("REC")) {
@@ -109,6 +114,8 @@ public class NEWContractProcessor extends Thread {
 					        	System.out.println("Tao don moi ngay...");
 					        	
 					        }else {
+					        	
+					        	System.out.println("accountId: "+ accountId + " -> scanStatus: "+ scanStatus + " | now: "+ now +" | timeMinus: "+ timeMinus + " | startTime: "+ startTime + " | cycleType: "+ cycleType + " | currentDayOfWeek: "+ currentDayOfWeek + " | dayOfWeek: "+ dayOfWeek);
 						        
 						        // Check reset chu ky theo ngay | Tuan | Thang								
 								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equalsIgnoreCase("DAILY") 	== true) 
@@ -117,6 +124,9 @@ public class NEWContractProcessor extends Thread {
 								) {
 	
 									resetProcess 	= 	true;
+									
+									System.out.println("goooooo");
+//									System.exit(1);
 									
 									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
 									partnerPayment.setOldScanStatus("SUC");
@@ -136,13 +146,29 @@ public class NEWContractProcessor extends Thread {
 									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("MONTHLY") 	== true && today.equals(dayOfMonth))
 								) {
 	
-					        		runProcess 	= 	true;									
+					        		runProcess 	= 	true;
+					        		
+					        		partner 	= 	PartnerDAO.getPartner(partnerId);
+					    			if (partner == null) {
+
+					    				NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | null]");
+										notify.start();
+					    			}
+					    			if (partner.getActive() != 1) {
+
+					    				NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | active: "+partner.getActive()+"]");
+										notify.start();
+					    			}else {
+					    				prefix 	= 	partner.getPrefix();
+					    			}
 								}								
 					        }
 					        
 					        
 					        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
 					        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
+					        
+					        System.out.println("accountId: "+ accountId +" -> logNEW: "+ logNEW);
 					        
 							if(runProcess) {
 								
@@ -153,12 +179,13 @@ public class NEWContractProcessor extends Thread {
 									
 									ExecPaymentAuto trans = new ExecPaymentAuto();
 									trans.setPartnerId(partnerId);
+									trans.setPrefix(prefix);
 									trans.setAccountId(accountId);
 									String refer = getDayNow();
 									trans.setRefer(refer);
 									trans.setAutoCharge(0);
 									trans.setEmail(emailTo);
-									trans.setType("REQ");
+									trans.setType("CREATE");
 									trans.setMappingId(mappingId);
 									trans.setConfigId(configId);
 									
@@ -170,7 +197,7 @@ public class NEWContractProcessor extends Thread {
 										
 										String productId 	= 	"EVN";
 										if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
-											productId 	= 	contractReg.getProductId();
+											productId 		= 	contractReg.getProductId();
 										}
 										
 										products.add(new Product(productId, contractReg.getContractId(), 1, 1));
