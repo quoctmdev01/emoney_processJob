@@ -187,7 +187,7 @@ public class APPContractProcessor extends Thread {
 											trans.setAccountId(orderPayment.getAccountId());
 											trans.setOrderId(orderPayment.getOrderId());
 											trans.setStatus("WFP");
-											trans.setType("APP");
+											trans.setType("APPROVE");
 											
 											
 											RequestThread newRequest = new RequestThread(trans);

@@ -1,32 +1,43 @@
 package vn.paytech.entities;
 
-import com.google.gson.Gson;
+import java.util.Date;
 
+import com.google.gson.Gson;
+import com.google.gson.annotations.Expose;
 
 public class ExecPaymentAuto {
 
-	String 	requestId;
-	String 	accountId;
-	String 	partnerId;
-	String 	refer;
-	String 	secret;
-	int 	autoCharge = 0;
-	String 	email;
-	String 	type;	
-	String 	orderId;
+	String requestId;
+	String accountId;
+	String partnerId;
+	String prefix;
+	String refer;
+	String secret;
+	int autoCharge = 0;
+	String email;
+	String type;
+	String orderId;
 	//
-	String	status;
-	String 	oldStatus;
-	String 	message;
-	String 	reason;
-	int 	mappingId = 0;
-	int 	configId = 0;
+	String status;
+	String oldStatus;
+	String message;
+	String reason;
+	int mappingId = 0;
+	int configId = 0;
 
-	String 	products;
-	int 	sendCount;
-	long 	sendTime;
-	String	sendMail;
-	
+	String products;
+	int sendCount;
+	long sendTime;
+	String sendMail;
+
+	String billStatus;
+	Date billTime;
+	int billCount;
+
+	String reconStatus;
+	Date reconTime;
+	int reconCount;
+
 	public String toJSON() {
 		String json = "";
 		try {
@@ -37,8 +48,6 @@ public class ExecPaymentAuto {
 		}
 		return json;
 	}
-	
-	
 
 	public String getOrderId() {
 		return orderId;
@@ -55,7 +64,7 @@ public class ExecPaymentAuto {
 	public void setRequestId(String requestId) {
 		this.requestId = requestId;
 	}
-	
+
 	public String getAccountId() {
 		return accountId;
 	}
@@ -70,6 +79,14 @@ public class ExecPaymentAuto {
 
 	public void setPartnerId(String partnerId) {
 		this.partnerId = partnerId;
+	}
+
+	public String getPrefix() {
+		return prefix;
+	}
+
+	public void setPrefix(String prefix) {
+		this.prefix = prefix;
 	}
 
 	public String getRefer() {
@@ -115,7 +132,7 @@ public class ExecPaymentAuto {
 	public String getProducts() {
 		return products;
 	}
-	
+
 	public void setProducts(String products) {
 		this.products = products;
 	}
@@ -191,7 +208,53 @@ public class ExecPaymentAuto {
 	public void setSendMail(String sendMail) {
 		this.sendMail = sendMail;
 	}
-	
-	
-	
+
+	public String getBillStatus() {
+		return billStatus;
+	}
+
+	public void setBillStatus(String billStatus) {
+		this.billStatus = billStatus;
+	}
+
+	public Date getBillTime() {
+		return billTime;
+	}
+
+	public void setBillTime(Date billTime) {
+		this.billTime = billTime;
+	}
+
+	public int getBillCount() {
+		return billCount;
+	}
+
+	public void setBillCount(int billCount) {
+		this.billCount = billCount;
+	}
+
+	public String getReconStatus() {
+		return reconStatus;
+	}
+
+	public void setReconStatus(String reconStatus) {
+		this.reconStatus = reconStatus;
+	}
+
+	public Date getReconTime() {
+		return reconTime;
+	}
+
+	public void setReconTime(Date reconTime) {
+		this.reconTime = reconTime;
+	}
+
+	public int getReconCount() {
+		return reconCount;
+	}
+
+	public void setReconCount(int reconCount) {
+		this.reconCount = reconCount;
+	}
+
 }

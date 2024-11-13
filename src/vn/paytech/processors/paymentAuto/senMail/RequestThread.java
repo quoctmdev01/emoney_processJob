@@ -40,6 +40,21 @@ public class RequestThread extends Thread {
 				FileLogger.log(">> FEE - Request: [" + execPaymentAutos.toJSON() + "]", LogType.MAIN);
 				result = ProviderHub.sendMailProviderHub(execPaymentAutos);
 				FileLogger.log(">> FEE - Response: [referenceId: " + execPaymentAutos.getRequestId() + " | " + result + "]", LogType.MAIN);
+				
+				if (result.equals(Suggest.SUCCESS)) {
+					// Update send to 100 // gửi mail thành công
+					execPaymentAutos.setBillCount(0);
+					execPaymentAutos.setBillStatus("100");
+					
+					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						notify.start();
+					}
+				}
+
+				
 			}
 
 			// SUC
@@ -47,21 +62,21 @@ public class RequestThread extends Thread {
 				FileLogger.log(">> RECONCILE - Request: [" + execPaymentAutos.toJSON() + "]", LogType.MAIN);
 				result = ProviderHub.sendMailProviderHub(execPaymentAutos);
 				FileLogger.log(">> RECONCILE - Response: [referenceId: " + execPaymentAutos.getRequestId() + " | " + result + "]", LogType.MAIN);
-			}
-			
-			if (result.equals(Suggest.SUCCESS)) {
-				// Update send to 100 // gửi mail thành công
-				execPaymentAutos.setSendCount(0);
-				execPaymentAutos.setSendMail("100");
 				
-				String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
-				if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-					System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
-					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
-					notify.start();
+				if (result.equals(Suggest.SUCCESS)) {
+					// Update send to 100 // gửi mail thành công
+					execPaymentAutos.setReconStatus("100");
+					execPaymentAutos.setReconCount(0);
+					
+					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+						notify.start();
+					}
 				}
 			}
-
+			
 			
 		} catch (Exception e) {
 			e.printStackTrace();

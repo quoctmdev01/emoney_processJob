@@ -131,8 +131,9 @@ public class REQContractProcessor extends Thread {
 								ExecPaymentAuto execPaymentAutos = new ExecPaymentAuto();
 								execPaymentAutos.setOrderId(orderPayment.getOrderId());
 								execPaymentAutos.setStatus(orderPayment.getStatus());
-								execPaymentAutos.setSendCount(0);
-								execPaymentAutos.setSendMail("099");
+								
+								execPaymentAutos.setBillStatus("099");
+								execPaymentAutos.setBillCount(0);
 								
 								String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
 								if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
@@ -157,6 +158,7 @@ public class REQContractProcessor extends Thread {
 									return;
 								}
 								
+
 								int countOrderPending = order.getTotalCount() - order.getRemainCount();
 								if (countOrderPending > 0) {
 									String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
@@ -168,7 +170,6 @@ public class REQContractProcessor extends Thread {
 									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
 									
 									//sb.append(pendingSb);
-
 									String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
 									FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
 								}

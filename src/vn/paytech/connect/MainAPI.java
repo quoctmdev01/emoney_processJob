@@ -495,7 +495,7 @@ public class MainAPI {
 			// save orderPayment
 			if(code.equalsIgnoreCase("SUC")) {
 				
-//				DO NOTHING
+				// DO NOTHING
 				result = Suggest.SUCCESS;
 				
 				JSONObject xOrder 		= 	(JSONObject) new JSONParser().parse(x.get("order").toString());
@@ -508,34 +508,37 @@ public class MainAPI {
 					status 	= 	"REQ";
 				}
 				
-				OrderPayment orderPayment = new OrderPayment();
-				orderPayment.setOrderId(orderId);
-				orderPayment.setPartnerId(partnerId);
-				orderPayment.setAccountId(accountId);
-				orderPayment.setStatus(status);
-				orderPayment.setReason(reason);
-				orderPayment.setMappingId(execPaymentAutos.getMappingId());
-				orderPayment.setConfigId(execPaymentAutos.getConfigId());	
-				
-				//	
-				String save = ContractDAO.insert(orderPayment);
-				System.out.println(">> save: " + save);
-				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-					
-					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
-					notify.start();
-					return Suggest.PENDING;
-				}
+				// Bo luong tao don orderPayment o day
+//				OrderPayment orderPayment = new OrderPayment();
+//				orderPayment.setOrderId(orderId);
+//				orderPayment.setPartnerId(partnerId);
+//				orderPayment.setAccountId(accountId);
+//				orderPayment.setStatus(status);
+//				orderPayment.setReason(reason);
+//				orderPayment.setMappingId(execPaymentAutos.getMappingId());
+//				orderPayment.setConfigId(execPaymentAutos.getConfigId());	
+//				
+//				//	
+//				String save = ContractDAO.insert(orderPayment);
+//				System.out.println(">> save: " + save);
+//				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//					
+//					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
+//					notify.start();
+//					return Suggest.PENDING;
+//				}
 				
 				if(status.equalsIgnoreCase("REA")) {
 					// Gui mail thong bao cuoc
 					// ...
 					
+					System.out.println(">> Cap nhat yc gui mail thong bao cuoc ngay");
+					
 					// Update send to 099 // Chá»� gá»­i mail
 					execPaymentAutos.setOrderId(orderId);
 					execPaymentAutos.setStatus(status);
-					execPaymentAutos.setSendCount(0);
-					execPaymentAutos.setSendMail("099");
+					execPaymentAutos.setBillCount(0);
+					execPaymentAutos.setBillStatus("099");
 					
 					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
@@ -545,12 +548,23 @@ public class MainAPI {
 						notify.start();
 					}
 					
-					System.out.println(">> Gui mail thong bao cuoc ngay");
-					
 					//	Co can duyet don ngay khong ???
 					
 					
+				}
+				else if(status.equalsIgnoreCase("REJ")) {
 					
+					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
+					PaymentAuto partnerPayment = new PaymentAuto();
+					partnerPayment.setOldScanStatus("PRC");
+					partnerPayment.setScanStatus("REJ");
+					partnerPayment.setScanReason("Reject");
+					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
+					if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+						notify.start();
+					}
 				}
 				
 			}
@@ -693,8 +707,9 @@ public class MainAPI {
 				if(orderPayment.getStatus().equalsIgnoreCase("SUC")) {
 					// Update send to 099 // Cho gui mail
 					execPaymentAutos.setStatus(status);
-					execPaymentAutos.setSendCount(0);
-					execPaymentAutos.setSendMail("099");
+					execPaymentAutos.setReconStatus("099");
+					execPaymentAutos.setReconCount(0);
+					
 					String sendMail 	= 	OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
 					
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {

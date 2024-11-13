@@ -104,8 +104,9 @@ public class RCKContractProcessor extends Thread {
 								ExecPaymentAuto execPaymentAutos = new ExecPaymentAuto();
 								execPaymentAutos.setOrderId(orderPayment.getOrderId());
 								execPaymentAutos.setStatus(orderPayment.getStatus());
-								execPaymentAutos.setSendCount(0);
-								execPaymentAutos.setSendMail("099");
+								
+								execPaymentAutos.setReconStatus("099");
+								execPaymentAutos.setReconCount(0);
 								
 								String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
 								if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {

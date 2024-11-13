@@ -17,10 +17,14 @@ public class OrderPayment {
 	@Expose String 	status;
 	@Expose String 	reason;
 	@Expose int 	reloadCount;
-	@Expose int 	sendMail;
-	@Expose long 	createdTime =	0;
 	@Expose Date 	reloadTime;
-	
+	@Expose String 	billStatus;
+	@Expose Date 	billTime;
+	@Expose int 	billCount;
+	@Expose String 	reconStatus;
+	@Expose Date 	reconTime;
+	@Expose int 	reconCount;	
+	@Expose long 	createdTime =	0;
 	@Expose String 	orderStatus;
 	@Expose long 	queryAmount;
 	@Expose long 	paymentAmount;
@@ -134,12 +138,52 @@ public class OrderPayment {
 		this.createdTime = createdTime;
 	}
 
-	public int getSendMail() {
-		return sendMail;
+	public String getBillStatus() {
+		return billStatus;
 	}
 
-	public void setSendMail(int sendMail) {
-		this.sendMail = sendMail;
+	public void setBillStatus(String billStatus) {
+		this.billStatus = billStatus;
+	}
+
+	public Date getBillTime() {
+		return billTime;
+	}
+
+	public void setBillTime(Date billTime) {
+		this.billTime = billTime;
+	}
+
+	public int getBillCount() {
+		return billCount;
+	}
+
+	public void setBillCount(int billCount) {
+		this.billCount = billCount;
+	}
+
+	public String getReconStatus() {
+		return reconStatus;
+	}
+
+	public void setReconStatus(String reconStatus) {
+		this.reconStatus = reconStatus;
+	}
+
+	public Date getReconTime() {
+		return reconTime;
+	}
+
+	public void setReconTime(Date reconTime) {
+		this.reconTime = reconTime;
+	}
+
+	public int getReconCount() {
+		return reconCount;
+	}
+
+	public void setReconCount(int reconCount) {
+		this.reconCount = reconCount;
 	}
 
 	public long getQueryAmount() {
