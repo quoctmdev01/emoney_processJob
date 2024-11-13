@@ -92,14 +92,15 @@ public class APPContractProcessor extends Thread {
 							String partnerId 		= 	partnerPayment.getPartnerId();
 							String accountId 		= 	partnerPayment.getAccountId();
 							String cycleType 		= 	partnerPayment.getCycleType();
-							DayOfWeek dayOfWeek 	= 	DayOfWeek.valueOf(partnerPayment.getDayOfWeek());
-							String dayOfMonth 		= 	partnerPayment.getDayOfMonth();
+							DayOfWeek dayOfWeek		= 	partnerPayment.getDayOfWeek();							
+							int dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							LocalTime startTime		= 	partnerPayment.getStartTime();
 							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
 							String scanStatus		= 	partnerPayment.getScanStatus();					        	
 							// Lấy ngày hiện tại
 					        LocalDate today 			= 	LocalDate.now();					        
 					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();
+					        int currDayOfMonth 			= 	today.getDayOfMonth();
 					        LocalTime now 				= 	LocalTime.now();
 					        LocalTime timePlus			= 	confirmTime.plusMinutes(MainConfig.MINUTE_CONFIRM_TIME_PAYMENT);
 					        				        
@@ -107,7 +108,7 @@ public class APPContractProcessor extends Thread {
 					        // Check DUYET DON theo ngay | Tuan | Thang
 							if(		(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 	== true ) 
 								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && today.equals(dayOfMonth))
+								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
 							) {
 
 				        		runProcess 	= 	true;									

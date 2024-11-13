@@ -92,14 +92,15 @@ public class NEWContractProcessor extends Thread {
 							String 	partnerId 			= 	partnerPayment.getPartnerId();
 							String 	accountId 			= 	partnerPayment.getAccountId();
 							String 	cycleType 			= 	partnerPayment.getCycleType();
-							DayOfWeek 	dayOfWeek 		= 	DayOfWeek.valueOf(partnerPayment.getDayOfWeek());							
-							String 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
+							DayOfWeek dayOfWeek			= 	partnerPayment.getDayOfWeek();							
+							int 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							String 	emailTo 			= 	partnerPayment.getEmailTo();
 							LocalTime startTime			= 	partnerPayment.getStartTime();	
 							String scanStatus			= 	partnerPayment.getScanStatus();							
 							// Lấy ngày hiện tại
 					        LocalDate today 			= 	LocalDate.now();					        
-					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();
+					        DayOfWeek currDayOfWeek 	= 	today.getDayOfWeek();					        
+					        int currDayOfMonth 			= 	today.getDayOfMonth();
 					        LocalTime now 				= 	LocalTime.now();
 					        LocalTime timePlus			= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 					        LocalTime timeMinus 		= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
@@ -115,12 +116,12 @@ public class NEWContractProcessor extends Thread {
 					        	
 					        }else {
 					        	
-					        	System.out.println("accountId: "+ accountId + " -> scanStatus: "+ scanStatus + " | now: "+ now +" | timeMinus: "+ timeMinus + " | startTime: "+ startTime + " | cycleType: "+ cycleType + " | currentDayOfWeek: "+ currentDayOfWeek + " | dayOfWeek: "+ dayOfWeek);
+					        	System.out.println("accountId: "+ accountId + " -> scanStatus: "+ scanStatus + " | now: "+ now +" | timeMinus: "+ timeMinus + " | startTime: "+ startTime + " | cycleType: "+ cycleType + " | currDayOfWeek: "+ currDayOfWeek + " | dayOfWeek: "+ dayOfWeek + " | dayOfMonth: "+ dayOfMonth + " | currDayOfMonth: "+ currDayOfMonth);
 						        
 						        // Check reset chu ky theo ngay | Tuan | Thang								
 								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
-									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currentDayOfWeek.equals(dayOfWeek))
-									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && today.equals(dayOfMonth))
+									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && currDayOfMonth == dayOfMonth)
 								) {
 	
 									resetProcess 	= 	true;
@@ -139,8 +140,8 @@ public class NEWContractProcessor extends Thread {
 					        	
 						        // Check TAO DON theo ngay | Tuan | Thang
 								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
-									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && today.equals(dayOfMonth))
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
 								) {
 	
 					        		runProcess 	= 	true;

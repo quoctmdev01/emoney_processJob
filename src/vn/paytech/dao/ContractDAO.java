@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.Time;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
 
@@ -71,8 +72,20 @@ public class ContractDAO extends BaseDAO{
 					paymentAuto.setTransferFlag(rs.getInt("TRANSFER_FLAG"));					
 					paymentAuto.setConfigName(rs.getString("CONFIG_NAME"));
 					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
-					paymentAuto.setDayOfWeek(rs.getString("DAY_OF_WEEK"));
-					paymentAuto.setDayOfMonth(rs.getString("DAY_OF_MONTH"));
+					
+					String dayOfWeekStr = rs.getString("DAY_OF_WEEK");
+
+					// Kiểm tra nếu giá trị không null và hợp lệ
+					if (dayOfWeekStr != null && !dayOfWeekStr.isEmpty()) {
+					    try {
+					        // Chuyển chuỗi thành DayOfWeek (chuỗi phải là MONDAY, TUESDAY, ...)
+					        DayOfWeek dayOfWeek = DayOfWeek.valueOf(dayOfWeekStr.toUpperCase());
+					        paymentAuto.setDayOfWeek(dayOfWeek);
+					    } catch (IllegalArgumentException e) {
+					        System.err.println("Invalid day of week value: " + dayOfWeekStr);
+					    }
+					}					
+					paymentAuto.setDayOfMonth(rs.getInt("DAY_OF_MONTH"));
 					
 					Time startTime1 	= 	rs.getTime("START_TIME");
 					if (startTime1 != null) {

@@ -4,6 +4,7 @@
 package vn.paytech.entities;
 
 import java.sql.Time;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Date;
 
@@ -34,8 +35,8 @@ public class PaymentAuto {
 	private String emailBCC;
 	private String configName;
 	private String cycleType;
-	private String dayOfWeek;
-	private String dayOfMonth;
+	private DayOfWeek dayOfWeek;
+	private int dayOfMonth;
 	private LocalTime startTime;
 	private LocalTime confirmTime;
 	
@@ -197,19 +198,19 @@ public class PaymentAuto {
 		this.cycleType = cycleType;
 	}
 
-	public String getDayOfWeek() {
+	public DayOfWeek getDayOfWeek() {
 		return dayOfWeek;
 	}
 
-	public void setDayOfWeek(String dayOfWeek) {
+	public void setDayOfWeek(DayOfWeek dayOfWeek) {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public String getDayOfMonth() {
+	public int getDayOfMonth() {
 		return dayOfMonth;
 	}
 
-	public void setDayOfMonth(String dayOfMonth) {
+	public void setDayOfMonth(int dayOfMonth) {
 		this.dayOfMonth = dayOfMonth;
 	}
 

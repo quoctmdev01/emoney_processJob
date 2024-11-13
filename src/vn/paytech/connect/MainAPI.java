@@ -1,14 +1,12 @@
 package vn.paytech.connect;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
 
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
-import com.google.gson.annotations.Expose;
 import com.sun.jersey.api.client.Client;
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.WebResource;
@@ -21,13 +19,10 @@ import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
 import vn.paytech.dao.OrderDAO;
 import vn.paytech.dao.OrderPaymentDAO;
-import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.Account;
-import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Order;
 import vn.paytech.entities.OrderPayment;
-import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Telegram;
 import vn.paytech.entities.Transaction;
 import vn.paytech.notification.NotificationProcessor;
@@ -505,29 +500,6 @@ public class MainAPI {
 				String 	accountId 		=	xOrder.get("accountId").toString();
 				String 	status 			=	xOrder.get("status").toString();
 				String 	reason			=	xOrder.get("message").toString();
-//				if(status.equalsIgnoreCase("NEW")){
-//					status 	= 	"REQ";
-//				}
-				
-				// Bo luong tao don orderPayment o day
-//				OrderPayment orderPayment = new OrderPayment();
-//				orderPayment.setOrderId(orderId);
-//				orderPayment.setPartnerId(partnerId);
-//				orderPayment.setAccountId(accountId);
-//				orderPayment.setStatus(status);
-//				orderPayment.setReason(reason);
-//				orderPayment.setMappingId(execPaymentAutos.getMappingId());
-//				orderPayment.setConfigId(execPaymentAutos.getConfigId());	
-//				
-//				//	
-//				String save = ContractDAO.insert(orderPayment);
-//				System.out.println(">> save: " + save);
-//				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//					
-//					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
-//					notify.start();
-//					return Suggest.PENDING;
-//				}
 				
 				if(status.equalsIgnoreCase("REA")) {
 					
@@ -549,13 +521,9 @@ public class MainAPI {
 						return Suggest.SYSTEM_BUSY;
 					}
 					
-					
-					// Gui mail thong bao cuoc
-					// ...
-					
 					System.out.println(">> Cap nhat yc gui mail thong bao cuoc ngay");
-					
-					// Update send to 099 // Chá»� gá»­i mail
+					// Gui mail thong bao cuoc					
+					// Update send to 099 // Cho gui mail
 					execPaymentAutos.setOrderId(orderId);
 					execPaymentAutos.setStatus(status);
 					execPaymentAutos.setBillCount(0);
@@ -574,20 +542,6 @@ public class MainAPI {
 					
 				}
 				else if(status.equalsIgnoreCase("REJ")) {
-					
-//					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
-//					PaymentAuto partnerPayment = new PaymentAuto();
-//					partnerPayment.setMappingId(execPaymentAutos.getMappingId());
-//					partnerPayment.setOldScanStatus("PRC");
-//					partnerPayment.setScanStatus("REJ");
-//					partnerPayment.setScanReason("Reject");
-//					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
-//					if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-//						
-//						NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
-//						notify.start();
-//					}
-					
 					
 					// Cap nhat trang thai don hang orderPayment		
 					OrderPayment orderPayment = new OrderPayment();
