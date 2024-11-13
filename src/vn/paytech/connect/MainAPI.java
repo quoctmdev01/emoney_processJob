@@ -741,7 +741,7 @@ public class MainAPI {
 					
 				}
 					
-				
+				// updateOrderPayment
 				String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
 				if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 					

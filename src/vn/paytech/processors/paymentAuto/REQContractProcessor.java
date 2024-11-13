@@ -133,11 +133,10 @@ public class REQContractProcessor extends Thread {
 								return;
 							}
 							
-							//
+							// Gui mail thong bao cuoc
 							if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
 							{
-								// Gui mail thong bao cuoc
 								// Update send to 099 // Cho gui mail
 								ExecPaymentAuto execPaymentAutos = new ExecPaymentAuto();
 								execPaymentAutos.setOrderId(orderPayment.getOrderId());
@@ -151,35 +150,33 @@ public class REQContractProcessor extends Thread {
 									
 									NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
 									notify.start();
+								}								
+							}
+								
+							// Gui canh bao tele
+							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
+								
+								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
+								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
+									FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
+									return;
 								}
 								
-							}else {
+								int countOrderPending = order.getTotalCount() - order.getRemainCount();
+								String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
 								
-								// Gui canh bao tele
-								if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-									orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
-									
-									Order order = OrderDAO.getOrder(orderPayment.getOrderId());
-									if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
-										FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
-										return;
-									}
-									
-									int countOrderPending = order.getTotalCount() - order.getRemainCount();
-									String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
-									
-									StringBuilder sb = new StringBuilder();
-									sb.append("⚠️ *TRUY VẤN TỰ ĐỘNG PENDING* ⚠️\n");
-									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
-									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
-									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
-									
-									//sb.append(pendingSb);
+								StringBuilder sb = new StringBuilder();
+								sb.append("⚠️ *TRUY VẤN TỰ ĐỘNG PENDING* ⚠️\n");
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
+								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
+								
+								//sb.append(pendingSb);
 
-									String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
-									FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
-									
-								}
+								String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
+								FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
+								
 							}
 						}	
 						
