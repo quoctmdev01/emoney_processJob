@@ -256,14 +256,20 @@ public class ContractDAO extends BaseDAO{
 				
 				FileLogger.log(">> updateOrderPayment - TBL_ORDER_PAYMENTS: ["+"UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getStatus()+"', SCAN_REASON = '"+exec.getReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'"+"]", LogType.AUTOPAYMENT);
 				
-			}else {
+			}
+			else if(exec.getStatus().equalsIgnoreCase("REA")) {
+				
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+				
+			}
+			else {
 				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
 				
 			}
 			
-			System.out.println("updateOrderPayment: "+ exec.getOrderId() + " | STATUS: "+ exec.getStatus() + " --> "+ sql);
+			System.out.println(">> updateOrderPayment: "+ exec.getOrderId() +" ["+sql+"]");
 			
-			FileLogger.log(">> updateOrderPayment - TBL_ORDER_PAYMENTS: ["+sql+"]", LogType.AUTOPAYMENT);
+			FileLogger.log(">> updateOrderPayment: "+ exec.getOrderId() +" ["+sql+"]", LogType.AUTOPAYMENT);
 			
 			stmt.addBatch(sql);
 			

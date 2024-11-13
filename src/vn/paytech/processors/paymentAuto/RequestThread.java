@@ -44,8 +44,8 @@ public class RequestThread extends Thread {
 				orderPayment.setAccountId(execPaymentAutos.getAccountId());
 				orderPayment.setMappingId(execPaymentAutos.getMappingId());
 				orderPayment.setConfigId(execPaymentAutos.getConfigId());
-				orderPayment.setStatus("NEW");
-				orderPayment.setReason("Khởi tạo");
+				orderPayment.setStatus("REQ");
+				orderPayment.setReason("Đang truy vấn");
 				
 				//	
 				String save = ContractDAO.insert(orderPayment);

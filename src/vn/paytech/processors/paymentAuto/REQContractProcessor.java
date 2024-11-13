@@ -83,41 +83,41 @@ public class REQContractProcessor extends Thread {
 						//
 						for (OrderPayment orderPayment : orderPayments) {
 
-							orderPayment.setOldStatus("NEW");
-							orderPayment.setStatus("REQ");
-							orderPayment.setReason("Đang truy vấn");
+//							orderPayment.setOldStatus("REQ");
+//							orderPayment.setStatus("REQ");
+//							orderPayment.setReason("Đang truy vấn");
 							
-							if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+							if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) 
 							{
 								// UPDATE RELOAD_COUNT kiem tra TRUY VAN
-								orderPayment.setOldStatus("NEW");
+								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("REQ");
 								orderPayment.setReason("Đang truy vấn");
 							}							
 							//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
 							//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
-							else if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+							else if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
 							{								
 								// Cap nhat bang TBL_ORDER_PAYMENTS		
-								orderPayment.setOldStatus("NEW");
+								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("REA");
 								orderPayment.setReason("Chờ xác nhận thanh toán");
 							}
-							else if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+							else if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REJ") == true) 
 							{								
 								// Cap nhat bang TBL_ORDER_PAYMENTS		
-								orderPayment.setOldStatus("NEW");
+								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("REJ");
 								orderPayment.setReason("Reject");
 							}
-							else if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+							else if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
 							{								
 								// Cap nhat bang TBL_ORDER_PAYMENTS		
-								orderPayment.setOldStatus("NEW");
+								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("SUC");
 								orderPayment.setReason("Gạch nợ Thành công");
 							}
@@ -134,7 +134,7 @@ public class REQContractProcessor extends Thread {
 							}
 							
 							// Gui mail thong bao cuoc
-							if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+							if(orderPayment.getStatus().equalsIgnoreCase("REA") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
 							{
 								// Update send to 099 // Cho gui mail
@@ -156,7 +156,7 @@ public class REQContractProcessor extends Thread {
 								
 							// Gui canh bao tele
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
+								orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true) {
 								
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
 								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {

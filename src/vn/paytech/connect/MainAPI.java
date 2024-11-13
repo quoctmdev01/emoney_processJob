@@ -506,7 +506,7 @@ public class MainAPI {
 					// Cap nhat trang thai don hang orderPayment		
 					OrderPayment orderPayment = new OrderPayment();
 					orderPayment.setOrderId(orderId);					
-					orderPayment.setOldStatus("NEW");
+					orderPayment.setOldStatus("REQ");
 					orderPayment.setStatus("REA");
 					orderPayment.setOrderStatus("REA");
 					orderPayment.setReason(reason);
@@ -547,7 +547,7 @@ public class MainAPI {
 					OrderPayment orderPayment = new OrderPayment();
 					orderPayment.setMappingId(execPaymentAutos.getMappingId());
 					orderPayment.setOrderId(orderId);					
-					orderPayment.setOldStatus("NEW");
+					orderPayment.setOldStatus("REQ");
 					orderPayment.setStatus("REJ");
 					orderPayment.setOrderStatus("REJ");
 					orderPayment.setReason(reason);
