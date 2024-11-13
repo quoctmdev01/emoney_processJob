@@ -35,6 +35,8 @@ public class ProviderHub {
 			
 			String body = "{\"orderId\":\"" + execPaymentAutos.getOrderId() + "\", \"type\":\""+type+"\"}";
 			String traceId = execPaymentAutos.getRequestId();
+			FileLogger.log(">> Execute Request: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + body + "]", LogType.PRVIDER_HUB);
+			
 			
 			ClientResponse response = null;
 			try {
@@ -55,7 +57,7 @@ public class ProviderHub {
 			}
 
 			String jsonResponse = response.getEntity(String.class);
-			FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + jsonResponse + "]", LogType.PRVIDER_HUB);
+			FileLogger.log(">> Execute response: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + jsonResponse + "]", LogType.PRVIDER_HUB);
 			if (response.getStatus() != 200) {
 				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" [Lỗi kết nối]", LogType.PRVIDER_HUB);
 				return Suggest.PENDING;
