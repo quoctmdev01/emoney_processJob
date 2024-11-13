@@ -36,9 +36,10 @@ public class RequestThread extends Thread {
 				
 				// Luu don hang trich no
 				String orderId = execPaymentAutos.getPrefix() + Commons.getUUID();
+				execPaymentAutos.setOrderId(orderId);
 				
 				OrderPayment orderPayment = new OrderPayment();
-				orderPayment.setOrderId(orderId);
+				orderPayment.setOrderId(execPaymentAutos.getOrderId());
 				orderPayment.setPartnerId(execPaymentAutos.getPartnerId());
 				orderPayment.setAccountId(execPaymentAutos.getAccountId());
 				orderPayment.setMappingId(execPaymentAutos.getMappingId());

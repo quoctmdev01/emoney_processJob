@@ -92,7 +92,7 @@ public class APPContractProcessor extends Thread {
 							String partnerId 		= 	partnerPayment.getPartnerId();
 							String accountId 		= 	partnerPayment.getAccountId();
 							String cycleType 		= 	partnerPayment.getCycleType();
-							String dayOfWeek 		= 	partnerPayment.getDayOfWeek();
+							DayOfWeek dayOfWeek 	= 	DayOfWeek.valueOf(partnerPayment.getDayOfWeek());
 							String dayOfMonth 		= 	partnerPayment.getDayOfMonth();
 							LocalTime startTime		= 	partnerPayment.getStartTime();
 							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
@@ -105,9 +105,9 @@ public class APPContractProcessor extends Thread {
 					        				        
 					        
 					        // Check DUYET DON theo ngay | Tuan | Thang
-							if(		(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("DAILY") 	== true ) 
-								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equalsIgnoreCase("MONTHLY") == true && today.equals(dayOfMonth))
+							if(		(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 	== true ) 
+								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
+								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && today.equals(dayOfMonth))
 							) {
 
 				        		runProcess 	= 	true;									
@@ -187,8 +187,7 @@ public class APPContractProcessor extends Thread {
 											trans.setAccountId(orderPayment.getAccountId());
 											trans.setOrderId(orderPayment.getOrderId());
 											trans.setStatus("WFP");
-											trans.setType("APPROVE");
-											
+											trans.setType("APPROVE");											
 											
 											RequestThread newRequest = new RequestThread(trans);
 											requests.add(newRequest);
