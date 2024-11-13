@@ -75,59 +75,70 @@ public class REQContractProcessor extends Thread {
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
-					//
 					
 					//	Lấy đơn đang REQ (TBL_ORDER_PAYMENTS.STATUS = REQ)
 					ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REQ");
-					Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
-					
-//					System.out.println("REQContractProcessor orderPayments.size(): "+ orderPayments.size());
-					
 					//
 					if(orderPayments.size() > 0){
-						
 						//
 						for (OrderPayment orderPayment : orderPayments) {
-							
-							//	UPDATE RELOAD_COUNT kiem tra TRUY VAN
-							orderPayment.setOldStatus("REQ");
+
+							orderPayment.setOldStatus("NEW");
 							orderPayment.setStatus("REQ");
 							orderPayment.setReason("Đang truy vấn");
-							String updateREQ = ContractDAO.updateOrderPayment(orderPayment);
-							if(updateREQ.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+							
+							if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) 
+							{
+								// UPDATE RELOAD_COUNT kiem tra TRUY VAN
+								orderPayment.setOldStatus("NEW");
+								orderPayment.setStatus("REQ");
+								orderPayment.setReason("Đang truy vấn");
+							}							
+							//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
+							//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
+							else if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
+							{								
+								// Cap nhat bang TBL_ORDER_PAYMENTS		
+								orderPayment.setOldStatus("NEW");
+								orderPayment.setStatus("REA");
+								orderPayment.setReason("Chờ xác nhận thanh toán");
+							}
+							else if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("REJ") == true) 
+							{								
+								// Cap nhat bang TBL_ORDER_PAYMENTS		
+								orderPayment.setOldStatus("NEW");
+								orderPayment.setStatus("REJ");
+								orderPayment.setReason("Reject");
+							}
+							else if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
+							{								
+								// Cap nhat bang TBL_ORDER_PAYMENTS		
+								orderPayment.setOldStatus("NEW");
+								orderPayment.setStatus("SUC");
+								orderPayment.setReason("Gạch nợ Thành công");
+							}
+							
+							// Update orderPayment
+							String update = ContractDAO.updateOrderPayment(orderPayment);
+							if(update.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 								
-								System.out.println(">> updateOrderPayment: [ updateREQ: "+updateREQ+" | "+orderPayment.toJSON()+"]");
+								System.out.println(">> updateOrderPayment: [ update: "+update+" | "+orderPayment.toJSON()+"]");
 								
-								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateREQ+" | "+orderPayment.toJSON()+"]");
+								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ update: "+update+" | "+orderPayment.toJSON()+"]");
 								notify.start();
 								return;
 							}
 							
-							
-							//	Nếu TBL_ORDER_PAYMENTS.STATUS = REQ, TBL_ORDERS.STATUS = REA 
-							//	-> Cập nhật TBL_ORDER_PAYMENTS.STATUS = REA -> Gọi hàm gửi mail thông báo cước
-							if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
+							//
+							if(orderPayment.getStatus().equalsIgnoreCase("NEW") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == true) 
 							{
-								
-								
-								// Cap nhat bang TBL_ORDER_PAYMENTS		
-								orderPayment.setOldStatus("REQ");
-								orderPayment.setStatus("REA");
-								orderPayment.setReason("Chờ xác nhận thanh toán");
-								String updateREA = ContractDAO.updateOrderPayment(orderPayment);
-								if(updateREA.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-									
-									System.out.println(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
-									
-									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateREA: "+updateREA+" | "+orderPayment.toJSON()+"]");
-									notify.start();
-									return;
-								}
-
-								
 								// Gui mail thong bao cuoc
-								// Update send to 099 // Chá»� gá»­i mail
+								// Update send to 099 // Cho gui mail
 								ExecPaymentAuto execPaymentAutos = new ExecPaymentAuto();
 								execPaymentAutos.setOrderId(orderPayment.getOrderId());
 								execPaymentAutos.setStatus(orderPayment.getStatus());
@@ -142,37 +153,34 @@ public class REQContractProcessor extends Thread {
 									notify.start();
 								}
 								
+							}else {
 								
-								
-							}
-							
-							
-							// Gui canh bao tele
-							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
-								
-								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
-								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
-									FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
-									return;
-								}
-								
-								int countOrderPending = order.getTotalCount() - order.getRemainCount();
-								String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
-								
-								StringBuilder sb = new StringBuilder();
-								sb.append("⚠️ *TRUY VẤN TỰ ĐỘNG PENDING* ⚠️\n");
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
-								sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
-								
-								//sb.append(pendingSb);
+								// Gui canh bao tele
+								if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+									orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
+									
+									Order order = OrderDAO.getOrder(orderPayment.getOrderId());
+									if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
+										FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
+										return;
+									}
+									
+									int countOrderPending = order.getTotalCount() - order.getRemainCount();
+									String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
+									
+									StringBuilder sb = new StringBuilder();
+									sb.append("⚠️ *TRUY VẤN TỰ ĐỘNG PENDING* ⚠️\n");
+									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Đại lý", 15), Commons.getAlignedString(order.getAccountId(), 18)));
+									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Lượng pending",15), Commons.getAlignedString(ratioOrderPending,18)));
+									sb.append(String.format("`%s: %s`\n", Commons.getAlignedString("Mã đơn hàng",15), Commons.getAlignedString(order.getOrderId(),18)));
+									
+									//sb.append(pendingSb);
 
-								String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
-								FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
-								
+									String resultSendTelegram = ProviderHub.sendTelegramProviderHub(new Telegram(MainConfig.REPORT_BOT_ID, MainConfig.REPORT_GROUP_ID, sb.toString()));
+									FileLogger.log(">> RESULT SEND TELEGRAM " + resultSendTelegram + "]", LogType.MAIN);
+									
+								}
 							}
-							
 						}	
 						
 					}

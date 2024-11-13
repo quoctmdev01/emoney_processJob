@@ -88,19 +88,40 @@ public class RCKContractProcessor extends Thread {
 								orderPayment.setOldStatus("APP");
 								orderPayment.setStatus("SUC");
 								orderPayment.setReason("Gạch nợ Thành công");
-								String updateSUC = ContractDAO.updateOrderPayment(orderPayment);
-								if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-									
-									System.out.println(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
-									
-									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateSUC: "+updateSUC+" | "+orderPayment.toJSON()+"]");
-									notify.start();
-									return;
-								}
 
+							}
+							else if(orderPayment.getStatus().equalsIgnoreCase("APP") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("FAI") == true) 
+							{	
+								// Cap nhat bang TBL_ORDER_PAYMENTS
+								orderPayment.setOldStatus("APP");
+								orderPayment.setStatus("FAI");
+								orderPayment.setReason("Gạch nợ Thất bại");
 								
+							}else {
+								
+								//	UPDATE RELOAD_COUNT OrderPayment
+								orderPayment.setMappingId(orderPayment.getMappingId());
+								orderPayment.setOldStatus("APP");
+								orderPayment.setStatus("APP");
+								orderPayment.setReason("Đã duyệt");
+								
+							}
+							
+							// updateOrderPayment
+							String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
+							if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+								
+								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
+								notify.start();
+								return;
+							}
+							
+							if(orderPayment.getStatus().equalsIgnoreCase("APP") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
+							{
 								// Gui mail thong bao cuoc
-								// Update send to 099 // Chá»� gá»­i mail
+								// Update send to 099 // Cho gui mail
 								ExecPaymentAuto execPaymentAutos = new ExecPaymentAuto();
 								execPaymentAutos.setOrderId(orderPayment.getOrderId());
 								execPaymentAutos.setStatus(orderPayment.getStatus());
@@ -113,23 +134,6 @@ public class RCKContractProcessor extends Thread {
 									
 									NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
 									notify.start();
-								}
-								
-								
-								
-							}else {
-								
-								//	UPDATE RELOAD_COUNT OrderPayment
-								orderPayment.setMappingId(orderPayment.getMappingId());
-								orderPayment.setOldStatus("APP");
-								orderPayment.setStatus("APP");
-								orderPayment.setReason("Đã duyệt");
-								String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
-								if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-									
-									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
-									notify.start();
-									return;
 								}
 							}
 							

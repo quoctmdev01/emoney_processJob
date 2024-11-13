@@ -505,9 +505,9 @@ public class MainAPI {
 				String 	accountId 		=	xOrder.get("accountId").toString();
 				String 	status 			=	xOrder.get("status").toString();
 				String 	reason			=	xOrder.get("message").toString();
-				if(status.equalsIgnoreCase("NEW")){
-					status 	= 	"REQ";
-				}
+//				if(status.equalsIgnoreCase("NEW")){
+//					status 	= 	"REQ";
+//				}
 				
 				// Bo luong tao don orderPayment o day
 //				OrderPayment orderPayment = new OrderPayment();
@@ -575,17 +575,39 @@ public class MainAPI {
 				}
 				else if(status.equalsIgnoreCase("REJ")) {
 					
-					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
-					PaymentAuto partnerPayment = new PaymentAuto();
-					partnerPayment.setOldScanStatus("PRC");
-					partnerPayment.setScanStatus("REJ");
-					partnerPayment.setScanReason("Reject");
-					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
-					if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//					// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
+//					PaymentAuto partnerPayment = new PaymentAuto();
+//					partnerPayment.setMappingId(execPaymentAutos.getMappingId());
+//					partnerPayment.setOldScanStatus("PRC");
+//					partnerPayment.setScanStatus("REJ");
+//					partnerPayment.setScanReason("Reject");
+//					String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
+//					if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//						
+//						NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+//						notify.start();
+//					}
+					
+					
+					// Cap nhat trang thai don hang orderPayment		
+					OrderPayment orderPayment = new OrderPayment();
+					orderPayment.setMappingId(execPaymentAutos.getMappingId());
+					orderPayment.setOrderId(orderId);					
+					orderPayment.setOldStatus("NEW");
+					orderPayment.setStatus("REJ");
+					orderPayment.setOrderStatus("REJ");
+					orderPayment.setReason(reason);
+					
+					String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+					if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						
-						NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+						System.out.println(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
 						notify.start();
+						return Suggest.SYSTEM_BUSY;
 					}
+					
 				}
 				
 			}
@@ -682,7 +704,13 @@ public class MainAPI {
 					
 				} else if(status.equalsIgnoreCase("FAI") && message.contains("BL010")) {
 					
-					//	Cảnh báo tele số dư không đủ
+					// ThuongNV
+					orderPayment.setOldStatus("REA");
+					orderPayment.setStatus("FAI");
+					orderPayment.setOrderStatus("FAI");
+					orderPayment.setReason("Gạch nợ Thất bại");
+					
+					//	QuocTM Cảnh báo tele số dư không đủ
 					try {
 						Order order = OrderDAO.getOrder(orderPayment.getOrderId());
 						if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
@@ -740,10 +768,7 @@ public class MainAPI {
 					}
 				}
 				
-				
-			}
-
-			
+			}			
 		} catch (Exception e) {
 			e.printStackTrace();
 			FileLogger.log(e.getStackTrace(), LogType.MAIN);
