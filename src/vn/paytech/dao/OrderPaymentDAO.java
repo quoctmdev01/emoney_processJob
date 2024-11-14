@@ -81,15 +81,15 @@ public class OrderPaymentDAO extends BaseDAO {
 		try {
 			StringBuilder replace_sql =  new StringBuilder();
 			if(status.equalsIgnoreCase("REA")) {
-				replace_sql.append(" STATUS = 'REA'");
-				replace_sql.append(" AND BILL_COUNT <= " + MainConfig.LIMIT_NUMBER_REA_SENDMAIL_PROCESSOR);
+				//replace_sql.append(" STATUS = 'REA'");
+				replace_sql.append(" BILL_COUNT <= " + MainConfig.LIMIT_NUMBER_REA_SENDMAIL_PROCESSOR);
 				replace_sql.append(" AND BILL_STATUS = '099'");
 				replace_sql.append(" AND BILL_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_ORDER_PAYMENT+" SECOND)");
 				replace_sql.append(" ORDER BY BILL_TIME ASC");
 			}
 			else if(status.equalsIgnoreCase("SUC")) {
-				replace_sql.append(" STATUS = 'SUC'");
-				replace_sql.append(" AND RECON_COUNT  <= " + MainConfig.LIMIT_NUMBER_SUC_SENDMAIL_PROCESSOR);
+				//replace_sql.append(" STATUS = 'SUC'");
+				replace_sql.append(" RECON_COUNT  <= " + MainConfig.LIMIT_NUMBER_SUC_SENDMAIL_PROCESSOR);
 				replace_sql.append(" AND RECON_STATUS = '099'");
 				replace_sql.append(" AND RECON_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_ORDER_PAYMENT+" SECOND)");
 				replace_sql.append(" ORDER BY RECON_TIME ASC");
