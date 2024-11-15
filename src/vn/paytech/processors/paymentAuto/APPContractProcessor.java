@@ -95,23 +95,46 @@ public class APPContractProcessor extends Thread {
 					        int currDayOfMonth 			= 	today.getDayOfMonth();
 					        LocalTime now 				= 	LocalTime.now();
 					        LocalTime timePlus			= 	confirmTime.plusMinutes(MainConfig.MINUTE_CONFIRM_TIME_PAYMENT);
+					        
+					        
+					        String logAPP = "accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | now:" + now +" | timePlus cong: "+ timePlus + " | confirmTime: "+ confirmTime + " | currentDayOfWeek: "+currentDayOfWeek+" | confirmWeekDay: "+ confirmWeekDay + " | currDayOfMonth: "+ currDayOfMonth + " | confirmMonthDay: "+ confirmMonthDay;
+							
+					        System.out.println(logAPP);
+					        
+					        FileLogger.log(">> APPROVE ORDER - logAPP: ["+logAPP+"]", LogType.AUTOPAYMENT);
+					        
+					        
+					        boolean isInTimeRange;
+					        if (confirmTime.isBefore(timePlus)) {
+					            // Trường hợp confirmTime < timePlus (cùng ngày)
+					            isInTimeRange = now.isAfter(confirmTime) && now.isBefore(timePlus);
+					        } else {
+					            // Trường hợp confirmTime > timePlus (qua đêm)
+					            isInTimeRange = now.isAfter(confirmTime) || now.isBefore(timePlus);
+					        }
+
+					        if (isInTimeRange) {
+					            System.out.println("Thời gian hiện tại nằm trong khoảng cho phép");
+					        } else {
+					            System.out.println("Thời gian hiện tại không nằm trong khoảng cho phép");
+					        }
 					        				        
 					        
 					        // 	Check DUYET DON theo ngay | Tuan | Thang
 				        	//	timePlus = confirmTime + time config MINUTE_CONFIRM_TIME_PAYMENT
-							if(		(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("DAILY") 	== true ) 
-								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
-								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
+							if(		(
+//									scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("DAILY") 	== true ) 
+									 scanStatus.equalsIgnoreCase("PRC") && (isInTimeRange) && cycleType.equals("DAILY") 	== true ) 
+//								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
+								|| 	(scanStatus.equalsIgnoreCase("PRC") && (isInTimeRange) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
+//								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
+								|| 	(scanStatus.equalsIgnoreCase("PRC") && (isInTimeRange) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
 							) {
 
-				        		runProcess 	= 	true;									
+				        		runProcess 	= 	true;
+				        		
+				        		FileLogger.log(">> Bat co duyet don", LogType.AUTOPAYMENT);
 							}
-								
-							String logAPP = "accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | confirmTime: "+ confirmTime + " | confirmTime cong: "+ timePlus + " | now: "+now+" | DUYET don: "+ runProcess;
-							
-					        System.out.println(logAPP);
-					        
-					        FileLogger.log(">> APPROVE ORDER - logAPP: ["+logAPP+"]", LogType.AUTOPAYMENT);					        
 					        
 							
 							if(runProcess) {
@@ -120,7 +143,7 @@ public class APPContractProcessor extends Thread {
 								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REA");
 								Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 								
-								FileLogger.log(">> APPROVE ORDER - tk: "+ accountId +" | Tong don cho duyet: ["+orderPayments.size()+"]", LogType.AUTOPAYMENT);
+//								FileLogger.log(">> APPROVE ORDER - tk: "+ accountId +" | Tong don cho duyet: ["+orderPayments.size()+"]", LogType.AUTOPAYMENT);
 								
 								if(orderPayments.size() > 0){
 									
@@ -129,6 +152,8 @@ public class APPContractProcessor extends Thread {
 										
 										String orderId 		= 	orderPayment.getOrderId();
 										long paymentAmount 	= 	orderPayment.getPaymentAmount();
+										
+//										FileLogger.log(">> APPROVE ORDER - orderId: "+ orderId +"]", LogType.AUTOPAYMENT);
 										
 										
 										int flgContinue 	= 	1;

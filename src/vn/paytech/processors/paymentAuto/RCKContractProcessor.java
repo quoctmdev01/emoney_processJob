@@ -91,7 +91,8 @@ public class RCKContractProcessor extends Thread {
 								orderPayment.setStatus("FAI");
 								orderPayment.setReason("Gạch nợ Thất bại");
 								
-							}else {								
+							}
+							else {								
 								//	UPDATE RELOAD_COUNT OrderPayment
 								orderPayment.setMappingId(orderPayment.getMappingId());
 								orderPayment.setOldStatus("APP");
