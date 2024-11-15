@@ -156,7 +156,7 @@ public class REQContractProcessor extends Thread {
 								
 							// Gui canh bao tele
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("REQ") == true) {
+								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
 								
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
 								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
@@ -165,7 +165,7 @@ public class REQContractProcessor extends Thread {
 								}
 								
 
-								int countOrderPending = order.getTotalCount() - order.getRemainCount();
+								int countOrderPending = order.getTotalCount() - order.getQueryCount();
 								if (countOrderPending > 0) {
 									String ratioOrderPending = countOrderPending + "/" + order.getTotalCount();
 									
