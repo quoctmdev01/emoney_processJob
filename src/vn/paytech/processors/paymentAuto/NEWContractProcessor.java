@@ -92,7 +92,7 @@ public class NEWContractProcessor extends Thread {
 							String 	partnerId 			= 	partnerPayment.getPartnerId();
 							String 	accountId 			= 	partnerPayment.getAccountId();
 							String 	cycleType 			= 	partnerPayment.getCycleType();
-							DayOfWeek dayOfWeek			= 	partnerPayment.getDayOfWeek();							
+							DayOfWeek dayOfWeek			= 	partnerPayment.getDayOfWeek();
 							int 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							String 	emailTo 			= 	partnerPayment.getEmailTo();
 							LocalTime startTime			= 	partnerPayment.getStartTime();	
@@ -118,7 +118,8 @@ public class NEWContractProcessor extends Thread {
 					        	
 					        	System.out.println("accountId: "+ accountId + " -> scanStatus: "+ scanStatus + " | now: "+ now +" | timeMinus: "+ timeMinus + " | startTime: "+ startTime + " | cycleType: "+ cycleType + " | currDayOfWeek: "+ currDayOfWeek + " | dayOfWeek: "+ dayOfWeek + " | dayOfMonth: "+ dayOfMonth + " | currDayOfMonth: "+ currDayOfMonth);
 						        
-						        // Check reset chu ky theo ngay | Tuan | Thang								
+						        // 	Check reset chu ky theo ngay | Tuan | Thang		
+					        	//	timeMinus = startTime - time config MINUTE_START_TIME_RESET
 								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
 									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
 									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && currDayOfMonth == dayOfMonth)
@@ -138,7 +139,8 @@ public class NEWContractProcessor extends Thread {
 									}
 								}
 					        	
-						        // Check TAO DON theo ngay | Tuan | Thang
+						        // 	Check TAO DON theo ngay | Tuan | Thang - 
+								//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
 								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
 									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
 									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)

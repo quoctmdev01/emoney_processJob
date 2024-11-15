@@ -10,24 +10,17 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
-import java.util.List;
-
-import com.google.gson.Gson;
 
 import vn.paytech.commons.LogType;
-import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
 import vn.paytech.entities.Account;
-import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
-import vn.paytech.entities.Product;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.processors.MainProcessor;
-import vn.paytech.utilities.Classloader;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -89,14 +82,13 @@ public class APPContractProcessor extends Thread {
 							
 							boolean runProcess = false;
 							
-							String partnerId 		= 	partnerPayment.getPartnerId();
-							String accountId 		= 	partnerPayment.getAccountId();
-							String cycleType 		= 	partnerPayment.getCycleType();
-							DayOfWeek dayOfWeek		= 	partnerPayment.getDayOfWeek();							
-							int dayOfMonth 			= 	partnerPayment.getDayOfMonth();
-							LocalTime startTime		= 	partnerPayment.getStartTime();
-							LocalTime confirmTime	= 	partnerPayment.getConfirmTime();	
-							String scanStatus		= 	partnerPayment.getScanStatus();					        	
+							String partnerId 			= 	partnerPayment.getPartnerId();
+							String accountId 			= 	partnerPayment.getAccountId();
+							String cycleType 			= 	partnerPayment.getCycleType();
+							DayOfWeek confirmWeekDay	= 	partnerPayment.getConfirmWeekDay();							
+							int confirmMonthDay			= 	partnerPayment.getConfirmMonthDay();
+							LocalTime confirmTime		= 	partnerPayment.getConfirmTime();	
+							String scanStatus			= 	partnerPayment.getScanStatus();					        	
 							// Lấy ngày hiện tại
 					        LocalDate today 			= 	LocalDate.now();					        
 					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();
@@ -105,10 +97,11 @@ public class APPContractProcessor extends Thread {
 					        LocalTime timePlus			= 	confirmTime.plusMinutes(MainConfig.MINUTE_CONFIRM_TIME_PAYMENT);
 					        				        
 					        
-					        // Check DUYET DON theo ngay | Tuan | Thang
-							if(		(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 	== true ) 
-								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(dayOfWeek))
-								|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("PRC") && (now.isAfter(confirmTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
+					        // 	Check DUYET DON theo ngay | Tuan | Thang
+				        	//	timePlus = confirmTime + time config MINUTE_CONFIRM_TIME_PAYMENT
+							if(		(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("DAILY") 	== true ) 
+								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
+								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
 							) {
 
 				        		runProcess 	= 	true;									

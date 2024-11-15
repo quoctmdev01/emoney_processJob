@@ -33,7 +33,7 @@ public class ContractDAO extends BaseDAO{
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
 					"        A.ID, A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.SCAN_STATUS, A.SCAN_REASON, A.LAST_RUN_TIME, A.NEXT_RUN_TIME, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
-					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, " + 
+					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, " + 
 					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
@@ -74,7 +74,6 @@ public class ContractDAO extends BaseDAO{
 					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
 					
 					String dayOfWeekStr = rs.getString("DAY_OF_WEEK");
-
 					// Kiểm tra nếu giá trị không null và hợp lệ
 					if (dayOfWeekStr != null && !dayOfWeekStr.isEmpty()) {
 					    try {
@@ -82,10 +81,28 @@ public class ContractDAO extends BaseDAO{
 					        DayOfWeek dayOfWeek = DayOfWeek.valueOf(dayOfWeekStr.toUpperCase());
 					        paymentAuto.setDayOfWeek(dayOfWeek);
 					    } catch (IllegalArgumentException e) {
-					        System.err.println("Invalid day of week value: " + dayOfWeekStr);
+					        System.err.println("Invalid dayOfWeekStr: " + dayOfWeekStr);
 					    }
-					}					
-					paymentAuto.setDayOfMonth(rs.getInt("DAY_OF_MONTH"));
+					}
+					
+					String confirmWeekDayStr = rs.getString("CONFIRM_WEEK_DAY");
+					// Kiểm tra nếu giá trị không null và hợp lệ
+					if (confirmWeekDayStr != null && !confirmWeekDayStr.isEmpty()) {
+					    try {
+					        // Chuyển chuỗi thành DayOfWeek (chuỗi phải là MONDAY, TUESDAY, ...)
+					        DayOfWeek confirmWeekDay = DayOfWeek.valueOf(confirmWeekDayStr.toUpperCase());
+					        paymentAuto.setConfirmWeekDay(confirmWeekDay);
+					    } catch (IllegalArgumentException e) {
+					        System.err.println("Invalid confirmWeekDayStr: " + confirmWeekDayStr);
+					    }
+					}
+					
+					try {
+						paymentAuto.setDayOfMonth(rs.getInt("DAY_OF_MONTH"));
+					} catch (Exception e) {}
+					try {
+						paymentAuto.setConfirmMonthDay(rs.getInt("CONFIRM_MONTH_DAY"));
+					} catch (Exception e) {}
 					
 					Time startTime1 	= 	rs.getTime("START_TIME");
 					if (startTime1 != null) {

@@ -3,7 +3,6 @@
  */
 package vn.paytech.entities;
 
-import java.sql.Time;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Date;
@@ -39,6 +38,9 @@ public class PaymentAuto {
 	private int dayOfMonth;
 	private LocalTime startTime;
 	private LocalTime confirmTime;
+	
+	private DayOfWeek confirmWeekDay;
+	private int confirmMonthDay;
 	
 	public String toJSON() {
 		String json = "";
@@ -229,5 +231,22 @@ public class PaymentAuto {
 	public void setConfirmTime(LocalTime confirmTime) {
 		this.confirmTime = confirmTime;
 	}
+
+	public DayOfWeek getConfirmWeekDay() {
+		return confirmWeekDay;
+	}
+
+	public void setConfirmWeekDay(DayOfWeek confirmWeekDay) {
+		this.confirmWeekDay = confirmWeekDay;
+	}
+
+	public int getConfirmMonthDay() {
+		return confirmMonthDay;
+	}
+
+	public void setConfirmMonthDay(int confirmMonthDay) {
+		this.confirmMonthDay = confirmMonthDay;
+	}
+	
 
 }
