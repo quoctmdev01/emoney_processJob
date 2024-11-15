@@ -57,11 +57,11 @@ public class RequestThread extends Thread {
 					
 				}else {
 					
-					FileLogger.log(">> QUERY - Request: ["+execPaymentAutos.toJSON()+"]", LogType.MAIN);
+					FileLogger.log(">> REGISTER ORDER - Request: ["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
 					String result = MainAPI.registerOrder(execPaymentAutos);
-					FileLogger.log(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.MAIN);
+					FileLogger.log(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
 					
-					System.out.println(">> QUERY - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+					System.out.println(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
 				}
 			}
 			
@@ -71,9 +71,9 @@ public class RequestThread extends Thread {
 				System.out.println(">> CONFIRM ORDER - Request: ["+execPaymentAutos.toJSON()+"]");
 				 
 				
-				FileLogger.log(">> CONFIRM ORDER - Request: ["+execPaymentAutos.toJSON()+"]", LogType.MAIN);
+				FileLogger.log(">> CONFIRM ORDER - Request: ["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
 				String result = MainAPI.confirmOrder(execPaymentAutos);
-				FileLogger.log(">> CONFIRM ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.MAIN);
+				FileLogger.log(">> CONFIRM ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
 				
 				
 				
