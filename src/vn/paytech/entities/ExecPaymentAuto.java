@@ -3,7 +3,6 @@ package vn.paytech.entities;
 import java.util.Date;
 
 import com.google.gson.Gson;
-import com.google.gson.annotations.Expose;
 
 public class ExecPaymentAuto {
 
@@ -37,6 +36,8 @@ public class ExecPaymentAuto {
 	String reconStatus;
 	Date reconTime;
 	int reconCount;
+	
+	String typeSendMail;
 
 	public String toJSON() {
 		String json = "";
@@ -256,5 +257,14 @@ public class ExecPaymentAuto {
 	public void setReconCount(int reconCount) {
 		this.reconCount = reconCount;
 	}
+
+	public String getTypeSendMail() {
+		return typeSendMail;
+	}
+
+	public void setTypeSendMail(String typeSendMail) {
+		this.typeSendMail = typeSendMail;
+	}
+	
 
 }

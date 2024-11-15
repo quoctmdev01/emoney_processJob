@@ -14,18 +14,17 @@ import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Telegram;
 import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
-import vn.paytech.utilities.TypeReconcileFomat;
 
 public class ProviderHub {
 	
 	public static String sendMailProviderHub(ExecPaymentAuto execPaymentAutos) {
 		String result	= Suggest.SYSTEM_BUSY;
 		
-		String type = TypeReconcileFomat.getTypeByStatus(execPaymentAutos.getStatus());
-        if ("INVALID".equals(type)) {
-            FileLogger.log(">> Execute: " + execPaymentAutos.getOrderId() + " [Trạng thái không hợp lệ]", LogType.PRVIDER_HUB);
-            return Suggest.INVALID;
-        }
+		String type = execPaymentAutos.getTypeSendMail();
+//        if ("INVALID".equals(type)) {
+//            FileLogger.log(">> Execute: " + execPaymentAutos.getOrderId() + " [Trạng thái không hợp lệ]", LogType.PRVIDER_HUB);
+//            return Suggest.INVALID;
+//        }
 		
 		try {
 

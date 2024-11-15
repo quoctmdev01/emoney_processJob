@@ -149,15 +149,102 @@ public class OrderPaymentDAO extends BaseDAO {
 			
 			String sql ="";
 			
-			if (execPaymentAuto.getStatus().equals("REA")) {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET BILL_TIME = now(), BILL_COUNT = BILL_COUNT + 1  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
-			}else if (execPaymentAuto.getStatus().equals("SUC")) {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET RECON_TIME = now(), RECON_COUNT = RECON_COUNT + 1  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
+			if ("099".equals(execPaymentAuto.getBillStatus())) {
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET BILL_TIME = now(), BILL_COUNT = BILL_COUNT + 1  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'";
+			}else if ("099".equals(execPaymentAuto.getReconStatus())) {
+				sql = "UPDATE TBL_ORDER_PAYMENTS SET RECON_TIME = now(), RECON_COUNT = RECON_COUNT + 1  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'";
 			}
 			
 			//
 			stmt.addBatch(sql);
 //			System.out.println(">> SQL: " + sql);
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String updateStatusSendMailReconcile(ExecPaymentAuto execPaymentAuto) {
+		
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+			
+			String sql = "UPDATE TBL_ORDER_PAYMENTS SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
+
+			stmt.addBatch(sql);
+//			System.out.println(">> SQL: " + sql);
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String updateStatusSendMailFee(ExecPaymentAuto execPaymentAuto) {
+		
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+			
+			String sql = "UPDATE TBL_ORDER_PAYMENTS SET BILL_TIME = now(), BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
+			
+			stmt.addBatch(sql);
 			//
 			int[] count = stmt.executeBatch();
 			boolean execute	= true;
