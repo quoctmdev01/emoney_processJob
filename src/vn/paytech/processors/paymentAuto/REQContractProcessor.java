@@ -66,12 +66,11 @@ public class REQContractProcessor extends Thread {
 		
 		FileLogger.debug("-------------------------------------------------------");
 		FileLogger.debug(">> REQContractProcessor is starting up ...");
-		System.out.println("REQContractProcessor is starting up ...");
 		
 		
 		while (MainProcessor.isRunning) {
 			try {
-				Thread.sleep(5000);
+				Thread.sleep(MainConfig.TIME_SLEEP_PAYMENT_AUTO * 1000);
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
@@ -82,13 +81,19 @@ public class REQContractProcessor extends Thread {
 					if(orderPayments.size() > 0){
 						//
 						for (OrderPayment orderPayment : orderPayments) {
-
-//							orderPayment.setOldStatus("REQ");
-//							orderPayment.setStatus("REQ");
-//							orderPayment.setReason("Đang truy vấn");
 							
-							if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) 
+							System.out.println(">> Truy van don hang: "+ orderPayment.getOrderId() + " | status: "+ orderPayment.getStatus() + " | OrderStatus: "+ orderPayment.getOrderStatus());
+							
+							if(orderPayment.getStatus().equalsIgnoreCase("REQ") && 
+								orderPayment.getOrderStatus() == null)								
+							{
+								NotificationProcessor notify	=	new NotificationProcessor(">> CANH BAO: [ Don hang: "+ orderPayment.getOrderId() + " | Không tồn tại đơn hàng trong bảng TBL_ORDERS]");
+								notify.start();
+								continue;
+								
+							}
+							else if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
+								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) 
 							{
 								// UPDATE RELOAD_COUNT kiem tra TRUY VAN
 								orderPayment.setOldStatus("REQ");
@@ -113,13 +118,11 @@ public class REQContractProcessor extends Thread {
 								orderPayment.setStatus("REJ");
 								orderPayment.setReason("Reject");
 							}
-							else if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
-								orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
-							{								
-								// Cap nhat bang TBL_ORDER_PAYMENTS		
-								orderPayment.setOldStatus("REQ");
-								orderPayment.setStatus("SUC");
-								orderPayment.setReason("Gạch nợ Thành công");
+							else {
+								
+								NotificationProcessor notify	=	new NotificationProcessor(">> CANH BAO: [ Lệch trạng thái orderPayment("+orderPayment.getStatus()+") vs order("+orderPayment.getOrderStatus()+") | Don hang: "+ orderPayment.getOrderId() +"]");
+								notify.start();
+								continue;
 							}
 							
 							// Update orderPayment
@@ -130,7 +133,7 @@ public class REQContractProcessor extends Thread {
 								
 								NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ update: "+update+" | "+orderPayment.toJSON()+"]");
 								notify.start();
-								return;
+								continue;
 							}
 							
 							// Gui mail thong bao cuoc
@@ -161,7 +164,7 @@ public class REQContractProcessor extends Thread {
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
 								if (Suggest.ORDER_ID_WRONG.equals(order.getStatus())) {
 									FileLogger.log(">> RESULT SEND TELEGRAM NOT FOUND ORDER: "+orderPayment.getOrderId()+"]", LogType.MAIN);
-									return;
+									continue;
 								}
 								
 
@@ -191,30 +194,8 @@ public class REQContractProcessor extends Thread {
 			}
 		}
 		
-		System.out.println("REQContractProcessor was stoped working ...");
-		
 		FileLogger.debug(">> REQContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
-	}
-	
-	public static String getExpiryDate(long time){
-		SimpleDateFormat format = new SimpleDateFormat(MainConfig.FORMATTER_DATETIME);
-		return format.format(new Date(time));
-	}
-	
-	public static String getTimeNow(){
-		SimpleDateFormat format = new SimpleDateFormat(MainConfig.FORMATTER_DATETIME);
-		return format.format(new Date());
-	}
-
-	public static String getDay() {
-		SimpleDateFormat format = new SimpleDateFormat("ddMM");
-		return format.format(new Date());
-	}
-
-	public static String getDayNow() {
-		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
-		return format.format(new Date());
 	}
 
 }

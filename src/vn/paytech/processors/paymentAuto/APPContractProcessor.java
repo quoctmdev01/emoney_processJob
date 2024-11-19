@@ -64,7 +64,7 @@ public class APPContractProcessor extends Thread {
 		
 		while (MainProcessor.isRunning) {
 			try {
-				Thread.sleep(5000);
+				Thread.sleep(MainConfig.TIME_SLEEP_PAYMENT_AUTO * 1000);
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
@@ -242,26 +242,7 @@ public class APPContractProcessor extends Thread {
 		FileLogger.debug(">> NEWContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
 	}
-	
-	public static String getExpiryDate(long time){
-		SimpleDateFormat format = new SimpleDateFormat(MainConfig.FORMATTER_DATETIME);
-		return format.format(new Date(time));
-	}
-	
-	public static String getTimeNow(){
-		SimpleDateFormat format = new SimpleDateFormat(MainConfig.FORMATTER_DATETIME);
-		return format.format(new Date());
-	}
 
-	public static String getDay() {
-		SimpleDateFormat format = new SimpleDateFormat("ddMM");
-		return format.format(new Date());
-	}
-
-	public static String getDayNow() {
-		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
-		return format.format(new Date());
-	}
 	
 	public static void main(String[] args) {
 		
