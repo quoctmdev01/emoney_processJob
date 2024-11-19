@@ -111,7 +111,7 @@ public class RCKContractProcessor extends Thread {
 							}
 							
 							// Gui mail thong bao cuoc
-							if(orderPayment.getStatus().equalsIgnoreCase("APP") == true && 
+							if(orderPayment.getStatus().equalsIgnoreCase("SUC") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("SUC") == true) 
 							{
 								// Update send to 099 // Cho gui mail
