@@ -133,6 +133,7 @@ public class MainConfig extends BaseConfig {
 	public static String 	PROVIDER_HUB_URL			= 	"";
 	public static int 		PROVIDER_HUB_TIMEOUT		=	60;
 	
+	public static int 		TIME_SLEEP_PAYMENT_AUTO				=	5;
 	public static int 		TIME_RELOAD_ORDER_PAYMENT   		= 	30;
 	public static int 		TIME_DELAY_ORDER_PAYMENT            = 	60;
 	public static int		MAX_ORDER_PAYMENT_LOAD              = 	2500;

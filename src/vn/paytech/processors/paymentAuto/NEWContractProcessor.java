@@ -69,7 +69,7 @@ public class NEWContractProcessor extends Thread {
 		
 		while (MainProcessor.isRunning) {
 			try {
-				Thread.sleep(1000);
+				Thread.sleep(MainConfig.TIME_SLEEP_PAYMENT_AUTO * 1000);
 				if((new Date()).getTime() - last_time_scanned > MainConfig.TIME_RELOAD_PAYMENT_AUTO * 1000){
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
@@ -115,9 +115,7 @@ public class NEWContractProcessor extends Thread {
 					        	System.out.println("Tao don moi ngay...");
 					        	
 					        }else {
-					        	
-					        	System.out.println("accountId: "+ accountId + " -> scanStatus: "+ scanStatus + " | now: "+ now +" | timeMinus: "+ timeMinus + " | startTime: "+ startTime + " | cycleType: "+ cycleType + " | currDayOfWeek: "+ currDayOfWeek + " | dayOfWeek: "+ dayOfWeek + " | dayOfMonth: "+ dayOfMonth + " | currDayOfMonth: "+ currDayOfMonth);
-						        
+					        							        
 						        // 	Check reset chu ky theo ngay | Tuan | Thang		
 					        	//	timeMinus = startTime - time config MINUTE_START_TIME_RESET
 								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
@@ -167,8 +165,6 @@ public class NEWContractProcessor extends Thread {
 					        
 					        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
 					        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
-					        
-					        System.out.println("accountId: "+ accountId +" -> logNEW: "+ logNEW);
 					        
 							if(runProcess) {
 								
@@ -244,27 +240,11 @@ public class NEWContractProcessor extends Thread {
 		FileLogger.debug(">> NEWContractProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
 	}
-	
-	public static String getExpiryDate(long time){
-		SimpleDateFormat format = new SimpleDateFormat(MainConfig.FORMATTER_DATETIME);
-		return format.format(new Date(time));
-	}
-	
-	public static String getTimeNow(){
-		SimpleDateFormat format = new SimpleDateFormat(MainConfig.FORMATTER_DATETIME);
-		return format.format(new Date());
-	}
-
-	public static String getDay() {
-		SimpleDateFormat format = new SimpleDateFormat("ddMM");
-		return format.format(new Date());
-	}
 
 	public static String getDayNow() {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		return format.format(new Date());
 	}
-	
 	
 	public static void main(String[] args) {
         // Thời gian hiện tại
