@@ -1,4 +1,4 @@
-package vn.paytech.processors.paymentAuto.senMail;
+package vn.paytech.processors.paymentAuto.sendMail;
 
 import java.util.ArrayList;
 import java.util.Date;

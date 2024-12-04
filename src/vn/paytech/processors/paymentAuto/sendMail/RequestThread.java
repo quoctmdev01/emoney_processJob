@@ -1,4 +1,4 @@
-package vn.paytech.processors.paymentAuto.senMail;
+package vn.paytech.processors.paymentAuto.sendMail;
 
 import java.util.UUID;
 
@@ -37,10 +37,10 @@ public class RequestThread extends Thread {
 			String result ="";
 			// REA
 			if ("099".equals(execPaymentAutos.getBillStatus())) {
-				FileLogger.log(">> FEE - Request: [" + execPaymentAutos.toJSON() + "]", LogType.MAIN);
+				FileLogger.log(">> FEE - Request: [" + execPaymentAutos.toJSON() + "]", LogType.PROVIDER_HUB);
 				execPaymentAutos.setTypeSendMail("FEE");
 				result = ProviderHub.sendMailProviderHub(execPaymentAutos);
-				FileLogger.log(">> FEE - Response: [referenceId: " + execPaymentAutos.getRequestId() + " | " + result + "]", LogType.MAIN);
+				FileLogger.log(">> FEE - Response: [referenceId: " + execPaymentAutos.getRequestId() + " | " + result + "]", LogType.PROVIDER_HUB);
 				
 				if (result.equals(Suggest.SUCCESS)) {
 					// Update send to 100 // gửi mail thành công
@@ -60,10 +60,10 @@ public class RequestThread extends Thread {
 
 			// SUC
 			else if ("099".equals(execPaymentAutos.getReconStatus())) {
-				FileLogger.log(">> RECONCILE - Request: [" + execPaymentAutos.toJSON() + "]", LogType.MAIN);
+				FileLogger.log(">> RECONCILE - Request: [" + execPaymentAutos.toJSON() + "]", LogType.PROVIDER_HUB);
 				execPaymentAutos.setTypeSendMail("RECONCILE");
 				result = ProviderHub.sendMailProviderHub(execPaymentAutos);
-				FileLogger.log(">> RECONCILE - Response: [referenceId: " + execPaymentAutos.getRequestId() + " | " + result + "]", LogType.MAIN);
+				FileLogger.log(">> RECONCILE - Response: [referenceId: " + execPaymentAutos.getRequestId() + " | " + result + "]", LogType.PROVIDER_HUB);
 				
 				if (result.equals(Suggest.SUCCESS)) {
 					// Update send to 100 // gửi mail thành công

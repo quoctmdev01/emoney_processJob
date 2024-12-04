@@ -34,7 +34,7 @@ public class ProviderHub {
 			
 			String body = "{\"orderId\":\"" + execPaymentAutos.getOrderId() + "\", \"type\":\""+type+"\"}";
 			String traceId = execPaymentAutos.getRequestId();
-			FileLogger.log(">> Execute Request: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + body + "]", LogType.PRVIDER_HUB);
+			FileLogger.log(">> Execute Request: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + body + "]", LogType.PROVIDER_HUB);
 			
 			
 			ClientResponse response = null;
@@ -51,14 +51,14 @@ public class ProviderHub {
 
 			if (response == null) {
 				// ALERT
-				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" [Lỗi kết nối]", LogType.PRVIDER_HUB);
+				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" [Lỗi kết nối: response == null]", LogType.PROVIDER_HUB);
 				return Suggest.PENDING;
 			}
 
 			String jsonResponse = response.getEntity(String.class);
-			FileLogger.log(">> Execute response: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + jsonResponse + "]", LogType.PRVIDER_HUB);
+			FileLogger.log(">> Execute response: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + jsonResponse + "]", LogType.PROVIDER_HUB);
 			if (response.getStatus() != 200) {
-				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" [Lỗi kết nối]", LogType.PRVIDER_HUB);
+				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" [Lỗi kết nối]", LogType.PROVIDER_HUB);
 				return Suggest.PENDING;
 
 			} else {
@@ -70,7 +70,7 @@ public class ProviderHub {
 				if (x.containsKey("message"))
 					cthMessage = x.get("message").toString();
 				
-				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PRVIDER_HUB);
+				FileLogger.log(">> Execute: "+execPaymentAutos.getOrderId()+" Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PROVIDER_HUB);
 				
 				if ("000".equals(cthCode)) {
 					return Suggest.SUCCESS;
@@ -78,7 +78,7 @@ public class ProviderHub {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-			FileLogger.log(e.getStackTrace(), LogType.PRVIDER_HUB);
+			FileLogger.log(e.getStackTrace(), LogType.PROVIDER_HUB);
 		}
 
 		return result;
@@ -100,7 +100,7 @@ public class ProviderHub {
 	        String body = gson.toJson(request);
 			
 			System.out.println(body);
-			FileLogger.log(">> Execute Request SendTelegram: "+body, LogType.PRVIDER_HUB);
+			FileLogger.log(">> Execute Request SendTelegram: "+body, LogType.PROVIDER_HUB);
 			
 			ClientResponse response = null;
 			try {
@@ -116,14 +116,14 @@ public class ProviderHub {
 
 			if (response == null) {
 				// ALERT
-				FileLogger.log(">> Execute Response SendTelegram: response = null [Lỗi kết nối]", LogType.PRVIDER_HUB);
+				FileLogger.log(">> Execute Response SendTelegram: response = null [Lỗi kết nối]", LogType.PROVIDER_HUB);
 				return Suggest.PENDING;
 			}
 
 			String jsonResponse = response.getEntity(String.class);
-			FileLogger.log(">> Execute Response SendTelegram:" + jsonResponse , LogType.PRVIDER_HUB);
+			FileLogger.log(">> Execute Response SendTelegram:" + jsonResponse , LogType.PROVIDER_HUB);
 			if (response.getStatus() != 200) {
-				FileLogger.log(">> Execute Response SendTelegram: status = "+response.getStatus()+" [Lỗi kết nối]", LogType.PRVIDER_HUB);
+				FileLogger.log(">> Execute Response SendTelegram: status = "+response.getStatus()+" [Lỗi kết nối]", LogType.PROVIDER_HUB);
 				return Suggest.PENDING;
 
 			} else {
@@ -135,7 +135,7 @@ public class ProviderHub {
 				if (x.containsKey("message"))
 					cthMessage = x.get("message").toString();
 				
-				FileLogger.log(">> Execute Response SendTelegram:  Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PRVIDER_HUB);
+				FileLogger.log(">> Execute Response SendTelegram:  Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PROVIDER_HUB);
 				
 				if ("000".equals(cthCode)) {
 					return Suggest.SUCCESS;
@@ -143,7 +143,7 @@ public class ProviderHub {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-			FileLogger.log(e.getStackTrace(), LogType.PRVIDER_HUB);
+			FileLogger.log(e.getStackTrace(), LogType.PROVIDER_HUB);
 		}
 
 		return result;
