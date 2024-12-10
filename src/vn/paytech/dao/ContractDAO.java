@@ -1,0 +1,446 @@
+package vn.paytech.dao;
+
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.Time;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.ArrayList;
+
+import vn.paytech.commons.LogType;
+import vn.paytech.commons.Suggest;
+import vn.paytech.config.MainConfig;
+import vn.paytech.database.mysql.BaseDAO;
+import vn.paytech.entities.ContractReg;
+import vn.paytech.entities.ExecutionPayment;
+import vn.paytech.entities.OrderPayment;
+import vn.paytech.entities.PaymentAuto;
+import vn.paytech.utilities.FileLogger;
+
+public class ContractDAO extends BaseDAO{
+	
+	
+	public static ArrayList<PaymentAuto> getPartnerPayments() {
+		
+		ArrayList<PaymentAuto> paymentAutos = new ArrayList<PaymentAuto>();
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		try {
+			
+			String sql = "WITH RankedRecords AS (" + 
+					"    SELECT " + 
+					"        A.ID, A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.SCAN_STATUS, A.SCAN_REASON, A.LAST_RUN_TIME, A.NEXT_RUN_TIME, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
+					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, " + 
+					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
+					"    FROM " + 
+					"        TBL_TEMPLATE_MAPPINGS A " + 
+					"    LEFT JOIN " + 
+					"        TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
+					"    WHERE " + 
+					"        A.ACTIVE = 1 AND " + 
+					"        B.ACTIVE = 1 AND " + 
+					"        A.SERVICE_TYPE = 'PAYMENT' " + 
+					")" + 
+					"SELECT * " + 
+					"FROM RankedRecords " + 
+					"WHERE RowNum = 1 " + 
+					"ORDER BY PRIORITY DESC";
+			
+			
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					PaymentAuto paymentAuto	=	new PaymentAuto();
+					//
+					
+					paymentAuto.setMappingId(rs.getInt("ID"));
+					paymentAuto.setAccountId(rs.getString("ACCOUNT_ID"));
+					paymentAuto.setPartnerId(rs.getString("PARTNER_ID"));
+					paymentAuto.setConfigId(rs.getInt("CONFIG_ID"));					
+					paymentAuto.setServiceType(rs.getString("SERVICE_TYPE"));
+					paymentAuto.setProductType(rs.getString("PRODUCT_TYPE"));
+					paymentAuto.setPriority(rs.getInt("PRIORITY"));
+					paymentAuto.setScanStatus(rs.getString("SCAN_STATUS"));
+					paymentAuto.setScanReason(rs.getString("SCAN_REASON"));
+					paymentAuto.setLastRunTime(rs.getDate("LAST_RUN_TIME"));
+					paymentAuto.setNextRunTime(rs.getDate("NEXT_RUN_TIME"));					
+					paymentAuto.setTransferFlag(rs.getInt("TRANSFER_FLAG"));					
+					paymentAuto.setConfigName(rs.getString("CONFIG_NAME"));
+					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
+					
+					String dayOfWeekStr = rs.getString("DAY_OF_WEEK");
+					// Kiểm tra nếu giá trị không null và hợp lệ
+					if (dayOfWeekStr != null && !dayOfWeekStr.isEmpty()) {
+					    try {
+					        // Chuyển chuỗi thành DayOfWeek (chuỗi phải là MONDAY, TUESDAY, ...)
+					        DayOfWeek dayOfWeek = DayOfWeek.valueOf(dayOfWeekStr.toUpperCase());
+					        paymentAuto.setDayOfWeek(dayOfWeek);
+					    } catch (IllegalArgumentException e) {
+					        System.err.println("Invalid dayOfWeekStr: " + dayOfWeekStr);
+					    }
+					}
+					
+					String confirmWeekDayStr = rs.getString("CONFIRM_WEEK_DAY");
+					// Kiểm tra nếu giá trị không null và hợp lệ
+					if (confirmWeekDayStr != null && !confirmWeekDayStr.isEmpty()) {
+					    try {
+					        // Chuyển chuỗi thành DayOfWeek (chuỗi phải là MONDAY, TUESDAY, ...)
+					        DayOfWeek confirmWeekDay = DayOfWeek.valueOf(confirmWeekDayStr.toUpperCase());
+					        paymentAuto.setConfirmWeekDay(confirmWeekDay);
+					    } catch (IllegalArgumentException e) {
+					        System.err.println("Invalid confirmWeekDayStr: " + confirmWeekDayStr);
+					    }
+					}
+					
+					try {
+						paymentAuto.setDayOfMonth(rs.getInt("DAY_OF_MONTH"));
+					} catch (Exception e) {}
+					try {
+						paymentAuto.setConfirmMonthDay(rs.getInt("CONFIRM_MONTH_DAY"));
+					} catch (Exception e) {}
+					
+					Time startTime1 	= 	rs.getTime("START_TIME");
+					if (startTime1 != null) {
+					    LocalTime startTime = startTime1.toLocalTime();
+					    paymentAuto.setStartTime(startTime);
+					}
+					
+					Time confirmTime 	= 	rs.getTime("CONFIRM_TIME");
+					if (confirmTime != null) {
+					    LocalTime startConfirmTime 	= 	confirmTime.toLocalTime();
+					    paymentAuto.setConfirmTime(startConfirmTime);
+					}
+					
+					try {
+						paymentAuto.setEmailTo(rs.getString("EMAIL_TO"));
+					} catch (Exception e) {}
+					try {
+						paymentAuto.setEmailCC(rs.getString("EMAIL_CC"));
+					} catch (Exception e) {}
+					try {
+						paymentAuto.setEmailBCC(rs.getString("EMAIL_BCC"));
+					} catch (Exception e) {}
+					
+					
+					//
+					paymentAutos.add(paymentAuto);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return paymentAutos;
+	}
+	
+	
+	public static ArrayList<ContractReg> getContractRegs(String accountId) {
+		
+		ArrayList<ContractReg> contractRegs = new ArrayList<ContractReg>();
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		try {
+			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.ISSUER_ID, B.PRODUCT_ID, B.`STATUS` CONTRACT_STATUS\r\n" + 
+						"	FROM TBL_CONTRACT_REGS A\r\n" + 
+						"		LEFT JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
+						"	WHERE\r\n" + 						
+						"		A.STATUS = 'APP' AND\r\n" + 
+						"		A.ACCOUNT_ID = '"+accountId+"' AND\r\n" + 
+						"		A.ACTIVE = 1";
+			
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					ContractReg contractReg	=	new ContractReg();
+					//
+					contractReg.setFollowId(rs.getString("FOLLOW_ID"));
+					contractReg.setContractId(rs.getString("CONTRACT_ID"));
+					contractReg.setAccountId(rs.getString("ACCOUNT_ID"));
+					contractReg.setType(rs.getInt("TYPE"));
+					contractReg.setStatus(rs.getString("STATUS"));
+					
+					try {
+						contractReg.setIssuerId(rs.getString("ISSUER_ID"));
+					} catch (Exception e) {}
+					try {
+						contractReg.setProductId(rs.getString("PRODUCT_ID"));
+					} catch (Exception e) {
+					}
+					
+					//
+					contractRegs.add(contractReg);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return contractRegs;
+	}
+	
+	public static String insert(OrderPayment orderPayment) {
+
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result = Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if (conn == null)
+				return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+
+			stmt.addBatch("INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON) VALUES('"
+							+ orderPayment.getOrderId() + "', '" + orderPayment.getPartnerId() + "', '" + orderPayment.getAccountId() + "', "
+							+ orderPayment.getMappingId() +", "+ orderPayment.getConfigId() + ", '" + orderPayment.getStatus() + "', '" + orderPayment.getReason() +"')");
+			
+			stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'PRC', SCAN_REASON = 'Đang xử lý', LAST_RUN_TIME = NOW() WHERE ID = "+orderPayment.getMappingId());
+			
+//			if (order.getStatus().equalsIgnoreCase("")){
+//				
+//			}
+
+			int[] count = stmt.executeBatch();
+			boolean execute = true;
+			for (int i = 0; i < count.length; i++) {
+				if (count[i] <= 0) {
+					execute = false;
+					break;
+				}
+			}
+			if (!execute) {
+				conn.rollback();
+				result = Suggest.FAIL;
+			} else {
+				conn.commit();
+				result = Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			if (e.getMessage().contains("Duplicate entry"))
+				result = Suggest.ORDER_ID_OR_TRANSACTION_ID_DUPLICATED;
+			else
+				result = Suggest.PENDING;
+			try {
+				if (conn != null)
+					conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String updateOrderPayment(OrderPayment exec) {
+		
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+			String sql = "";
+			//
+			if(exec.getStatus().equalsIgnoreCase("SUC") || exec.getStatus().equalsIgnoreCase("REJ") || exec.getStatus().equalsIgnoreCase("FAI")) {
+				
+//				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+				
+				stmt.addBatch("UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
+				System.out.println(">> UPD TBL_ORDER_PAYMENTS: "+ exec.getOrderId() +" ["+"UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'"+"]");
+				
+				stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'");
+				System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'"+"]");
+				
+			}
+			else if(exec.getStatus().equalsIgnoreCase("REA")) {
+				
+//				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+				
+				stmt.addBatch("UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
+				System.out.println(">> UPD TBL_ORDER_PAYMENTS: "+ exec.getOrderId() +" ["+"UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'"+"]");
+				
+			}
+			else {
+//				sql = "UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'";
+				
+				stmt.addBatch("UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
+				System.out.println(">> UPD TBL_ORDER_PAYMENTS: "+ exec.getOrderId() +" ["+"UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'"+"]");
+				
+			}			
+			
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String updateStatusJob(PaymentAuto exec) {
+		
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+			String sql = "";
+			
+			if(
+				(exec.getScanStatus().equalsIgnoreCase("NEW") == true && exec.getOldScanStatus().equalsIgnoreCase("SUC") == true)					
+			) {
+				sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"' WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = '"+exec.getOldScanStatus()+"'";
+			}else{
+				sql = "UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = '"+exec.getScanStatus()+"', SCAN_REASON = '"+exec.getScanReason()+"', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = '"+exec.getOldScanStatus()+"'";
+			}
+			System.out.println("updateStatusJob: "+ sql);
+			
+			FileLogger.log(">> updateStatusJob: ["+sql+"]", LogType.AUTOPAYMENT);
+				
+			stmt.addBatch(sql);
+			
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static ArrayList<OrderPayment> getOrderPayments(String status) {
+		
+		ArrayList<OrderPayment> orderPayments = new ArrayList<OrderPayment>();
+		Connection conn 	= null;
+		Statement command 	= null;
+		ResultSet rs 		= null;
+		try {
+			String statusPayment = "";
+			if(status.equalsIgnoreCase("REQ")) {
+				statusPayment 	= "A.`STATUS` IN ('NEW', 'REQ')";
+			}
+			else if(status.equalsIgnoreCase("REA")) {
+				statusPayment 	= "A.`STATUS` = 'REA'";
+			}
+			else if(status.equalsIgnoreCase("APP")) {
+				statusPayment 	= "A.`STATUS` = 'APP'";
+			}
+			
+			String sql = "SELECT A.*, B.`STATUS` ORDER_STATUS, B.QUERY_AMOUNT, B.PAYMENT_AMOUNT, B.TOTAL_AMOUNT FROM \r\n" + 
+							"`TBL_ORDER_PAYMENTS` A\r\n" + 
+							"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
+							"WHERE "+statusPayment+" ORDER BY A.CREATED_TIME ASC";
+			
+			 System.out.println("getOrderPayments -> status: "+status + " | sql: "+ sql);
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					OrderPayment orderPayment	=	new OrderPayment();
+					//
+					orderPayment.setOrderId(rs.getString("ORDER_ID"));
+					orderPayment.setPartnerId(rs.getString("PARTNER_ID"));
+					orderPayment.setAccountId(rs.getString("ACCOUNT_ID"));
+					orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
+					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
+					orderPayment.setStatus(rs.getString("STATUS"));
+					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
+					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));		
+					
+					orderPayment.setBillStatus(rs.getString("BILL_STATUS"));
+					orderPayment.setBillTime(rs.getDate("BILL_TIME"));
+					orderPayment.setBillCount(rs.getInt("BILL_COUNT"));
+					
+					orderPayment.setReconStatus(rs.getString("RECON_STATUS"));
+					orderPayment.setReconTime(rs.getDate("RECON_TIME"));
+					orderPayment.setReconCount(rs.getInt("RECON_COUNT"));
+					
+					orderPayment.setOrderStatus(rs.getString("ORDER_STATUS"));
+					orderPayment.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
+					orderPayment.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
+					orderPayment.setTotalAmount(rs.getLong("TOTAL_AMOUNT"));
+					//
+					orderPayments.add(orderPayment);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return orderPayments;
+	}
+	
+}

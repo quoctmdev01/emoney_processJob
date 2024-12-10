@@ -5,8 +5,10 @@ import java.util.Date;
 import java.util.Hashtable;
 
 import vn.paytech.commons.LogType;
+import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.TransactionDAO;
+import vn.paytech.entities.ExecutionProduct;
 import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
 
@@ -50,6 +52,13 @@ public class VOCProcessor extends Thread {
 					
 							if(i >= MainConfig.MAX_THREAD_VOC_PROCESS) break;
 							if(TEMP.containsKey(trans.getTransactionId())) continue;
+							
+							// get requestId in TBL_EXECUTION_PRODUCTS
+							ExecutionProduct executionProduct = TransactionDAO.getExecutionProduct(trans.getTransactionId());
+							if (executionProduct.getStatus() == Suggest.TRANSACTION_ID_INVALID) {
+								continue;
+							}
+							trans.setRequestId(executionProduct.getRequestId());
 							
 							RequestThread newRequest = new RequestThread(trans);
 							requests.add(newRequest);

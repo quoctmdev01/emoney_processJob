@@ -113,6 +113,14 @@ public class FileLogger {
 				LOG_FOLDER = "CALLBACK";
 				file_name = "Callback";
 				break;
+			case LogType.AUTOPAYMENT:			
+				LOG_FOLDER = "AUTOPAYMENT";
+				file_name = "AutoPayment";
+				break;
+			case LogType.PROVIDER_HUB:			
+				LOG_FOLDER = "PROVIDER_HUB";
+				file_name = "PROVIDER_HUB";
+				break;
 			default:
 				break;
 			}

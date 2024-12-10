@@ -11,6 +11,7 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
+import vn.paytech.entities.ExecutionProduct;
 import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
 
@@ -262,6 +263,34 @@ public class TransactionDAO extends BaseDAO{
 				transaction.setReloadTime(rs.getTimestamp("RELOAD_TIME").getTime());
 				//
 				transaction.setRetry(rs.getInt("RETRY"));
+			}
+			else
+				transaction.setStatus(Suggest.TRANSACTION_ID_INVALID);
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return transaction;
+	}
+	
+public static ExecutionProduct getExecutionProduct(String transactionId) {
+		
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		
+		ExecutionProduct transaction	=	new ExecutionProduct();
+		transaction.setStatus(Suggest.SYSTEM_BUSY);
+		try {
+			String sql = "SELECT * FROM TBL_EXECUTION_PRODUCTS WHERE TRANSACTION_ID = '"+transactionId+"' AND TYPE ='VOID' AND STATUS ='PEN' ORDER BY CREATED_TIME DESC LIMIT 1";
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			if (rs.next()){				
+				transaction.setTransactionId(rs.getString("TRANSACTION_ID"));
+				transaction.setRequestId(rs.getString("REQUEST_ID"));
 			}
 			else
 				transaction.setStatus(Suggest.TRANSACTION_ID_INVALID);
