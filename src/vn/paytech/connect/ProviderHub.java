@@ -10,6 +10,7 @@ import com.sun.jersey.api.client.WebResource;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
+import vn.paytech.entities.ExecContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Telegram;
 import vn.paytech.utilities.Commons;
@@ -148,6 +149,143 @@ public class ProviderHub {
 
 		return result;
 	}
+	
+	
+	public static String sendRegisterProviderHub(ExecContractReg execContractReg) {
+		String result	= Suggest.SYSTEM_BUSY;
+		
+		try {
+
+			Client client = Client.create();
+			client.setConnectTimeout(MainConfig.PROXY_GW_TIMEOUT * 1000);
+			WebResource webResource = client.resource(MainConfig.PROVIDER_HUB_URL + "/electric-data/register");
+			
+			String body = "{\"customerId\":\"" + execContractReg.getContractReg().getContractId() +"\"}";
+			String traceId = execContractReg.getRequestId();
+			FileLogger.log(">> Execute Request: [traceId: "+traceId+" | " + body + "]", LogType.PROVIDER_HUB);
+			
+			
+			ClientResponse response = null;
+			try {
+				
+				response = webResource.header("traceId", traceId)
+							.type("application/json;charset=UTF-8")
+							.post(ClientResponse.class, body);
+			} catch (Exception e) {
+				response = null;
+				e.printStackTrace();
+				FileLogger.log(e, LogType.ERROR);
+			}
+
+			if (response == null) {
+				// ALERT
+				FileLogger.log(">> Execute: traceId:"+traceId+" [Lỗi kết nối: response == null]", LogType.PROVIDER_HUB);
+				return Suggest.PENDING;
+			}
+
+			String jsonResponse = response.getEntity(String.class);
+			FileLogger.log(">> Execute response traceId: "+traceId+" [traceId: "+traceId+" | " + jsonResponse + "]", LogType.PROVIDER_HUB);
+			if (response.getStatus() != 200) {
+				FileLogger.log(">> Execute: traceID:"+traceId+" [Lỗi kết nối]", LogType.PROVIDER_HUB);
+				return Suggest.PENDING;
+
+			} else {
+				JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+				String cthCode = "";
+				if (x.containsKey("status"))
+					cthCode = x.get("status").toString();
+				String cthMessage = "";
+				if (x.containsKey("message"))
+					cthMessage = x.get("message").toString();
+				String data = "";
+				if (x.containsKey("data") && x.get("data") != null)
+					data = x.get("data").toString();
+				
+				FileLogger.log(">> Execute: traceId: "+traceId+" Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PROVIDER_HUB);
+				
+				if ("000".equals(cthCode)) {
+					JSONObject dataObject = (JSONObject) new JSONParser().parse(data);
+					
+					String linkId = "";
+					if (x.containsKey("linkId"))
+						linkId = dataObject.get("linkId").toString();
+					else 
+						return Suggest.PENDING;
+					
+					execContractReg.setLinkId(linkId);
+					
+					return Suggest.SUCCESS;
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.PROVIDER_HUB);
+		}
+
+		return result;
+	}
+	
+	public static String sendUnRegisterProviderHub(ExecContractReg execContractReg) {
+		String result	= Suggest.SYSTEM_BUSY;
+		
+		try {
+
+			Client client = Client.create();
+			client.setConnectTimeout(MainConfig.PROXY_GW_TIMEOUT * 1000);
+			WebResource webResource = client.resource(MainConfig.PROVIDER_HUB_URL + "/electric-data/unRegister");
+			
+			String body  = "{\"linkId\":\"" + execContractReg.getContractReg().getLinkId() +"\"}";
+			String traceId = execContractReg.getRequestId();
+			FileLogger.log(">> Execute Request: [traceId: "+traceId+" | " + body + "]", LogType.PROVIDER_HUB);
+			
+			
+			ClientResponse response = null;
+			try {
+				
+				response = webResource.header("traceId", traceId)
+							.type("application/json;charset=UTF-8")
+							.post(ClientResponse.class, body);
+			} catch (Exception e) {
+				response = null;
+				e.printStackTrace();
+				FileLogger.log(e, LogType.ERROR);
+			}
+
+			if (response == null) {
+				// ALERT
+				FileLogger.log(">> Execute: traceId:"+traceId+" [Lỗi kết nối: response == null]", LogType.PROVIDER_HUB);
+				return Suggest.PENDING;
+			}
+
+			String jsonResponse = response.getEntity(String.class);
+			FileLogger.log(">> Execute response traceId: "+traceId+" [traceId: "+traceId+" | " + jsonResponse + "]", LogType.PROVIDER_HUB);
+			if (response.getStatus() != 200) {
+				FileLogger.log(">> Execute: traceID:"+traceId+" [Lỗi kết nối]", LogType.PROVIDER_HUB);
+				return Suggest.PENDING;
+
+			} else {
+				JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+				String cthCode = "";
+				if (x.containsKey("status"))
+					cthCode = x.get("status").toString();
+				String cthMessage = "";
+				if (x.containsKey("message"))
+					cthMessage = x.get("message").toString();
+				
+				FileLogger.log(">> Execute: traceId: "+traceId+" Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PROVIDER_HUB);
+				
+				if ("000".equals(cthCode)) {
+					return Suggest.SUCCESS;
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.PROVIDER_HUB);
+		}
+
+		return result;
+	}
+	
 	
 	public static void main(String[] args) {
 		

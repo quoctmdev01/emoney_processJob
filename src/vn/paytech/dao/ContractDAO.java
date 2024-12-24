@@ -14,6 +14,8 @@ import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ContractReg;
+import vn.paytech.entities.ExecContractReg;
+import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.ExecutionPayment;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
@@ -441,6 +443,172 @@ public class ContractDAO extends BaseDAO{
 			releaseConnection(conn, command, rs);	
 		}
 		return orderPayments;
+	}
+	
+	
+	public static ArrayList<ContractReg> getContractRegForControl(String status) {
+
+		ArrayList<ContractReg> contractRegs = new ArrayList<ContractReg>();
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		try {
+			StringBuilder replace_sql =  new StringBuilder();
+			if(status.equalsIgnoreCase("REGISTER")) {
+				replace_sql.append(" SYN_DATA = 1");
+				replace_sql.append(" AND REG_FLG = 0");
+				replace_sql.append(" AND ACTIVE = 1");
+				replace_sql.append(" AND RELOAD_COUNT <= "+MainConfig.LIMIT_NUMBER_REGISTER_PROCESSOR);
+			}
+			else if(status.equalsIgnoreCase("UN_REGISTER")) {
+				replace_sql.append(" SYN_DATA = 2");
+				replace_sql.append(" AND REG_FLG =0");
+				replace_sql.append(" AND ACTIVE = 1");
+				replace_sql.append(" AND RELOAD_COUNT <= "+MainConfig.LIMIT_NUMBER_UNREGISTER_PROCESSOR);
+			}
+			String sql = "SELECT * FROM TBL_CONTRACT_REGS WHERE "+replace_sql.toString()+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_CONTRACT_REG+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_CONTRACT_REG_LOAD;
+
+			// System.out.println(">> SQL: " + sql);
+
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					ContractReg contractReg	=	new ContractReg();
+					//
+					contractReg.setFollowId(rs.getString("FOLLOW_ID"));
+					contractReg.setContractId(rs.getString("CONTRACT_ID"));
+					contractReg.setAccountId(rs.getString("ACCOUNT_ID"));
+					contractReg.setType(rs.getInt("TYPE"));
+					contractReg.setStatus(rs.getString("STATUS"));
+					
+					try {
+						contractReg.setIssuerId(rs.getString("ISSUER_ID"));
+					} catch (Exception e) {}
+					try {
+						contractReg.setProductId(rs.getString("PRODUCT_ID"));
+					} catch (Exception e) {
+					}
+					contractReg.setSynData(rs.getInt("SYN_DATA"));
+					contractReg.setRegFlg(rs.getInt("REG_FLG"));
+					contractReg.setLinkId(rs.getString("LINK_ID"));
+
+
+					contractRegs.add(contractReg);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return contractRegs;
+	}
+	
+	public static String updateContractRegForControl(ExecContractReg execContractReg) {
+
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+
+			ContractReg contractReg = execContractReg.getContractReg();
+
+			String sql = "";
+			if(execContractReg.getStatus().equalsIgnoreCase("REGISTER")) {
+
+				sql = "UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", LINK_ID = '"+execContractReg.getLinkId()+"', RELOAD_COUNT =0 WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND LINK_ID = '"+contractReg.getLinkId()+"'";
+
+			}
+			else if(execContractReg.getStatus().equalsIgnoreCase("UN_REGISTER")) {
+
+				sql = "UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", RELOAD_COUNT =0 WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND LINK_ID = '"+contractReg.getLinkId()+"'";
+
+			}
+
+			stmt.addBatch(sql);
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String resetContractRegForControl(ExecContractReg execContractReg) {
+
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+
+			ContractReg contractReg = execContractReg.getContractReg();
+
+			String sql = "UPDATE TBL_CONTRACT_REGS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = NOW() WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND SYN_DATA = '"+contractReg.getSynData()+"' AND REG_FLG ='"+contractReg.getRegFlg()+"'";
+
+
+			stmt.addBatch(sql);
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
 	}
 	
 }
