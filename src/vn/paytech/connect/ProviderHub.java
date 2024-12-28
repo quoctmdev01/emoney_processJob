@@ -203,18 +203,27 @@ public class ProviderHub {
 				
 				FileLogger.log(">> Execute: traceId: "+traceId+" Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PROVIDER_HUB);
 				
+				execContractReg.setReason(cthCode+" - "+ cthMessage);
+				
 				if ("000".equals(cthCode)) {
 					JSONObject dataObject = (JSONObject) new JSONParser().parse(data);
 					
-					String linkId = "";
-					if (x.containsKey("linkId"))
-						linkId = dataObject.get("linkId").toString();
-					else 
-						return Suggest.PENDING;
+					if (dataObject.containsKey("linkId"))
+						execContractReg.setLinkId(dataObject.get("linkId").toString());					
+					if (dataObject.containsKey("customerName"))
+						execContractReg.setCustomerName(dataObject.get("customerName").toString());
+					if (dataObject.containsKey("address")) 
+						execContractReg.setAddress(dataObject.get("address").toString());
+					if (dataObject.containsKey("evnName"))
+						execContractReg.setProductId(dataObject.get("evnName").toString());
 					
-					execContractReg.setLinkId(linkId);
-					
+					execContractReg.setCode(Suggest.SUCCESS);
 					return Suggest.SUCCESS;
+				} else if ("603".equals(cthCode)) {
+					execContractReg.setCode(Suggest.FAIL);
+					return Suggest.FAIL;
+				} else {
+					return Suggest.PENDING;
 				}
 			}
 		} catch (Exception e) {
@@ -274,8 +283,16 @@ public class ProviderHub {
 				
 				FileLogger.log(">> Execute: traceId: "+traceId+" Status:[{" + cthCode + "}], Mesage: [{" + cthMessage + "}]", LogType.PROVIDER_HUB);
 				
+				execContractReg.setReason(cthCode+" - "+ cthMessage);
+				
 				if ("000".equals(cthCode)) {
+					execContractReg.setCode(Suggest.SUCCESS);
 					return Suggest.SUCCESS;
+				}else if ("603".equals(cthCode)) {
+					execContractReg.setCode(Suggest.FAIL);
+					return Suggest.FAIL;
+				} else {
+					return Suggest.PENDING;
 				}
 			}
 		} catch (Exception e) {

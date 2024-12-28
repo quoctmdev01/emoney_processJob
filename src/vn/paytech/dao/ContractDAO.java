@@ -15,8 +15,6 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecContractReg;
-import vn.paytech.entities.ExecPaymentAuto;
-import vn.paytech.entities.ExecutionPayment;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.utilities.FileLogger;
@@ -523,19 +521,44 @@ public class ContractDAO extends BaseDAO{
 
 			ContractReg contractReg = execContractReg.getContractReg();
 
-			String sql = "";
-			if(execContractReg.getStatus().equalsIgnoreCase("REGISTER")) {
+			if(execContractReg.getStatus().equalsIgnoreCase("REGISTER") && execContractReg.getCode().equals(Suggest.SUCCESS)) {
 
-				sql = "UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", LINK_ID = '"+execContractReg.getLinkId()+"', RELOAD_COUNT =0 WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND LINK_ID = '"+contractReg.getLinkId()+"'";
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg() +", "
+															+ "LINK_ID = '"+execContractReg.getLinkId()+"', "
+															+ "RELOAD_COUNT = 0, "
+															+ "LINK_ID = '"+execContractReg.getLinkId()+"', "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"'");
+				
+				stmt.addBatch("UPDATE TBL_CONTRACTS SET OWNER_NAME = '"+execContractReg.getCustomerName() +"', "
+															+ "ADDRESS = '"+execContractReg.getAddress()+"', "
+															+ "PRODUCT_ID = '"+execContractReg.getProductId()+"'"
+															+ "WHERE CONTRACT_ID = '"+contractReg.getContractId() +"' ");
 
 			}
-			else if(execContractReg.getStatus().equalsIgnoreCase("UN_REGISTER")) {
-
-				sql = "UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", RELOAD_COUNT =0 WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND LINK_ID = '"+contractReg.getLinkId()+"'";
-
+			else if (execContractReg.getStatus().equalsIgnoreCase("REGISTER") && execContractReg.getCode().equals(Suggest.FAIL)) {
+				
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
+			
 			}
 
-			stmt.addBatch(sql);
+			else if(execContractReg.getStatus().equalsIgnoreCase("UN_REGISTER") && execContractReg.getCode().equals(Suggest.FAIL)) {
+
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
+
+			}
+			else if(execContractReg.getStatus().equalsIgnoreCase("UN_REGISTER") && execContractReg.getCode().equals(Suggest.SUCCESS)) {
+
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
+															+ "RELOAD_COUNT = 0, "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
+			}
+
 			//
 			int[] count = stmt.executeBatch();
 			boolean execute	= true;

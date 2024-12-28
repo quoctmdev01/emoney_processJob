@@ -27,6 +27,10 @@ public class UnregisterProcessor extends Thread {
 			new UnregisterProcessor();
 		return _shareInstance;
 	}
+	
+	public UnregisterProcessor() {
+		_shareInstance = this;
+	}
 
 	public static long last_time_scanned 	=	0;
 	
