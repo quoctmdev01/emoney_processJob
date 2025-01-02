@@ -27,12 +27,8 @@ public class RequestThread extends Thread {
 			//	SETUP
 			execPaymentAutos.setRequestId(UUID.randomUUID().toString().replace("-", ""));
 			
-			System.out.println("execPaymentAutos.getType(): "+ execPaymentAutos.getType());
-			
 			//	REQ 
 			if(execPaymentAutos.getType().equalsIgnoreCase("CREATE")) {
-				
-				System.out.println(">> QUERY - Request: ["+execPaymentAutos.toJSON()+"]");
 				
 				// Luu don hang trich no
 				String orderId = execPaymentAutos.getPrefix() + Commons.getUUID();
@@ -46,6 +42,8 @@ public class RequestThread extends Thread {
 				orderPayment.setConfigId(execPaymentAutos.getConfigId());
 				orderPayment.setStatus("REQ");
 				orderPayment.setReason("Đang truy vấn");
+				orderPayment.setLeader(execPaymentAutos.getLeader());
+				orderPayment.setManager(execPaymentAutos.getManager());
 				
 				//	
 				String save = ContractDAO.insert(orderPayment);

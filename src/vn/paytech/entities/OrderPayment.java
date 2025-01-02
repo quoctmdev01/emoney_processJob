@@ -29,6 +29,8 @@ public class OrderPayment {
 	@Expose long 	queryAmount;
 	@Expose long 	paymentAmount;
 	@Expose long 	totalAmount;
+	@Expose String	leader;
+	@Expose String	manager;
 
 	//
 	public String toJSON() {
@@ -208,6 +210,22 @@ public class OrderPayment {
 
 	public void setTotalAmount(long totalAmount) {
 		this.totalAmount = totalAmount;
+	}
+
+	public String getLeader() {
+		return leader;
+	}
+
+	public void setLeader(String leader) {
+		this.leader = leader;
+	}
+
+	public String getManager() {
+		return manager;
+	}
+
+	public void setManager(String manager) {
+		this.manager = manager;
 	}
 
 	
