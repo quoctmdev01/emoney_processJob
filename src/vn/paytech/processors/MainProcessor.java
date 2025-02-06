@@ -10,6 +10,7 @@ import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.processors.paymentAuto.APPContractProcessor;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
+import vn.paytech.processors.paymentAuto.control.InquiryProcessor;
 import vn.paytech.processors.paymentAuto.control.RegisterProcessor;
 import vn.paytech.processors.paymentAuto.control.UnregisterProcessor;
 import vn.paytech.processors.paymentAuto.sendMail.REASendMailProcessor;
@@ -65,6 +66,7 @@ public class MainProcessor {
 			
 			RegisterProcessor.shareInstance().start();
 			UnregisterProcessor.shareInstance().start();
+			InquiryProcessor.shareInstance().start();
 			
 			while(true){
 				if(
@@ -81,7 +83,8 @@ public class MainProcessor {
 					(SUCSendMailProcessor.shareInstance().isAlive() == false) &&
 					(REASendMailProcessor.shareInstance().isAlive() == false) &&
 					(RegisterProcessor.shareInstance().isAlive() == false) &&
-					(UnregisterProcessor.shareInstance().isAlive() == false) 
+					(UnregisterProcessor.shareInstance().isAlive() == false) &&
+					(InquiryProcessor.shareInstance().isAlive() == false) 
 				)
 					break;
 				else

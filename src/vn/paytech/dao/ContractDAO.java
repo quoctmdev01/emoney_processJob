@@ -455,14 +455,21 @@ public class ContractDAO extends BaseDAO{
 			if(status.equalsIgnoreCase("REGISTER")) {
 				replace_sql.append(" SYN_DATA = 1");
 				replace_sql.append(" AND REG_FLG = 0");
-				replace_sql.append(" AND ACTIVE = 1");
+				//replace_sql.append(" AND ACTIVE = 1");
 				replace_sql.append(" AND RELOAD_COUNT <= "+MainConfig.LIMIT_NUMBER_REGISTER_PROCESSOR);
 			}
 			else if(status.equalsIgnoreCase("UN_REGISTER")) {
 				replace_sql.append(" SYN_DATA = 2");
-				replace_sql.append(" AND REG_FLG =0");
-				replace_sql.append(" AND ACTIVE = 1");
+				replace_sql.append(" AND REG_FLG =1");
+				//replace_sql.append(" AND ACTIVE = 1");
+				replace_sql.append(" AND (LINK_ID <> null OR LINK_ID <> 'null')");
 				replace_sql.append(" AND RELOAD_COUNT <= "+MainConfig.LIMIT_NUMBER_UNREGISTER_PROCESSOR);
+			}
+			else if(status.equalsIgnoreCase("INQUIRY")) {
+				replace_sql.append(" SYN_DATA = 1");
+				replace_sql.append(" AND REG_FLG =3");
+				//replace_sql.append(" AND ACTIVE = 1");
+				replace_sql.append(" AND RELOAD_COUNT <= "+MainConfig.LIMIT_NUMBER_INQUIRY_PROCESSOR);
 			}
 			String sql = "SELECT * FROM TBL_CONTRACT_REGS WHERE "+replace_sql.toString()+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_CONTRACT_REG+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_CONTRACT_REG_LOAD;
 
@@ -526,12 +533,13 @@ public class ContractDAO extends BaseDAO{
 				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg() +", "
 															+ "LINK_ID = '"+execContractReg.getLinkId()+"', "
 															+ "RELOAD_COUNT = 0, "
-															+ "LINK_ID = '"+execContractReg.getLinkId()+"', "
+															+ "UPDATED_TIME = NOW(), "
 															+ "REASON = '"+execContractReg.getReason()+"' "
 															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"'");
 				
 				stmt.addBatch("UPDATE TBL_CONTRACTS SET OWNER_NAME = '"+execContractReg.getCustomerName() +"', "
 															+ "ADDRESS = '"+execContractReg.getAddress()+"', "
+															+ "UPDATED_TIME = NOW(), "
 															+ "PRODUCT_ID = '"+execContractReg.getProductId()+"'"
 															+ "WHERE CONTRACT_ID = '"+contractReg.getContractId() +"' ");
 
@@ -539,6 +547,40 @@ public class ContractDAO extends BaseDAO{
 			else if (execContractReg.getStatus().equalsIgnoreCase("REGISTER") && execContractReg.getCode().equals(Suggest.FAIL)) {
 				
 				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
+															+ "UPDATED_TIME = NOW(), "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
+			
+			}
+			else if (execContractReg.getStatus().equalsIgnoreCase("REGISTER") && execContractReg.getCode().equals(Suggest.WAITING_INQUIRY)) {
+				
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg() +", "
+															+ "RELOAD_COUNT = 0, "
+															+ "UPDATED_TIME = NOW(), "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"'");
+			
+			}
+			else if (execContractReg.getStatus().equalsIgnoreCase("INQUIRY") && execContractReg.getCode().equals(Suggest.SUCCESS)) {
+				
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg() +", "
+															+ "LINK_ID = '"+execContractReg.getLinkId()+"', "
+															+ "RELOAD_COUNT = 0, "
+															+ "UPDATED_TIME = NOW(), "
+															+ "REASON = '"+execContractReg.getReason()+"' "
+															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"'");
+				
+				stmt.addBatch("UPDATE TBL_CONTRACTS SET OWNER_NAME = '"+execContractReg.getCustomerName() +"', "
+															+ "ADDRESS = '"+execContractReg.getAddress()+"', "
+															+ "UPDATED_TIME = NOW(), "
+															+ "PRODUCT_ID = '"+execContractReg.getProductId()+"'"
+															+ "WHERE CONTRACT_ID = '"+contractReg.getContractId() +"' ");
+			
+			}
+			else if (execContractReg.getStatus().equalsIgnoreCase("INQUIRY") && execContractReg.getCode().equals(Suggest.FAIL)) {
+				
+				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
+															+ "UPDATED_TIME = NOW(), "
 															+ "REASON = '"+execContractReg.getReason()+"' "
 															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
 			
@@ -547,6 +589,7 @@ public class ContractDAO extends BaseDAO{
 			else if(execContractReg.getStatus().equalsIgnoreCase("UN_REGISTER") && execContractReg.getCode().equals(Suggest.FAIL)) {
 
 				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
+															+ "UPDATED_TIME = NOW(), "
 															+ "REASON = '"+execContractReg.getReason()+"' "
 															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
 
@@ -555,6 +598,7 @@ public class ContractDAO extends BaseDAO{
 
 				stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET REG_FLG = "+contractReg.getRegFlg()+", "
 															+ "RELOAD_COUNT = 0, "
+															+ "UPDATED_TIME = NOW(), "
 															+ "REASON = '"+execContractReg.getReason()+"' "
 															+ "WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' ");
 			}

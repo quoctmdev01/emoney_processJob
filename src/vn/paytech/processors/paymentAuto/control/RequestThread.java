@@ -50,6 +50,10 @@ public class RequestThread extends Thread {
 					execContractReg.getContractReg().setRegFlg(2);
 					register = ContractDAO.updateContractRegForControl(execContractReg);
 				}
+				else if (result.equals(Suggest.WAITING_INQUIRY)) {
+					execContractReg.getContractReg().setRegFlg(3);
+					register = ContractDAO.updateContractRegForControl(execContractReg);
+				}
 				if(register.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 					System.out.println(">> RELOAD: [ Update: "+register+" | "+execContractReg.toJSON()+"]");
 					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+register+" | "+execContractReg.toJSON()+"]");
@@ -65,13 +69,35 @@ public class RequestThread extends Thread {
 				
 				String unRegister ="";
 				if (result.equals(Suggest.SUCCESS)) {
-					execContractReg.getContractReg().setRegFlg(1);
+					execContractReg.getContractReg().setRegFlg(0);
 					unRegister = ContractDAO.updateContractRegForControl(execContractReg);
 				}else if (result.equals(Suggest.FAIL)) {
 					execContractReg.getContractReg().setRegFlg(2);
 					unRegister = ContractDAO.updateContractRegForControl(execContractReg);
 				}
 				
+				if(unRegister.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					System.out.println(">> RELOAD: [ Update: "+unRegister+" | "+execContractReg.toJSON()+"]");
+					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+unRegister+" | "+execContractReg.toJSON()+"]");
+					notify.start();
+				}
+			}
+			
+			// unregister
+			else if ("INQUIRY".equals(execContractReg.getStatus())) {
+				FileLogger.log(">> INQUIRY - TraceId: "+execContractReg.getRequestId()+" Request: [" + execContractReg.toJSON() + "]", LogType.PROVIDER_HUB);
+				result = ProviderHub.sendInquiryProviderHub(execContractReg);
+				FileLogger.log(">> INQUIRY - TraceId: "+execContractReg.getRequestId()+" Response: [" + result + "]", LogType.PROVIDER_HUB);
+
+				String unRegister ="";
+				if (result.equals(Suggest.SUCCESS)) {
+					execContractReg.getContractReg().setRegFlg(1);
+					unRegister = ContractDAO.updateContractRegForControl(execContractReg);
+				}else if (result.equals(Suggest.FAIL)) {
+					execContractReg.getContractReg().setRegFlg(2);
+					unRegister = ContractDAO.updateContractRegForControl(execContractReg);
+				}
+
 				if(unRegister.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 					System.out.println(">> RELOAD: [ Update: "+unRegister+" | "+execContractReg.toJSON()+"]");
 					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+unRegister+" | "+execContractReg.toJSON()+"]");
