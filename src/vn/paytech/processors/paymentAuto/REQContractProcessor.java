@@ -159,6 +159,7 @@ public class REQContractProcessor extends Thread {
 								
 							// Gui canh bao tele
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+								orderPayment.getReloadCount() <=20 &&
 								orderPayment.getOrderStatus().equalsIgnoreCase("NEW") == true) {
 								
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());

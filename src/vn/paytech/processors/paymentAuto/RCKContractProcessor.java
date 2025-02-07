@@ -133,6 +133,7 @@ public class RCKContractProcessor extends Thread {
 							
 							// Gui canh bao tele
 							if(orderPayment.getReloadCount() >= MainConfig.LIMIT_NOTI_TELE && 
+								orderPayment.getReloadCount() <=20 &&
 								orderPayment.getStatus().equalsIgnoreCase("APP") == true) 
 							{
 								Order order = OrderDAO.getOrder(orderPayment.getOrderId());
