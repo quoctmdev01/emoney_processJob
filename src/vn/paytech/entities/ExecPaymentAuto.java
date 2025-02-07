@@ -38,6 +38,8 @@ public class ExecPaymentAuto {
 	int reconCount;
 	
 	String typeSendMail;
+	String leader;
+	String manager;
 
 	public String toJSON() {
 		String json = "";
@@ -264,6 +266,22 @@ public class ExecPaymentAuto {
 
 	public void setTypeSendMail(String typeSendMail) {
 		this.typeSendMail = typeSendMail;
+	}
+
+	public String getLeader() {
+		return leader;
+	}
+
+	public void setLeader(String leader) {
+		this.leader = leader;
+	}
+
+	public String getManager() {
+		return manager;
+	}
+
+	public void setManager(String manager) {
+		this.manager = manager;
 	}
 	
 

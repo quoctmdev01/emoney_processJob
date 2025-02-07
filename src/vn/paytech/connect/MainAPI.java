@@ -482,16 +482,21 @@ public class MainAPI {
 		try {
 			JSONObject x 		= 	(JSONObject) new JSONParser().parse(jsonResponse);
 			String 	code 		= 	x.get("code").toString();
-			String	message		= 	x.get("message").toString();
+			String	message		= 	x.get("reason").toString();
 			//
 			System.out.println(">> jsonResponse: " + x.toJSONString());
 			System.out.println(">> Code: " + code);
 			System.out.println(">> Message: " + message);
 			
+			// Cap nhat trang thai don hang orderPayment		
+			OrderPayment orderPayment = new OrderPayment();
+			orderPayment.setMappingId(execPaymentAutos.getMappingId());
+			orderPayment.setOrderId(execPaymentAutos.getOrderId());					
+			orderPayment.setOldStatus("REQ");
+			
 			// save orderPayment
 			if(code.equalsIgnoreCase("SUC")) {
 				
-				// DO NOTHING
 				result = Suggest.SUCCESS;
 				
 				JSONObject xOrder 		= 	(JSONObject) new JSONParser().parse(x.get("order").toString());
@@ -504,9 +509,6 @@ public class MainAPI {
 				if(status.equalsIgnoreCase("REA")) {
 					
 					// Cap nhat trang thai don hang orderPayment		
-					OrderPayment orderPayment = new OrderPayment();
-					orderPayment.setOrderId(orderId);					
-					orderPayment.setOldStatus("REQ");
 					orderPayment.setStatus("REA");
 					orderPayment.setOrderStatus("REA");
 					orderPayment.setReason(reason);
@@ -543,11 +545,7 @@ public class MainAPI {
 				}
 				else if(status.equalsIgnoreCase("REJ")) {
 					
-					// Cap nhat trang thai don hang orderPayment		
-					OrderPayment orderPayment = new OrderPayment();
-					orderPayment.setMappingId(execPaymentAutos.getMappingId());
-					orderPayment.setOrderId(orderId);					
-					orderPayment.setOldStatus("REQ");
+					// Cap nhat trang thai don hang orderPayment
 					orderPayment.setStatus("REJ");
 					orderPayment.setOrderStatus("REJ");
 					orderPayment.setReason(reason);
@@ -564,6 +562,25 @@ public class MainAPI {
 					
 				}
 				
+			}
+			else if(code.equalsIgnoreCase("INV")) {
+				
+				orderPayment.setStatus("REJ");
+				orderPayment.setOrderStatus("REJ");
+				orderPayment.setReason(message);
+				
+				String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+				if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					
+					System.out.println(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+					
+					NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+					notify.start();
+					return Suggest.SYSTEM_BUSY;
+				}
+				
+				
+				return Suggest.FAIL;
 			}
 			
 		} catch (Exception e) {

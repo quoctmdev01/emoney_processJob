@@ -30,18 +30,38 @@ public class ContractDAO extends BaseDAO{
 		ResultSet rs = null;
 		try {
 			
+//			String sql = "WITH RankedRecords AS (" + 
+//					"    SELECT " + 
+//					"        A.ID, A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.SCAN_STATUS, A.SCAN_REASON, A.LAST_RUN_TIME, A.NEXT_RUN_TIME, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
+//					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, " + 
+//					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
+//					"    FROM " + 
+//					"        TBL_TEMPLATE_MAPPINGS A " + 
+//					"    LEFT JOIN " + 
+//					"        TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
+//					"    WHERE " + 
+//					"        A.ACTIVE = 1 AND " + 
+//					"        B.ACTIVE = 1 AND " + 
+//					"        A.SERVICE_TYPE = 'PAYMENT' " + 
+//					")" + 
+//					"SELECT * " + 
+//					"FROM RankedRecords " + 
+//					"WHERE RowNum = 1 " + 
+//					"ORDER BY PRIORITY DESC";
+			
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
 					"        A.ID, A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.SCAN_STATUS, A.SCAN_REASON, A.LAST_RUN_TIME, A.NEXT_RUN_TIME, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
-					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, " + 
+					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, C.LEADER, C.MANAGER, " + 
 					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
-					"    LEFT JOIN " + 
-					"        TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
+					"    LEFT JOIN TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
+					"    LEFT JOIN TBL_ACCOUNTS C ON C.ACCOUNT_ID = A.ACCOUNT_ID " + 
 					"    WHERE " + 
 					"        A.ACTIVE = 1 AND " + 
 					"        B.ACTIVE = 1 AND " + 
+					"        C.ACTIVE = 1 AND " + 
 					"        A.SERVICE_TYPE = 'PAYMENT' " + 
 					")" + 
 					"SELECT * " + 
@@ -72,6 +92,8 @@ public class ContractDAO extends BaseDAO{
 					paymentAuto.setTransferFlag(rs.getInt("TRANSFER_FLAG"));					
 					paymentAuto.setConfigName(rs.getString("CONFIG_NAME"));
 					paymentAuto.setCycleType(rs.getString("CYCLE_TYPE"));
+					paymentAuto.setLeader(rs.getString("LEADER"));
+					paymentAuto.setManager(rs.getString("MANAGER"));
 					
 					String dayOfWeekStr = rs.getString("DAY_OF_WEEK");
 					// Kiểm tra nếu giá trị không null và hợp lệ
@@ -208,15 +230,12 @@ public class ContractDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			stmt.addBatch("INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON) VALUES('"
+			stmt.addBatch("INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON, LEADER, MANAGER) VALUES('"
 							+ orderPayment.getOrderId() + "', '" + orderPayment.getPartnerId() + "', '" + orderPayment.getAccountId() + "', "
-							+ orderPayment.getMappingId() +", "+ orderPayment.getConfigId() + ", '" + orderPayment.getStatus() + "', '" + orderPayment.getReason() +"')");
+							+ orderPayment.getMappingId() +", "+ orderPayment.getConfigId() + ", '" + orderPayment.getStatus() + "', '" + orderPayment.getReason() +"', '" + orderPayment.getLeader() +"', '" + orderPayment.getManager() +"')");
 			
 			stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'PRC', SCAN_REASON = 'Đang xử lý', LAST_RUN_TIME = NOW() WHERE ID = "+orderPayment.getMappingId());
 			
-//			if (order.getStatus().equalsIgnoreCase("")){
-//				
-//			}
 
 			int[] count = stmt.executeBatch();
 			boolean execute = true;
