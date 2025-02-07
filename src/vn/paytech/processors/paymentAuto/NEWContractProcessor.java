@@ -91,13 +91,14 @@ public class NEWContractProcessor extends Thread {
 							int 	configId 			= 	partnerPayment.getConfigId();
 							String 	partnerId 			= 	partnerPayment.getPartnerId();
 							String 	accountId 			= 	partnerPayment.getAccountId();
+							String 	leader 				= 	partnerPayment.getLeader();
+							String 	manager 			= 	partnerPayment.getManager();
 							String 	cycleType 			= 	partnerPayment.getCycleType();
 							DayOfWeek dayOfWeek			= 	partnerPayment.getDayOfWeek();
 							int 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							String 	emailTo 			= 	partnerPayment.getEmailTo();
 							LocalTime startTime			= 	partnerPayment.getStartTime();	
 							String scanStatus			= 	partnerPayment.getScanStatus();							
-							// Lấy ngày hiện tại
 					        LocalDate today 			= 	LocalDate.now();					        
 					        DayOfWeek currDayOfWeek 	= 	today.getDayOfWeek();					        
 					        int currDayOfMonth 			= 	today.getDayOfMonth();
@@ -177,6 +178,8 @@ public class NEWContractProcessor extends Thread {
 									trans.setPartnerId(partnerId);
 									trans.setPrefix(prefix);
 									trans.setAccountId(accountId);
+									trans.setLeader(leader);
+									trans.setManager(manager);
 									String refer = getDayNow();
 									trans.setRefer(refer);
 									trans.setAutoCharge(0);

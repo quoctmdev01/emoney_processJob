@@ -41,6 +41,8 @@ public class PaymentAuto {
 	
 	private DayOfWeek confirmWeekDay;
 	private int confirmMonthDay;
+	private String leader;
+	private String manager;
 	
 	public String toJSON() {
 		String json = "";
@@ -247,6 +249,19 @@ public class PaymentAuto {
 	public void setConfirmMonthDay(int confirmMonthDay) {
 		this.confirmMonthDay = confirmMonthDay;
 	}
-	
 
+	public String getLeader() {
+		return leader;
+	}
+	public void setLeader(String leader) {
+		this.leader = leader;
+	}
+
+	public String getManager() {
+		return manager;
+	}
+	public void setManager(String manager) {
+		this.manager = manager;
+	}
+	
 }
