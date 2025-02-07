@@ -19,6 +19,9 @@ public class ContractReg {
 	private String productId;
 	private int type;
 	private String status;
+	private int synData;
+	private int regFlg;
+	private String linkId;
 	
 	public String toJSON() {
 		String json = "";
@@ -86,5 +89,31 @@ public class ContractReg {
 	public void setStatus(String status) {
 		this.status = status;
 	}
+
+	public int getSynData() {
+		return synData;
+	}
+
+	public void setSynData(int synData) {
+		this.synData = synData;
+	}
+
+	public int getRegFlg() {
+		return regFlg;
+	}
+
+	public void setRegFlg(int regFlg) {
+		this.regFlg = regFlg;
+	}
+
+	public String getLinkId() {
+		return linkId;
+	}
+
+	public void setLinkId(String linkId) {
+		this.linkId = linkId;
+	}
+	
+	
 
 }

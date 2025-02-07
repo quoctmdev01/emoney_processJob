@@ -47,6 +47,8 @@ public class Suggest {
 	public static final String    DEPOSIT_SAI_TIEN 			= "WOA";
 	public static final String    DEPOSIT_SAI_DIEU_KIEN 	= "WOR";
 	
+	public static final String    WAITING_INQUIRY 			= "WAI";
+	
 
 //	public static final String 	INVALID_REQUEST			=	"INVALID_REQUEST";
 //	//
