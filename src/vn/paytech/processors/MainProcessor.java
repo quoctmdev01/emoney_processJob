@@ -5,6 +5,7 @@ import java.util.TimeZone;
 import vn.paytech.config.DBConfig;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.AccountDAO;
+import vn.paytech.processors.cancel.InquiryCancelProcessor;
 import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
@@ -52,7 +53,7 @@ public class MainProcessor {
 			RewardProcessor.shareInstance().start();
 			//VA
 			PENProcessor.shareInstance().start();
-			VOCProcessor.shareInstance().start();
+			//VOCProcessor.shareInstance().start();
 			PENPincodeProcessor.shareInstance().start();
 			
 			// auto payment bill
@@ -68,6 +69,8 @@ public class MainProcessor {
 			UnregisterProcessor.shareInstance().start();
 			InquiryProcessor.shareInstance().start();
 			
+			InquiryCancelProcessor.shareInstance().start();
+			
 			while(true){
 				if(
 					(ReloadProcessor.shareInstance().isAlive() == false) &&
@@ -78,13 +81,14 @@ public class MainProcessor {
 					(ScanProcessor.shareInstance().isAlive() == false)&&
 					(RewardProcessor.shareInstance().isAlive() == false)&&
 					(PENProcessor.shareInstance().isAlive() == false) &&
-					(VOCProcessor.shareInstance().isAlive() == false) &&
+					//(VOCProcessor.shareInstance().isAlive() == false) &&
 					(PENPincodeProcessor.shareInstance().isAlive() == false) &&
 					(SUCSendMailProcessor.shareInstance().isAlive() == false) &&
 					(REASendMailProcessor.shareInstance().isAlive() == false) &&
 					(RegisterProcessor.shareInstance().isAlive() == false) &&
 					(UnregisterProcessor.shareInstance().isAlive() == false) &&
-					(InquiryProcessor.shareInstance().isAlive() == false) 
+					(InquiryProcessor.shareInstance().isAlive() == false) &&
+					(InquiryCancelProcessor.shareInstance().isAlive() == false) 
 				)
 					break;
 				else

@@ -20,6 +20,7 @@ import vn.paytech.dao.ContractDAO;
 import vn.paytech.dao.OrderDAO;
 import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.Account;
+import vn.paytech.entities.CancelLog;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Order;
 import vn.paytech.entities.OrderPayment;
@@ -746,6 +747,72 @@ public class MainAPI {
 			FileLogger.log(e.getStackTrace(), LogType.MAIN);
 		}
 		
+		return result;	
+	}
+	
+	public static String inquiryCancel(CancelLog cancelLog) {
+		
+		String result	= Suggest.SYSTEM_BUSY;
+		//
+		Client client = Client.create();
+		client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+		WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+		//	-----------------------------------		
+		ClientResponse response = null;
+		try {			
+			MultivaluedMapImpl values = new MultivaluedMapImpl();
+			values.add("function", 		"INQUIRY_CANCEL_TRANSACTIONS");
+			values.add("requestId", 	cancelLog.getRequestId());
+			values.add("accountId", 	cancelLog.getAccountId());
+			values.add("partnerId", 	cancelLog.getPartnerId());
+			
+			values.add("orderId", 		cancelLog.getOrderId());
+			values.add("transactionId", cancelLog.getTransactionId());
+			
+			values.add("status", 		cancelLog.getStatus());
+			values.add("reason", 		"Inquiry Cancel Pending");
+			
+			response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+									.header("checksum", 	MD5.hash(cancelLog.getReferenceId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+									.header("traceId", 		cancelLog.getReferenceId())
+									.header("requestTime", 	getTimeNow())
+									.type("application/x-www-form-urlencoded")
+									.post(ClientResponse.class, values);
+		} catch (Exception e) {
+			
+			response = null;
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
+		if(response == null){
+			
+			cancelLog.setReason("RESPONSE NULL");
+			return Suggest.PENDING;
+		}
+		else if (response.getStatus() != 200) {
+			
+			cancelLog.setReason("HTTP Status: " + response.getStatus());
+			return Suggest.PENDING;
+		}
+		String	jsonResponse	=	response.getEntity(String.class);
+		System.out.println(">> JSON: " + jsonResponse);
+		FileLogger.log(">> RECEIVE: [referenceId: "+cancelLog.getReferenceId()+" | "+jsonResponse+"]", LogType.MAIN);
+		//
+		try {
+			JSONObject x = (JSONObject) new JSONParser().parse(jsonResponse);
+			String 	code 		= x.get("code").toString();
+			String	message		= x.get("message").toString();
+			//
+			System.out.println(">> Code: " + code);
+			System.out.println(">> Message: " + message);
+			
+			//	DO NOTHING
+			result = Suggest.SUCCESS;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.MAIN);
+		}
 		return result;	
 	}
 }
