@@ -22,6 +22,7 @@ public class ContractReg {
 	private int synData;
 	private int regFlg;
 	private String linkId;
+	private String scanStatus;
 	
 	public String toJSON() {
 		String json = "";
@@ -112,6 +113,14 @@ public class ContractReg {
 
 	public void setLinkId(String linkId) {
 		this.linkId = linkId;
+	}
+
+	public String getScanStatus() {
+		return scanStatus;
+	}
+
+	public void setScanStatus(String scanStatus) {
+		this.scanStatus = scanStatus;
 	}
 	
 	

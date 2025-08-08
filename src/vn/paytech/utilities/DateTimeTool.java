@@ -7,6 +7,8 @@
 package vn.paytech.utilities;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -143,6 +145,22 @@ public class DateTimeTool {
 		}
 		return false;
 	}
+	
+	/**
+     * Lấy chuỗi kỳ cước (billing cycle) của ngày hiện tại.
+     *
+     * @return Chuỗi ngày tháng năm theo định dạng "ddMMyyyy". Ví dụ: "22072025"
+     */
+    public static String getCurrentBillingCycle() {
+        // Lấy ngày hiện tại
+        LocalDate today = LocalDate.now();
+        
+        // Định nghĩa khuôn mẫu (pattern) cho định dạng ddMMyyyy
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
+        
+        // Chuyển đổi ngày hiện tại thành chuỗi theo khuôn mẫu đã định nghĩa
+        return today.format(formatter);
+    }
 
 	public static void main(String[] args) {
 		System.out.println(getCurrentTime());

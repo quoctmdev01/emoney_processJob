@@ -10,6 +10,7 @@ import vn.paytech.processors.evoucher.PENPincodeProcessor;
 import vn.paytech.processors.mypoint.RewardProcessor;
 import vn.paytech.processors.mypoint.ScanProcessor;
 import vn.paytech.processors.paymentAuto.APPContractProcessor;
+import vn.paytech.processors.paymentAuto.REABillingJobProcessor;
 import vn.paytech.processors.paymentAuto.REQContractProcessor;
 import vn.paytech.processors.paymentAuto.control.InquiryProcessor;
 import vn.paytech.processors.paymentAuto.control.RegisterProcessor;
@@ -18,6 +19,7 @@ import vn.paytech.processors.paymentAuto.sendMail.REASendMailProcessor;
 import vn.paytech.processors.paymentAuto.sendMail.SUCSendMailProcessor;
 import vn.paytech.processors.paymentAuto.NEWContractProcessor;
 import vn.paytech.processors.paymentAuto.RCKContractProcessor;
+import vn.paytech.processors.paymentAuto.REQBillingJobProcessor;
 import vn.paytech.processors.virtualAccount.PENProcessor;
 import vn.paytech.utilities.Classloader;
 
@@ -60,7 +62,10 @@ public class MainProcessor {
 			NEWContractProcessor.shareInstance().start();
 			REQContractProcessor.shareInstance().start();
 			APPContractProcessor.shareInstance().start();
-			RCKContractProcessor.shareInstance().start();			
+			RCKContractProcessor.shareInstance().start();	
+			REABillingJobProcessor.shareInstance().start();
+			REQBillingJobProcessor.shareInstance().start();
+			
 			
 			REASendMailProcessor.shareInstance().start();
 			SUCSendMailProcessor.shareInstance().start();
@@ -88,7 +93,9 @@ public class MainProcessor {
 					(RegisterProcessor.shareInstance().isAlive() == false) &&
 					(UnregisterProcessor.shareInstance().isAlive() == false) &&
 					(InquiryProcessor.shareInstance().isAlive() == false) &&
-					(InquiryCancelProcessor.shareInstance().isAlive() == false) 
+					(InquiryCancelProcessor.shareInstance().isAlive() == false) &&
+					(REABillingJobProcessor.shareInstance().isAlive() == false) &&
+					(REQBillingJobProcessor.shareInstance().isAlive() == false)
 				)
 					break;
 				else

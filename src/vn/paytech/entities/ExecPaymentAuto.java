@@ -1,6 +1,7 @@
 package vn.paytech.entities;
 
-import java.util.Date;
+import java.sql.Time;
+import java.time.LocalTime;
 
 import com.google.gson.Gson;
 
@@ -30,16 +31,25 @@ public class ExecPaymentAuto {
 	String sendMail;
 
 	String billStatus;
-	Date billTime;
+	Time billTime;
 	int billCount;
 
 	String reconStatus;
-	Date reconTime;
+	Time reconTime;
 	int reconCount;
 	
 	String typeSendMail;
 	String leader;
 	String manager;
+	
+	String contractId;
+	ContractReg contractReg;
+	ContractBillingJob contractBillingJob;
+	
+	LocalTime startTime;
+	
+	OrderPayment orderPayment;
+	OrderBatch orderBatch;
 
 	public String toJSON() {
 		String json = "";
@@ -220,11 +230,11 @@ public class ExecPaymentAuto {
 		this.billStatus = billStatus;
 	}
 
-	public Date getBillTime() {
+	public Time getBillTime() {
 		return billTime;
 	}
 
-	public void setBillTime(Date billTime) {
+	public void setBillTime(Time billTime) {
 		this.billTime = billTime;
 	}
 
@@ -244,11 +254,11 @@ public class ExecPaymentAuto {
 		this.reconStatus = reconStatus;
 	}
 
-	public Date getReconTime() {
+	public Time getReconTime() {
 		return reconTime;
 	}
 
-	public void setReconTime(Date reconTime) {
+	public void setReconTime(Time reconTime) {
 		this.reconTime = reconTime;
 	}
 
@@ -283,6 +293,55 @@ public class ExecPaymentAuto {
 	public void setManager(String manager) {
 		this.manager = manager;
 	}
+
+	public String getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(String contractId) {
+		this.contractId = contractId;
+	}
+
+	public ContractReg getContractReg() {
+		return contractReg;
+	}
+
+	public void setContractReg(ContractReg contractReg) {
+		this.contractReg = contractReg;
+	}
+
+	public ContractBillingJob getContractBillingJob() {
+		return contractBillingJob;
+	}
+
+	public void setContractBillingJob(ContractBillingJob contractBillingJob) {
+		this.contractBillingJob = contractBillingJob;
+	}
+
+	public LocalTime getStartTime() {
+		return startTime;
+	}
+
+	public void setStartTime(LocalTime startTime) {
+		this.startTime = startTime;
+	}
+
+	public OrderPayment getOrderPayment() {
+		return orderPayment;
+	}
+
+	public void setOrderPayment(OrderPayment orderPayment) {
+		this.orderPayment = orderPayment;
+	}
+
+	public OrderBatch getOrderBatch() {
+		return orderBatch;
+	}
+
+	public void setOrderBatch(OrderBatch orderBatch) {
+		this.orderBatch = orderBatch;
+	}
+	
 	
 
 }

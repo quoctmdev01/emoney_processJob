@@ -179,6 +179,8 @@ public class MainConfig extends BaseConfig {
 	public static int MAX_THREAD_INQUIRY_CANCEL_LOG 			=	2;
 	public static int LIMIT_NUMBER_INQUIRY_CANCEL_LOG 			=   100;
 	
+	public static String START_TIME_SCAN 						=   "100";
+	
 			
 
 			
@@ -350,6 +352,8 @@ public class MainConfig extends BaseConfig {
 		MAX_ROUND_INQUIRY_CANCEL_LOG		= getInt("MAX_ROUND_INQUIRY_CANCEL_LOG", 		MAX_ROUND_INQUIRY_CANCEL_LOG);	
 		MAX_THREAD_INQUIRY_CANCEL_LOG		= getInt("MAX_THREAD_INQUIRY_CANCEL_LOG", 		MAX_THREAD_INQUIRY_CANCEL_LOG);	
 		LIMIT_NUMBER_INQUIRY_CANCEL_LOG		= getInt("LIMIT_NUMBER_INQUIRY_CANCEL_LOG", 	LIMIT_NUMBER_INQUIRY_CANCEL_LOG);	
+		
+		START_TIME_SCAN						= properties.getProperty("START_TIME_SCAN", 	START_TIME_SCAN);	
 		
 
 	}	

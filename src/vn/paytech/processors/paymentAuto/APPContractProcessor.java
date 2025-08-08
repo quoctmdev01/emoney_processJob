@@ -124,11 +124,11 @@ public class APPContractProcessor extends Thread {
 				        	//	timePlus = confirmTime + time config MINUTE_CONFIRM_TIME_PAYMENT
 							if(		(
 //									scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("DAILY") 	== true ) 
-									 scanStatus.equalsIgnoreCase("PRC") && (isInTimeRange) && cycleType.equals("DAILY") 	== true ) 
+									(isInTimeRange) && cycleType.equals("DAILY") 	== true ) 
 //								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
-								|| 	(scanStatus.equalsIgnoreCase("PRC") && (isInTimeRange) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
+								|| 	((isInTimeRange) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
 //								|| 	(scanStatus.equalsIgnoreCase("PRC") && (now.isAfter(timePlus) && now.isBefore(confirmTime)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
-								|| 	(scanStatus.equalsIgnoreCase("PRC") && (isInTimeRange) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
+								|| 	((isInTimeRange) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
 							) {
 
 				        		runProcess 	= 	true;

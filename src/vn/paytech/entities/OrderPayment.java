@@ -31,6 +31,9 @@ public class OrderPayment {
 	@Expose long 	totalAmount;
 	@Expose String	leader;
 	@Expose String	manager;
+	
+	@Expose long		amount		=	0;
+	@Expose String	batchId;
 
 	//
 	public String toJSON() {
@@ -228,5 +231,22 @@ public class OrderPayment {
 		this.manager = manager;
 	}
 
+	public long getAmount() {
+		return amount;
+	}
+
+	public void setAmount(long amount) {
+		this.amount = amount;
+	}
+
+	public String getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(String batchId) {
+		this.batchId = batchId;
+	}
+
+	
 	
 }

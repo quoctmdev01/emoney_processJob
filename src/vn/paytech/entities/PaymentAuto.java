@@ -3,6 +3,7 @@
  */
 package vn.paytech.entities;
 
+import java.sql.Time;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Date;
@@ -43,6 +44,10 @@ public class PaymentAuto {
 	private int confirmMonthDay;
 	private String leader;
 	private String manager;
+	
+	private LocalTime endTime;
+	private Time billTime;
+	private Time reconTime;
 	
 	public String toJSON() {
 		String json = "";
@@ -263,5 +268,40 @@ public class PaymentAuto {
 	public void setManager(String manager) {
 		this.manager = manager;
 	}
+
+
+	public LocalTime getEndTime() {
+		return endTime;
+	}
+
+
+	public void setEndTime(LocalTime endTime) {
+		this.endTime = endTime;
+	}
+
+
+	public Time getBillTime() {
+		return billTime;
+	}
+
+
+	public void setBillTime(Time billTime) {
+		this.billTime = billTime;
+	}
+
+
+	public Time getReconTime() {
+		return reconTime;
+	}
+
+
+	public void setReconTime(Time reconTime) {
+		this.reconTime = reconTime;
+	}
+
+
+	
+	
+	
 	
 }

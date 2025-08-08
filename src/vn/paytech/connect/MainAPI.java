@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Hashtable;
 
+import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
@@ -16,11 +17,14 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.AccountDAO;
+import vn.paytech.dao.ContractBillingJobDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.dao.OrderDAO;
 import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.Account;
 import vn.paytech.entities.CancelLog;
+import vn.paytech.entities.ContractBillingJob;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Order;
 import vn.paytech.entities.OrderPayment;
@@ -532,7 +536,7 @@ public class MainAPI {
 					execPaymentAutos.setBillCount(0);
 					execPaymentAutos.setBillStatus("099");
 					
-					String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					String sendMail = OrderBatchDAO.updateStatusSendMail(execPaymentAutos);
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
 						
@@ -815,4 +819,181 @@ public class MainAPI {
 		}
 		return result;	
 	}
+	
+	public static String queryCustomer(ExecPaymentAuto execPaymentAutos) {
+			
+			String result	= Suggest.SYSTEM_BUSY;
+			//
+			Client client = Client.create();
+			client.setConnectTimeout(MainConfig.ECOLLECT_MAIN_TIMEOUT * 1000);
+			WebResource webResource = client.resource(MainConfig.ECOLLECT_MAIN_URL);
+			//	-----------------------------------		
+			ClientResponse response = null;
+			try {
+				
+//				->	accountId
+//				->	partnerId
+//				--
+//				->	refer
+//				->	secret
+//				->	autoCharge
+//				->	email
+//				--
+//				->	products 
+//					->	productId 
+//					->	target
+//					->	amount 
+//					->	quantity
+				
+				MultivaluedMapImpl values = new MultivaluedMapImpl();
+				values.add("function", 		"REGISTER_ONES");
+				values.add("accountId", 	execPaymentAutos.getAccountId());
+				values.add("partnerId", 	execPaymentAutos.getPartnerId());
+				values.add("refer", 		execPaymentAutos.getRefer());
+				values.add("secret", 		execPaymentAutos.getSecret());
+				values.add("autoCharge", 	execPaymentAutos.getAutoCharge());
+				values.add("products", 		execPaymentAutos.getProducts());
+				values.add("reason", 		"Query Customer Auto");
+				
+				response = webResource	.header("clientId", 	MainConfig.CLIENT_ID)
+										.header("checksum", 	MD5.hash(execPaymentAutos.getRequestId() + MainConfig.CLIENT_ID + MainConfig.CLIENT_KEY))
+										.header("traceId", 		execPaymentAutos.getRequestId())
+										.header("requestTime", 	getTimeNow())
+										.type("application/x-www-form-urlencoded")
+										.post(ClientResponse.class, values);
+				
+			} catch (Exception e) {
+				
+				response = null;
+				e.printStackTrace();
+				FileLogger.log(e.getStackTrace(), LogType.MAIN);
+			}
+			if(response == null){
+				
+				execPaymentAutos.setReason("RESPONSE NULL");
+				return Suggest.PENDING;
+			}
+			else if (response.getStatus() != 200) {
+				
+				execPaymentAutos.setReason("HTTP Status: " + response.getStatus());
+				return Suggest.PENDING;
+			}
+			String	jsonResponse	=	response.getEntity(String.class);
+			
+			FileLogger.log(">> RECEIVE: [requestId: "+execPaymentAutos.getRequestId()+" | "+jsonResponse+"]", LogType.MAIN);		
+			
+			try {
+				JSONObject x 		= 	(JSONObject) new JSONParser().parse(jsonResponse);
+				String 	code 		= 	x.get("code").toString();
+				String	message		= 	x.get("reason").toString();
+				//
+				System.out.println(">> jsonResponse: " + x.toJSONString());
+				System.out.println(">> Code: " + code);
+				System.out.println(">> Message: " + message);
+				
+				// Cap nhat trang thai don hang orderPayment		
+				ContractBillingJob contractBillingJob = execPaymentAutos.getContractBillingJob();
+				contractBillingJob.setOldStatus("REQ");
+				
+				// save orderPayment
+				if(code.equalsIgnoreCase("SUC")) {
+					
+					result = Suggest.SUCCESS;
+					
+					// Lấy mảng 'transactions'
+					JSONArray transactionsArray = (JSONArray) x.get("transactions");
+
+					// Lấy đối tượng JSON đầu tiên từ mảng
+					JSONObject firstTransaction = (JSONObject) transactionsArray.get(0);
+
+					// Trích xuất dữ liệu từ đối tượng JSON đó
+					String  orderId     = firstTransaction.get("orderId").toString();
+					String  status      = firstTransaction.get("status").toString();
+					String  reason      = firstTransaction.get("reason").toString();
+
+					// Lưu ý: totalAmount không có trong 'transactions', nó nằm trong 'order'
+					JSONObject orderObject = (JSONObject) x.get("order");
+					long totalAmount = Long.parseLong(orderObject.get("totalAmount").toString());
+					
+					if(status.equalsIgnoreCase("REA")) {
+						
+						// Cap nhat trang thai don hang orderPayment		
+						contractBillingJob.setStatus("SUC");
+						contractBillingJob.setReason(reason);
+						contractBillingJob.setAmount(totalAmount);
+						
+						String updateBillingJob = ContractBillingJobDAO.updateBillingJob(contractBillingJob);
+						if(updateBillingJob.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+							
+							System.out.println(">> updateOrderPayment: [ Update: "+updateBillingJob+" | "+contractBillingJob.toJSON()+"]");
+							
+							NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateBillingJob+" | "+contractBillingJob.toJSON()+"]");
+							notify.start();
+							return Suggest.SYSTEM_BUSY;
+						}
+						
+						System.out.println(">> Cap nhat yc gui mail thong bao cuoc ngay");
+						// Gui mail thong bao cuoc					
+						// Update send to 099 // Cho gui mail
+						execPaymentAutos.setOrderId(orderId);
+						execPaymentAutos.setStatus(status);
+						execPaymentAutos.setBillCount(0);
+						execPaymentAutos.setBillStatus("099");
+						
+						String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+						if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+							System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+							
+							NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+							notify.start();
+						}
+						
+						//	Co can duyet don ngay khong ???
+						
+						
+					}
+					else if(status.equalsIgnoreCase("REJ")) {
+						
+						// Cap nhat trang thai don hang orderPayment
+						contractBillingJob.setStatus("REJ");
+						contractBillingJob.setReason(reason);
+						
+						String updateBillingJob = ContractBillingJobDAO.updateBillingJob(contractBillingJob);
+						if(updateBillingJob.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+							
+							System.out.println(">> updateOrderPayment: [ Update: "+updateBillingJob+" | "+contractBillingJob.toJSON()+"]");
+							
+							NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateBillingJob+" | "+contractBillingJob.toJSON()+"]");
+							notify.start();
+							return Suggest.SYSTEM_BUSY;
+						}
+						
+					}
+					
+				}
+				else if(code.equalsIgnoreCase("INV")) {
+					
+					contractBillingJob.setStatus("REJ");
+					contractBillingJob.setReason(message);
+					
+					String updateBillingJob = ContractBillingJobDAO.updateBillingJob(contractBillingJob);
+					if(updateBillingJob.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+						
+						System.out.println(">> updateOrderPayment: [ Update: "+updateBillingJob+" | "+contractBillingJob.toJSON()+"]");
+						
+						NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateBillingJob+" | "+contractBillingJob.toJSON()+"]");
+						notify.start();
+						return Suggest.SYSTEM_BUSY;
+					}
+					
+					
+					return Suggest.FAIL;
+				}
+				
+			} catch (Exception e) {
+				e.printStackTrace();
+				FileLogger.log(e.getStackTrace(), LogType.MAIN);
+			}
+			return result;	
+		}
 }

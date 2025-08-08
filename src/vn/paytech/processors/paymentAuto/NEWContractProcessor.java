@@ -10,9 +10,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
-import java.util.List;
-
-import com.google.gson.Gson;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
@@ -23,7 +20,6 @@ import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Partner;
 import vn.paytech.entities.PaymentAuto;
-import vn.paytech.entities.Product;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.processors.MainProcessor;
 import vn.paytech.utilities.FileLogger;
@@ -97,7 +93,8 @@ public class NEWContractProcessor extends Thread {
 							DayOfWeek dayOfWeek			= 	partnerPayment.getDayOfWeek();
 							int 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							String 	emailTo 			= 	partnerPayment.getEmailTo();
-							LocalTime startTime			= 	partnerPayment.getStartTime();	
+							//LocalTime startTime			= 	partnerPayment.getStartTime();	
+							LocalTime startTime			= 	LocalTime.parse(MainConfig.START_TIME_SCAN);
 							String scanStatus			= 	partnerPayment.getScanStatus();							
 					        LocalDate today 			= 	LocalDate.now();					        
 					        DayOfWeek currDayOfWeek 	= 	today.getDayOfWeek();					        
@@ -105,6 +102,7 @@ public class NEWContractProcessor extends Thread {
 					        LocalTime now 				= 	LocalTime.now();
 					        LocalTime timePlus			= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 					        LocalTime timeMinus 		= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
+					       
 					        
 					        Partner partner 			= 	new Partner();
 					        String 	prefix 				=	"";
@@ -119,15 +117,15 @@ public class NEWContractProcessor extends Thread {
 					        							        
 						        // 	Check reset chu ky theo ngay | Tuan | Thang		
 					        	//	timeMinus = startTime - time config MINUTE_START_TIME_RESET
-								if(		(scanStatus.equalsIgnoreCase("SUC")	&& 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
-									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
-									|| 	(scanStatus.equalsIgnoreCase("SUC") && 	now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && currDayOfMonth == dayOfMonth)
+								if(		(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
+									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && currDayOfMonth == dayOfMonth)
 								) {
 	
-									resetProcess 	= 	true;
+									//resetProcess 	= 	true;
 									
 									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
-									partnerPayment.setOldScanStatus("SUC");
+									partnerPayment.setOldScanStatus(scanStatus);
 									partnerPayment.setScanStatus("NEW");
 									partnerPayment.setScanReason("Chờ quét");
 									String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
@@ -174,49 +172,64 @@ public class NEWContractProcessor extends Thread {
 								
 								if(contractRegs.size() > 0){
 									
-									ExecPaymentAuto trans = new ExecPaymentAuto();
-									trans.setPartnerId(partnerId);
-									trans.setPrefix(prefix);
-									trans.setAccountId(accountId);
-									trans.setLeader(leader);
-									trans.setManager(manager);
-									String refer = getDayNow();
-									trans.setRefer(refer);
-									trans.setAutoCharge(0);
-									trans.setEmail(emailTo);
-									trans.setType("CREATE");
-									trans.setMappingId(mappingId);
-									trans.setConfigId(configId);
+									
 									
 									// Tạo danh sách các đối tượng Product
-							        List<Product> products = new ArrayList<>();
+							       // List<Product> products = new ArrayList<>();
 							        
 									
 									for (ContractReg contractReg : contractRegs) {
 										
-										String productId 	= 	"EVN";
-										if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
-											productId 		= 	contractReg.getProductId();
-										}
-										
-										products.add(new Product(productId, contractReg.getContractId(), 1, 1));
-									}
-									
-									// In ra chuỗi JSON của danh sách
-									if(products.size() > 0){
+//										String productId 	= 	"EVN";
+//										if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
+//											productId 		= 	contractReg.getProductId();
+//										}
+//										
+//										products.add(new Product(productId, contractReg.getContractId(), 1, 1));
+										ExecPaymentAuto trans = new ExecPaymentAuto();
+										trans.setPartnerId(partnerId);
+										trans.setPrefix(prefix);
+										trans.setAccountId(accountId);
+										trans.setLeader(leader);
+										trans.setManager(manager);
+										String refer = getDayNow();
+										trans.setRefer(refer);
+										trans.setAutoCharge(0);
+										trans.setEmail(emailTo);
+										trans.setType("SCAN");
+										trans.setMappingId(mappingId);
+										trans.setConfigId(configId);
 										
 										partnerPayment.setScanStatus("PRC");
 										partnerPayment.setScanReason("Đang xử lý");
 										
 										// Sử dụng Gson để chuyển đổi danh sách sang JSON
-								        Gson gson = new Gson();
-								        String json = gson.toJson(products);
-								        trans.setProducts(json);
+//								        Gson gson = new Gson();
+//								        String json = gson.toJson(products);
+//								        trans.setProducts(json);
+										trans.setContractId(contractReg.getContractId());
+										trans.setContractReg(contractReg);
 								        
 								        RequestThread newRequest = new RequestThread(trans);
 										requests.add(newRequest);
 										TEMP.put(trans.getAccountId(), "1");
 									}
+									
+									// In ra chuỗi JSON của danh sách
+//									if(products.size() > 0){
+//										
+//										partnerPayment.setScanStatus("PRC");
+//										partnerPayment.setScanReason("Đang xử lý");
+//										
+//										// Sử dụng Gson để chuyển đổi danh sách sang JSON
+//								        Gson gson = new Gson();
+//								        String json = gson.toJson(products);
+//								        trans.setProducts(json);
+//								        
+//								        RequestThread newRequest = new RequestThread(trans);
+//										requests.add(newRequest);
+//										TEMP.put(trans.getAccountId(), "1");
+//									}
 								}
 							}
 						}

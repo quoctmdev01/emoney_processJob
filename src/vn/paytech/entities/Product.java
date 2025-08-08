@@ -16,8 +16,15 @@ public class Product {
     private String target;
     private long amount;
     private int quantity;
+    private String issuerId;
+    private String type;
     
-    // Constructor đầy đủ
+    
+    
+    public Product() {
+	}
+
+	// Constructor đầy đủ
     public Product(String productId, String target, long amount, int quantity) {
         this.productId = productId;
         this.target = target;
@@ -63,5 +70,22 @@ public class Product {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
+
+	public String getIssuerId() {
+		return issuerId;
+	}
+
+	public void setIssuerId(String issuerId) {
+		this.issuerId = issuerId;
+	}
+
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
+	}
+    
 }
 
