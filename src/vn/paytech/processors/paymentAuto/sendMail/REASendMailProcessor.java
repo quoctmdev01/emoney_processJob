@@ -9,6 +9,7 @@ import java.util.Hashtable;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.processors.MainProcessor;
@@ -47,7 +48,7 @@ public class REASendMailProcessor extends Thread {
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_REA_SENDMAIL_PROCESSOR != 1) continue;
 					//
-					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderPaymentDAO.getOrderPaymentsForSendMail("REA");
+					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderBatchDAO.getOrderBatchForSendMail("REA");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
 					int number_rounds	=	0;
 					while(execPaymentAutos.size() > 0){							

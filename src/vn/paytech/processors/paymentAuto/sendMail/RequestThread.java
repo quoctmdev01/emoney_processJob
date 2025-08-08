@@ -5,6 +5,7 @@ import java.util.UUID;
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.connect.ProviderHub;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.notification.NotificationProcessor;
@@ -47,7 +48,7 @@ public class RequestThread extends Thread {
 					//execPaymentAutos.setBillCount(0);
 					execPaymentAutos.setBillStatus("100");
 					
-					String sendMail = OrderPaymentDAO.updateStatusSendMailFee(execPaymentAutos);
+					String sendMail = OrderBatchDAO.updateStatusSendMailFee(execPaymentAutos);
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
 						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
@@ -70,7 +71,7 @@ public class RequestThread extends Thread {
 					execPaymentAutos.setReconStatus("100");
 					//execPaymentAutos.setReconCount(0);
 					
-					String sendMail = OrderPaymentDAO.updateStatusSendMailReconcile(execPaymentAutos);
+					String sendMail = OrderBatchDAO.updateStatusSendMailReconcile(execPaymentAutos);
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
 						NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
