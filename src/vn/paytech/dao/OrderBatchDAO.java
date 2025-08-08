@@ -2,18 +2,135 @@ package vn.paytech.dao;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
 
 import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderBatch;
+import vn.paytech.entities.OrderPayment;
+import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
 
 public class OrderBatchDAO extends BaseDAO {
+	
+	public static OrderBatch getOneOrderBatch(String accountId, String batchType, String status) {
+		
+		Connection conn = null;
+		Statement command = null;
+		ResultSet rs = null;
+		
+		OrderBatch orderBatch	=	new OrderBatch();
+		orderBatch.setResult(Suggest.SYSTEM_BUSY);
+		try {
+			String sql = "SELECT A.* FROM \r\n" + 
+					"`TBL_ORDER_BATCHES` A\r\n" + 
+					"WHERE ACCOUNT_ID = '"+accountId+"' AND BATCH_TYPE = '"+batchType+"' AND STATUS = '"+status+"' ORDER BY A.CREATED_TIME ASC LIMIT 1";
+	
+			System.out.println("getOrderBatchs -> accountId: "+accountId + " | sql: "+ sql);
+			
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			if (rs.next()){				
+				orderBatch.setBatchId(rs.getString("BATCH_ID"));
+				orderBatch.setBatchType(rs.getString("BATCH_TYPE"));
+				orderBatch.setStatus(rs.getString("STATUS"));
+				
+				orderBatch.setBillStatus(rs.getString("BILL_STATUS"));
+				orderBatch.setBillTime(rs.getTime("BILL_TIME"));
+				orderBatch.setBillCount(rs.getInt("BILL_COUNT"));
+				
+				orderBatch.setReconStatus(rs.getString("RECON_STATUS"));
+				orderBatch.setReconTime(rs.getTime("RECON_TIME"));
+				orderBatch.setReconCount(rs.getInt("RECON_COUNT"));
+				
+				orderBatch.setPartnerId(rs.getString("PARTNER_ID"));
+				orderBatch.setManager(rs.getString("MANAGER"));
+				orderBatch.setLeader(rs.getString("LEADER"));
+				orderBatch.setAcountId(rs.getString("ACCOUNT_ID"));
+				
+				orderBatch.setStartTime(rs.getTime("START_TIME"));
+				orderBatch.setEndTime(rs.getTime("END_TIME"));
+				orderBatch.setStartBillTime(rs.getTime("START_BILL_TIME"));
+				orderBatch.setConfirmTime(rs.getTime("CONFIRM_TIME"));
+				orderBatch.setStartReconTime(rs.getTime("START_RECON_TIME"));
+				
+				orderBatch.setResult(Suggest.SUCCESS);
+			}
+			else
+				orderBatch.setResult(Suggest.ORDER_ID_WRONG);
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return orderBatch;
+	}
+	
+//	public static ArrayList<OrderBatch> getOrderBatchs(String accountId, String batchType, String status) {
+//		
+//		ArrayList<OrderBatch> orderBatchs = new ArrayList<OrderBatch>();
+//		Connection conn 	= null;
+//		Statement command 	= null;
+//		ResultSet rs 		= null;
+//		try {
+//			
+//			String sql = "SELECT A.* FROM \r\n" + 
+//							"`TBL_ORDER_BATCHES` A\r\n" + 
+//							"WHERE ACCOUNT_ID = '"+accountId+"' AND BATCH_TYPE = '"+batchType+"' AND STATUS = '"+status+"' ORDER BY A.CREATED_TIME ASC";
+//			
+//			 System.out.println("getOrderBatchs -> accountId: "+accountId + " | sql: "+ sql);
+//			conn = getConnection();
+//			command = conn.prepareStatement(sql);
+//			rs = command.executeQuery(sql);
+//			while (rs.next()) {
+//				try {
+//					OrderBatch orderBatch	=	new OrderBatch();
+//					//
+//					orderBatch.setBatchId(rs.getString("BATCH_ID"));
+//					orderBatch.setBatchType(rs.getString("BATCH_TYPE"));
+//					orderBatch.setBillStatus(rs.getString("BILL_STATUS"));
+//					orderBatch.setBillTime(rs.getTime("BILL_TIME"));
+//					orderBatch.setBillCount(rs.getInt("BILL_COUNT"));
+//					
+//					orderBatch.setReconStatus(rs.getString("RECON_STATUS"));
+//					orderBatch.setReconTime(rs.getTime("RECON_TIME"));
+//					orderBatch.setReconCount(rs.getInt("RECON_COUNT"));
+//					
+//					
+//					orderBatch.setPartnerId(rs.getString("PARTNER_ID"));
+//					orderBatch.setManager(rs.getString("MANAGER"));
+//					orderBatch.setLeader(rs.getString("LEADER"));
+//					orderBatch.setAcountId(rs.getString("ACCOUNT_ID"));
+//					
+//					orderBatch.setStartTime(rs.getTime("START_TIME"));
+//					orderBatch.setEndTime(rs.getTime("END_TIME"));
+//					orderBatch.setStartBillTime(rs.getTime("START_BILL_TIME"));
+//					orderBatch.setConfirmTime(rs.getTime("CONFIRM_TIME"));
+//					orderBatch.setStartReconTime(rs.getTime("START_RECON_TIME"));
+//					
+//					//
+//					orderBatchs.add(orderBatch);
+//				} catch (Exception e) {
+//					e.printStackTrace();
+//					FileLogger.log(e, LogType.ERROR);
+//				}
+//			}
+//		} catch (Exception e) {
+//			e.printStackTrace();
+//			FileLogger.log(e, LogType.ERROR);
+//		} finally {
+//			releaseConnection(conn, command, rs);	
+//		}
+//		return orderBatchs;
+//	}
 
-	public static String insert(ExecPaymentAuto execPaymentAutos) {
+	public static String insertOrderBatch(ExecPaymentAuto execPaymentAutos) {
 
 		Connection conn = null;
 		CallableStatement proc = null;
@@ -41,7 +158,7 @@ public class OrderBatchDAO extends BaseDAO {
 		            + orderBatch.getBillCount() + ", '"
 		            + orderBatch.getReconStatus()+ "', '"
 		            + orderBatch.getStartReconTime()  + "', "
-		            + orderBatch.getRecontCount()+ ", '"
+		            + orderBatch.getReconCount()+ ", '"
 		            + orderBatch.getAcountId()  + "', '"
 		            + orderBatch.getLeader()    + "', '"
 		            + orderBatch.getManager()   + "', '"

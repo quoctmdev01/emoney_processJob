@@ -951,10 +951,15 @@ public class MainAPI {
 						//	Co can duyet don ngay khong ???
 						
 						
+						/*	thuongnv: 
+							+	Đang bị thừa luồng gửi mail này
+						 */
+						
+						
 					}
 					else if(status.equalsIgnoreCase("REJ")) {
 						
-						// Cap nhat trang thai don hang orderPayment
+						// Cap nhat trang thai check cuoc
 						contractBillingJob.setStatus("REJ");
 						contractBillingJob.setReason(reason);
 						
@@ -973,6 +978,9 @@ public class MainAPI {
 				}
 				else if(code.equalsIgnoreCase("INV")) {
 					
+					//	thuongnv: 
+					//		+	INV cần đưa về FAI -> Các mã thất bại này cần admin kiểm tra nguyên nhân sau đó admin chuyển về REQ để job xử lý thủ công lại sau
+					
 					contractBillingJob.setStatus("REJ");
 					contractBillingJob.setReason(message);
 					
@@ -985,7 +993,6 @@ public class MainAPI {
 						notify.start();
 						return Suggest.SYSTEM_BUSY;
 					}
-					
 					
 					return Suggest.FAIL;
 				}

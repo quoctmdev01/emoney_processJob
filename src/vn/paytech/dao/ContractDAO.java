@@ -60,8 +60,8 @@ public class ContractDAO extends BaseDAO{
 					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
-					"    LEFT JOIN TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
-					"    LEFT JOIN TBL_ACCOUNTS C ON C.ACCOUNT_ID = A.ACCOUNT_ID " + 
+					"    INNER JOIN TBL_TEMPLATE_CONFIGS B ON B.CONFIG_ID = A.CONFIG_ID " + 
+					"    INNER JOIN TBL_ACCOUNTS C ON C.ACCOUNT_ID = A.ACCOUNT_ID " + 
 					"    WHERE " + 
 					"        A.ACTIVE = 1 AND " + 
 					"        B.ACTIVE = 1 AND " + 
@@ -195,12 +195,12 @@ public class ContractDAO extends BaseDAO{
 			// Bổ sung ORDER BY để sắp xếp theo độ ưu tiên giảm dần và thời gian tạo tăng dần
 			String sql = "SELECT A.*, B.TYPE CONTRACT_TYPE, B.ISSUER_ID, B.PRODUCT_ID, B.`STATUS` CONTRACT_STATUS\r\n" + 
 					"	FROM TBL_CONTRACT_REGS A\r\n" + 
-					"		LEFT JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
+					"		INNER JOIN TBL_CONTRACTS B ON B.CONTRACT_ID = A.CONTRACT_ID\r\n" + 
 					"	WHERE\r\n" + 						
 					"		A.STATUS = 'APP' AND\r\n" + 
 					"		A.ACCOUNT_ID = ? AND\r\n" +  
 					"		A.ACTIVE = 1 AND\r\n" +
-					"		A.SCAN_STATUS  = 'NEW'\r\n" +
+					"		A.SCAN_STATUS = 'NEW'\r\n" +
 					"	ORDER BY A.PRIORITY DESC, A.CREATED_TIME ASC"; 
 			
 			conn = getConnection();
@@ -243,7 +243,7 @@ public class ContractDAO extends BaseDAO{
 		return contractRegs;
 	}
 	
-	public static String insert(ExecPaymentAuto execPaymentAutos) {
+	public static String insertOrderPayment(ExecPaymentAuto execPaymentAutos) {
 
 		Connection conn = null;
 		CallableStatement proc = null;
@@ -764,7 +764,7 @@ public class ContractDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 			//
-			String sql = "UPDATE TBL_CONTRACT_REGS SET SCAN_STATUS ='PRC', RELOAD_TIME = NOW() WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND SCAN_STATUS = '"+contractReg.getScanStatus()+"'";
+			String sql = "UPDATE TBL_CONTRACT_REGS SET SCAN_STATUS = 'PRC', RELOAD_TIME = NOW() WHERE FOLLOW_ID = '"+contractReg.getFollowId()+"' AND SCAN_STATUS = '"+contractReg.getScanStatus()+"'";
 			stmt.addBatch(sql);
 			System.out.println(">> SQL: " + sql);
 			//

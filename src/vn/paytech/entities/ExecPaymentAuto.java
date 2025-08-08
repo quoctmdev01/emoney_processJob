@@ -50,6 +50,8 @@ public class ExecPaymentAuto {
 	
 	OrderPayment orderPayment;
 	OrderBatch orderBatch;
+	
+	String batchType;
 
 	public String toJSON() {
 		String json = "";
@@ -341,7 +343,13 @@ public class ExecPaymentAuto {
 	public void setOrderBatch(OrderBatch orderBatch) {
 		this.orderBatch = orderBatch;
 	}
-	
-	
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
 
 }
