@@ -103,135 +103,111 @@ public class NEWContractProcessor extends Thread {
 					        LocalTime timePlus			= 	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 					        LocalTime timeMinus 		= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
 					       
-					        
 					        Partner partner 			= 	new Partner();
 					        String 	prefix 				=	"";
-							
-					        // Chay lai ngay bat cu time nao
-					        if (scanStatus.equalsIgnoreCase("REC")) {
-					        	runProcess 	= 	true;
-					        	// partnerPayment.setOldScanStatus("REC");
-					        	System.out.println("Tao don moi ngay...");
-					        	
-					        }else {
-					        							        
-						        // 	Check reset chu ky theo ngay | Tuan | Thang		
-					        	//	timeMinus = startTime - time config MINUTE_START_TIME_RESET
-								if(		(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
-									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
-									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")	== true && currDayOfMonth == dayOfMonth)
-								) {
-	
-									//resetProcess 	= 	true;
-									
-									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
-									partnerPayment.setOldScanStatus(scanStatus);
-									partnerPayment.setScanStatus("NEW");
-									partnerPayment.setScanReason("Chờ quét");
-									String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
-									if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					        String 	batchType 			=	"AUTO";
+					        
+					        //
+					        partner 	= 	PartnerDAO.getPartner(partnerId);
+			    			if (partner == null) {
+
+			    				NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | null]");
+								notify.start();
+			    			}
+			    			if (partner.getActive() != 1) {
+
+			    				NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | active: "+partner.getActive()+"]");
+								notify.start();
+			    			}else {
+			    				prefix 	= 	partner.getPrefix();
+			    				
+			    				// Chay lai ngay bat cu time nao
+						        if (scanStatus.equalsIgnoreCase("REC")) {
+						        	batchType	=	"MANUAL";
+						        	runProcess 	= 	true;
+						        	// partnerPayment.setOldScanStatus("REC");
+						        	System.out.println("Quet phien moi ngay...");
+						        	
+						        }else {
+						        							        
+							        // 	Check reset chu ky theo ngay | Tuan | Thang		
+						        	//	timeMinus = startTime - time config MINUTE_START_TIME_RESET
+									if(		(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
+										|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
+										|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")		== true && currDayOfMonth == dayOfMonth)
+									) {
+		
+										//resetProcess 	= 	true;
 										
-										NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
-										notify.start();
+										// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
+										partnerPayment.setOldScanStatus(scanStatus);
+										partnerPayment.setScanStatus("NEW");
+										partnerPayment.setScanReason("Chờ quét");
+										String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
+										if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+											
+											NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+											notify.start();
+										}
 									}
-								}
-					        	
-						        // 	Check TAO DON theo ngay | Tuan | Thang - 
-								//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
-								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
-									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
-									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
-								) {
-	
-					        		runProcess 	= 	true;
-					        		
-					        		partner 	= 	PartnerDAO.getPartner(partnerId);
-					    			if (partner == null) {
-
-					    				NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | null]");
-										notify.start();
-					    			}
-					    			if (partner.getActive() != 1) {
-
-					    				NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | active: "+partner.getActive()+"]");
-										notify.start();
-					    			}else {
-					    				prefix 	= 	partner.getPrefix();
-					    			}
-								}								
-					        }
-					        
-					        
-					        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
-					        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
-					        
-							if(runProcess) {
-								
-								// Lists hop dong
-								ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
-								
-								if(contractRegs.size() > 0){
+						        	
+							        // 	Check TAO DON theo ngay | Tuan | Thang - 
+									//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
+									if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
+										|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
+										|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
+									) {
+		
+						        		runProcess 	= 	true;
+						        		
+									}								
+						        }
+						        
+						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO DON: "+ runProcess + " | RESET: "+ resetProcess;
+						        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
+						        
+								if(runProcess) {
 									
+									// Lists hop dong
+									ArrayList<ContractReg>	 contractRegs = ContractDAO.getContractRegs(accountId);
 									
-									
-									// Tạo danh sách các đối tượng Product
-							       // List<Product> products = new ArrayList<>();
-							        
-									
-									for (ContractReg contractReg : contractRegs) {
+									if(contractRegs.size() > 0){
 										
-//										String productId 	= 	"EVN";
-//										if (contractReg.getProductId() != null && !contractReg.getProductId().isEmpty()) {								
-//											productId 		= 	contractReg.getProductId();
-//										}
-//										
-//										products.add(new Product(productId, contractReg.getContractId(), 1, 1));
-										ExecPaymentAuto trans = new ExecPaymentAuto();
-										trans.setPartnerId(partnerId);
-										trans.setPrefix(prefix);
-										trans.setAccountId(accountId);
-										trans.setLeader(leader);
-										trans.setManager(manager);
-										String refer = getDayNow();
-										trans.setRefer(refer);
-										trans.setAutoCharge(0);
-										trans.setEmail(emailTo);
-										trans.setType("SCAN");
-										trans.setMappingId(mappingId);
-										trans.setConfigId(configId);
-										
-										partnerPayment.setScanStatus("PRC");
-										partnerPayment.setScanReason("Đang xử lý");
-										
-										// Sử dụng Gson để chuyển đổi danh sách sang JSON
-//								        Gson gson = new Gson();
-//								        String json = gson.toJson(products);
-//								        trans.setProducts(json);
-										trans.setContractId(contractReg.getContractId());
-										trans.setContractReg(contractReg);
+										// Tạo danh sách các đối tượng Product
+								       // List<Product> products = new ArrayList<>();
 								        
-								        RequestThread newRequest = new RequestThread(trans);
-										requests.add(newRequest);
-										TEMP.put(trans.getAccountId(), "1");
+										
+										for (ContractReg contractReg : contractRegs) {
+											
+											ExecPaymentAuto trans = new ExecPaymentAuto();
+											trans.setPartnerId(partnerId);
+											trans.setPrefix(prefix);
+											trans.setAccountId(accountId);
+											trans.setLeader(leader);
+											trans.setManager(manager);
+											//String refer = getDayNow();
+											trans.setRefer(getDayNow());
+											trans.setAutoCharge(0);
+											trans.setEmail(emailTo);
+											trans.setType("SCAN");
+											trans.setMappingId(mappingId);
+											trans.setConfigId(configId);
+											
+//											partnerPayment.setScanStatus("PRC");
+//											partnerPayment.setScanReason("Đang xử lý");
+											
+											trans.setContractId(contractReg.getContractId());
+											trans.setContractReg(contractReg);
+											trans.setBatchType(batchType);
+									        
+									        RequestThread newRequest = new RequestThread(trans);
+											requests.add(newRequest);
+											TEMP.put(trans.getAccountId(), "1");
+										}
+										
 									}
-									
-									// In ra chuỗi JSON của danh sách
-//									if(products.size() > 0){
-//										
-//										partnerPayment.setScanStatus("PRC");
-//										partnerPayment.setScanReason("Đang xử lý");
-//										
-//										// Sử dụng Gson để chuyển đổi danh sách sang JSON
-//								        Gson gson = new Gson();
-//								        String json = gson.toJson(products);
-//								        trans.setProducts(json);
-//								        
-//								        RequestThread newRequest = new RequestThread(trans);
-//										requests.add(newRequest);
-//										TEMP.put(trans.getAccountId(), "1");
-//									}
 								}
-							}
+			    			}
 						}
 						
 						if(requests.size() <= 0) partnerPayments.clear();

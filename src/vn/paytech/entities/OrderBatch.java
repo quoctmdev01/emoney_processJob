@@ -13,12 +13,14 @@ public class OrderBatch {
 	
 	private String batchId;
 	private String batchType;
+	private String status;
+	private String reason;
 	private String billStatus;
 	private Date billTime;
 	private int billCount;
 	private String reconStatus;
 	private Date reconTime;
-	private int recontCount;
+	private int reconCount;
 	private String acountId;
 	private String leader;
 	private String manager;
@@ -29,6 +31,7 @@ public class OrderBatch {
 	private Time startBillTime;
 	private Time confirmTime;
 	private Time startReconTime;
+	private String result;
 	
 	public String getBatchId() {
 		return batchId;
@@ -41,6 +44,19 @@ public class OrderBatch {
 	}
 	public void setBatchType(String batchType) {
 		this.batchType = batchType;
+	}
+	
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
+	}
+	public String getReason() {
+		return reason;
+	}
+	public void setReason(String reason) {
+		this.reason = reason;
 	}
 	public String getBillStatus() {
 		return billStatus;
@@ -62,11 +78,11 @@ public class OrderBatch {
 		this.reconStatus = reconStatus;
 	}
 
-	public int getRecontCount() {
-		return recontCount;
+	public int getReconCount() {
+		return reconCount;
 	}
-	public void setRecontCount(int recontCount) {
-		this.recontCount = recontCount;
+	public void setReconCount(int reconCount) {
+		this.reconCount = reconCount;
 	}
 	public String getAcountId() {
 		return acountId;
@@ -133,6 +149,12 @@ public class OrderBatch {
 	}
 	public void setStartReconTime(Time startReconTime) {
 		this.startReconTime = startReconTime;
+	}
+	public String getResult() {
+		return result;
+	}
+	public void setResult(String result) {
+		this.result = result;
 	}
 	
 

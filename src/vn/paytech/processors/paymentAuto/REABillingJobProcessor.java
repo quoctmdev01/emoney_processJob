@@ -106,137 +106,136 @@ public class REABillingJobProcessor extends Thread {
 					        
 					        Partner partner 			= 	new Partner();
 					        String 	prefix 				=	"";
-							
-					        // Chay lai ngay bat cu time nao
-					        if (scanStatus.equalsIgnoreCase("REC")) {
-					        	runProcess 	= 	true;
-					        	// partnerPayment.setOldScanStatus("REC");
-					        	System.out.println("Tao don moi ngay...");
-					        	
-					        }else {
-					        	
-								// 	Check TAO DON theo ngay | Tuan | Thang - 
-								//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
-								if(		((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
-										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
-										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
+					        String 	batchType 			=	"AUTO";
+					        
+					        partner 	= 	PartnerDAO.getPartner(partnerId);
+							if (partner == null) {
+
+								NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | null]");
+								notify.start();
+							}
+							if (partner.getActive() != 1) {
+
+								NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | active: "+partner.getActive()+"]");
+								notify.start();
+							}else {
+								prefix 	= 	partner.getPrefix();
+								
+								// Chay lai ngay bat cu time nao
+						        if (scanStatus.equalsIgnoreCase("REC")) {
+						        	
+						        	batchType	=	"MANUAL";
+						        	runProcess 	= 	true;
+						        	// partnerPayment.setOldScanStatus("REC");
+						        	System.out.println("Gom don moi ngay...");
+						        	
+						        }else {
+						        	
+									// 	Check TAO DON theo ngay | Tuan | Thang - 
+									//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
+									if(		((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
+										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 		== true && currDayOfWeek.equals(dayOfWeek))
+										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 		== true && currDayOfMonth == dayOfMonth)
 										) {
 
-									runProcess 	= 	true;
+										runProcess 	= 	true;
 
-									partner 	= 	PartnerDAO.getPartner(partnerId);
-									if (partner == null) {
+										
+									}	
 
-										NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | null]");
-										notify.start();
-									}
-									if (partner.getActive() != 1) {
-
-										NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | active: "+partner.getActive()+"]");
-										notify.start();
-									}else {
-										prefix 	= 	partner.getPrefix();
-									}
-								}	
-
-								if(		((now.isAfter(endTime) && now.isBefore(endTimePlus)) && cycleType.equals("DAILY") 		== true ) 
+									if(		((now.isAfter(endTime) && now.isBefore(endTimePlus)) && cycleType.equals("DAILY") 		== true ) 
 										|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
 										|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
-										) {
+											) {
 
-									runProcess 	= 	true;
-									forceGroup  = 	true;
+										runProcess 	= 	true;
+										forceGroup  = 	true;
 
-									partner 	= 	PartnerDAO.getPartner(partnerId);
-									if (partner == null) {
-
-										NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | null]");
-										notify.start();
-									}
-									if (partner.getActive() != 1) {
-
-										NotificationProcessor notify	=	new NotificationProcessor(">> getPartner: [ partner: "+partnerId+" | active: "+partner.getActive()+"]");
-										notify.start();
-									}else {
-										prefix 	= 	partner.getPrefix();
-									}
-								}	
-					        }
-					        
-					        
-					        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
-					        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
-					        
-							if(runProcess) {
-								
-								// Lists hop dong
-								List<ContractBillingJob>	 contractBillingJobs = ContractBillingJobDAO.createOrderGroup(accountId, 700000, 10, forceGroup);
-								
-								if(contractBillingJobs.size() > 0){
+									}	
+						        }
+						        
+						        
+						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
+						        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
+						        
+								if(runProcess) {
 									
-									ExecPaymentAuto trans = new ExecPaymentAuto();
-									trans.setPartnerId(partnerId);
-									trans.setPrefix(prefix);
-									trans.setAccountId(accountId);
-									trans.setLeader(leader);
-									trans.setManager(manager);
-									String refer = getDayNow();
-									trans.setRefer(refer);
-									trans.setAutoCharge(0);
-									trans.setEmail(emailTo);
-									trans.setType("CREATE_ORDER");
-									trans.setMappingId(mappingId);
-									trans.setConfigId(configId);
+									/*	thuongnv: 
+										+	Đưa số tiền, số lượng 700000, 10 ra constants
+									 */
 									
-									trans.setBillTime(partnerPayment.getBillTime());
-									trans.setReconTime(partnerPayment.getReconTime());
-									trans.setStartTime(startTime);
+									// Lists hop dong
+									List<ContractBillingJob>	 contractBillingJobs = ContractBillingJobDAO.createOrderGroup(accountId, 700000, 10, forceGroup);
 									
-									// Luu don hang trich no
-									String orderId = prefix + Commons.getUUID();
-									trans.setOrderId(orderId);
-									
-									// Tạo danh sách các đối tượng Product
-							        List<Product> products = new ArrayList<>();
-							        
-									
-									for (ContractBillingJob contractBillingJob : contractBillingJobs) {
+									if(contractBillingJobs.size() > 0){
 										
-										Product product = new Product();
-										product.setIssuerId("EVN");
-										product.setTarget(contractBillingJob.getContractId());
-										product.setType("ELECTRIC");
-										products.add(product);
-									}
-									
-									// update orderId
-									String updateContractBilling = ContractBillingJobDAO.updateOrderId(contractBillingJobs, orderId);
-									if(updateContractBilling.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+										ExecPaymentAuto trans = new ExecPaymentAuto();
+										trans.setPartnerId(partnerId);
+										trans.setPrefix(prefix);
+										trans.setAccountId(accountId);
+										trans.setLeader(leader);
+										trans.setManager(manager);
+										//String refer = getDayNow();
+										trans.setRefer(getDayNow());
+										trans.setAutoCharge(0);
+										trans.setEmail(emailTo);
+										trans.setType("CREATE_ORDER");
+										trans.setMappingId(mappingId);
+										trans.setConfigId(configId);
 										
-										System.out.println(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
+										trans.setBillTime(partnerPayment.getBillTime());
+										trans.setReconTime(partnerPayment.getReconTime());
+										trans.setStartTime(startTime);
 										
-										NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
-										notify.start();
-										return;
-									}
-									
-									// In ra chuỗi JSON của danh sách
-									if(products.size() > 0){
+										// Luu don hang trich no
+										String orderId = prefix + Commons.getUUID();
+										trans.setOrderId(orderId);
+										trans.setBatchType(batchType);
 										
-										partnerPayment.setScanStatus("PRC");
-										partnerPayment.setScanReason("Đang xử lý");
-										
-										// Sử dụng Gson để chuyển đổi danh sách sang JSON
-								        Gson gson = new Gson();
-								        String json = gson.toJson(products);
-								        trans.setProducts(json);
+										// Tạo danh sách các đối tượng Product
+								        List<Product> products = new ArrayList<>();
 								        
-								        RequestThread newRequest = new RequestThread(trans);
-										requests.add(newRequest);
-										TEMP.put(trans.getAccountId(), "1");
+										
+										for (ContractBillingJob contractBillingJob : contractBillingJobs) {
+											
+											Product product = new Product();
+											product.setType("ELECTRIC");
+											product.setIssuerId("EVN");
+											product.setTarget(contractBillingJob.getContractId());
+											products.add(product);
+										}
+										
+										// update orderId
+										String updateContractBilling = ContractBillingJobDAO.updateOrderId(contractBillingJobs, orderId);
+										if(updateContractBilling.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+											
+											System.out.println(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
+											
+											NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
+											notify.start();
+											return;
+										}
+										
+										// In ra chuỗi JSON của danh sách
+										if(products.size() > 0){
+											
+											partnerPayment.setScanStatus("PRC");
+											partnerPayment.setScanReason("Đang xử lý");
+											
+											// Sử dụng Gson để chuyển đổi danh sách sang JSON
+									        Gson gson = new Gson();
+									        String json = gson.toJson(products);
+									        trans.setProducts(json);
+									        
+									        RequestThread newRequest = new RequestThread(trans);
+											requests.add(newRequest);
+											TEMP.put(trans.getAccountId(), "1");
+										}
 									}
 								}
 							}
+							
+					        
 						}
 						
 						if(requests.size() <= 0) partnerPayments.clear();

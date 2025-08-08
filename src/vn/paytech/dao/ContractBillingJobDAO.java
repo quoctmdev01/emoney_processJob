@@ -165,7 +165,7 @@ public class ContractBillingJobDAO extends BaseDAO {
 			conn.setAutoCommit(false);
 
 			 // Định nghĩa các câu lệnh SQL với placeholder '?'
-		    String updateSql = "UPDATE TBL_CONTRACT_BILLING_JOBS SET RELOAD_COUNT = RELOAD_COUNT +1, RELOAD_TIME = now()  WHERE BILL_ID = ? AND sTATUS =?";
+		    String updateSql = "UPDATE TBL_CONTRACT_BILLING_JOBS SET RELOAD_COUNT = RELOAD_COUNT + 1, RELOAD_TIME = now() WHERE BILL_ID = ? AND STATUS =?";
 
 		    // Bắt đầu transaction
 		    conn.setAutoCommit(false);
