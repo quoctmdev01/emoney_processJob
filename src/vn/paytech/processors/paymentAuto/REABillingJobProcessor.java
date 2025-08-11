@@ -168,7 +168,7 @@ public class REABillingJobProcessor extends Thread {
 									// Lists hop dong
 									List<ContractBillingJob>	 contractBillingJobs = ContractBillingJobDAO.createOrderGroup(accountId, 700000, 10, forceGroup);
 									
-									if(contractBillingJobs.size() > 0){
+ 									if(contractBillingJobs.size() > 0){
 										
 										ExecPaymentAuto trans = new ExecPaymentAuto();
 										trans.setPartnerId(partnerId);

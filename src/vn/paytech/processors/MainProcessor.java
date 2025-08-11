@@ -45,36 +45,36 @@ public class MainProcessor {
 			TimeZone.setDefault(TimeZone.getTimeZone("Asia/Bangkok"));
 			//
 			KeywordProcessor.shareInstance().start();			
-			ReloadProcessor.shareInstance().start();
-			REQProcessor.shareInstance().start();
-			RCKProcessor.shareInstance().start();
-			RYTProcessor.shareInstance().start();
-			REVProcessor.shareInstance().start();
-			// Mypoint
-			ScanProcessor.shareInstance().start();
-			RewardProcessor.shareInstance().start();
-			//VA
-			PENProcessor.shareInstance().start();
-			//VOCProcessor.shareInstance().start();
-			PENPincodeProcessor.shareInstance().start();
-			
-			// auto payment bill
-			NEWContractProcessor.shareInstance().start();
-			REQContractProcessor.shareInstance().start();
-			APPContractProcessor.shareInstance().start();
-			RCKContractProcessor.shareInstance().start();	
+//			ReloadProcessor.shareInstance().start();
+//			REQProcessor.shareInstance().start();
+//			RCKProcessor.shareInstance().start();
+//			RYTProcessor.shareInstance().start();
+//			REVProcessor.shareInstance().start();
+//			// Mypoint
+//			ScanProcessor.shareInstance().start();
+//			RewardProcessor.shareInstance().start();
+//			//VA
+//			PENProcessor.shareInstance().start();
+//			//VOCProcessor.shareInstance().start();
+//			PENPincodeProcessor.shareInstance().start();
+//			
+//			// auto payment bill
+//			NEWContractProcessor.shareInstance().start();
+//			REQContractProcessor.shareInstance().start();
+//			APPContractProcessor.shareInstance().start();
+//			RCKContractProcessor.shareInstance().start();	
 			REABillingJobProcessor.shareInstance().start();
-			REQBillingJobProcessor.shareInstance().start();
-			
-			
-			REASendMailProcessor.shareInstance().start();
-			SUCSendMailProcessor.shareInstance().start();
-			
-			RegisterProcessor.shareInstance().start();
-			UnregisterProcessor.shareInstance().start();
-			InquiryProcessor.shareInstance().start();
-			
-			InquiryCancelProcessor.shareInstance().start();
+//			REQBillingJobProcessor.shareInstance().start();
+//			
+//			
+//			REASendMailProcessor.shareInstance().start();
+//			SUCSendMailProcessor.shareInstance().start();
+//			
+//			RegisterProcessor.shareInstance().start();
+//			UnregisterProcessor.shareInstance().start();
+//			InquiryProcessor.shareInstance().start();
+//			
+//			InquiryCancelProcessor.shareInstance().start();
 			
 			while(true){
 				if(

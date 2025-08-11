@@ -48,6 +48,7 @@ public class PaymentAuto {
 	private LocalTime endTime;
 	private Time billTime;
 	private Time reconTime;
+	private LocalTime readyTime;
 	
 	public String toJSON() {
 		String json = "";
@@ -297,6 +298,16 @@ public class PaymentAuto {
 
 	public void setReconTime(Time reconTime) {
 		this.reconTime = reconTime;
+	}
+
+
+	public LocalTime getReadyTime() {
+		return readyTime;
+	}
+
+
+	public void setReadyTime(LocalTime readyTime) {
+		this.readyTime = readyTime;
 	}
 
 
