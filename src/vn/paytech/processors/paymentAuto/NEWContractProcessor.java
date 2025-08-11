@@ -94,7 +94,7 @@ public class NEWContractProcessor extends Thread {
 							int 	dayOfMonth 			= 	partnerPayment.getDayOfMonth();
 							String 	emailTo 			= 	partnerPayment.getEmailTo();
 							//LocalTime startTime			= 	partnerPayment.getStartTime();	
-							LocalTime startTime			= 	LocalTime.parse(MainConfig.START_TIME_SCAN);
+							LocalTime startTime			= 	partnerPayment.getReadyTime();
 							String scanStatus			= 	partnerPayment.getScanStatus();							
 					        LocalDate today 			= 	LocalDate.now();					        
 					        DayOfWeek currDayOfWeek 	= 	today.getDayOfWeek();					        

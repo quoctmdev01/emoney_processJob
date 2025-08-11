@@ -17,10 +17,8 @@ import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
-import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
-import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.FileLogger;
 
 public class ContractDAO extends BaseDAO{
@@ -56,7 +54,7 @@ public class ContractDAO extends BaseDAO{
 			String sql = "WITH RankedRecords AS (" + 
 					"    SELECT " + 
 					"        A.ID, A.ACCOUNT_ID, A.PARTNER_ID, A.CONFIG_ID, A.SERVICE_TYPE, A.PRODUCT_TYPE, A.PRIORITY, A.SCAN_STATUS, A.SCAN_REASON, A.LAST_RUN_TIME, A.NEXT_RUN_TIME, A.TRANSFER_FLAG, A.EMAIL_TO, A.EMAIL_CC, A.EMAIL_BCC, " + 
-					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, C.LEADER, C.MANAGER, B.END_TIME, B.BILL_TIME, B.RECON_TIME," + 
+					"        B.CONFIG_NAME, B.CYCLE_TYPE, B.DAY_OF_WEEK, B.DAY_OF_MONTH, B.READY_TIME,B.START_TIME, B.CONFIRM_TIME, B.CONFIRM_WEEK_DAY, B.CONFIRM_MONTH_DAY, C.LEADER, C.MANAGER, B.END_TIME, B.BILL_TIME, B.RECON_TIME," + 
 					"        ROW_NUMBER() OVER (PARTITION BY A.ACCOUNT_ID ORDER BY A.PRIORITY DESC) AS RowNum " + 
 					"    FROM " + 
 					"        TBL_TEMPLATE_MAPPINGS A " + 
@@ -156,6 +154,13 @@ public class ContractDAO extends BaseDAO{
 						paymentAuto.setReconTime(rs.getTime("RECON_TIME"));
 					} catch (Exception e) {
 					}
+					
+					Time readyTime 	= 	rs.getTime("READY_TIME");
+					if (readyTime != null) {
+					    LocalTime readyTimeLocalTime = readyTime.toLocalTime();
+					    paymentAuto.setReadyTime(readyTimeLocalTime);
+					}
+					
 					
 					try {
 						paymentAuto.setEmailTo(rs.getString("EMAIL_TO"));
