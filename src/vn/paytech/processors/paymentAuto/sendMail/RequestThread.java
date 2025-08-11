@@ -6,7 +6,6 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.connect.ProviderHub;
 import vn.paytech.dao.OrderBatchDAO;
-import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.utilities.FileLogger;
@@ -26,7 +25,7 @@ public class RequestThread extends Thread {
 			execPaymentAutos.setRequestId(UUID.randomUUID().toString().replace("-", ""));
 			
 			// UPDATE
-			String reload = OrderPaymentDAO.resetStatusSendMail(execPaymentAutos);
+			String reload = OrderBatchDAO.resetStatusSendMail(execPaymentAutos);
 			if (reload.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 
 				System.out.println(">> RELOAD: [ Update: " + reload + " | " + execPaymentAutos.toJSON() + "]");

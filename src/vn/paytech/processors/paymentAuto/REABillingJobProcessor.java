@@ -102,7 +102,10 @@ public class REABillingJobProcessor extends Thread {
 					        LocalTime timeMinus 		= 	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
 					        
 					        LocalTime endTime 			= 	partnerPayment.getEndTime();
-					        LocalTime endTimePlus 		= 	endTime.plusSeconds(60);
+					        
+					        LocalTime endTimePlus = null;
+					        if(endTime != null)  
+					        endTimePlus 		= 	endTime.plusSeconds(60);
 					        
 					        Partner partner 			= 	new Partner();
 					        String 	prefix 				=	"";
@@ -229,6 +232,17 @@ public class REABillingJobProcessor extends Thread {
 											requests.add(newRequest);
 											TEMP.put(trans.getAccountId(), "1");
 										}
+										
+										if(requests.size() <= 0) partnerPayments.clear();
+										else {
+											for (RequestThread reqProcess : requests) {
+												reqProcess.start();
+											}
+											for (RequestThread reqProcess : requests) {
+												reqProcess.join();
+											}
+										}
+
 									}
 								}
 							}
@@ -236,15 +250,6 @@ public class REABillingJobProcessor extends Thread {
 					        
 						}
 						
-						if(requests.size() <= 0) partnerPayments.clear();
-						else{
-							for (RequestThread reqProcess : requests) {
-								reqProcess.start();
-							}
-							for (RequestThread reqProcess : requests) {
-								reqProcess.join();
-							}
-						}
 					}
 					
 					System.out.println("++++++++++++++  NEW END  ++++++++++++++++");

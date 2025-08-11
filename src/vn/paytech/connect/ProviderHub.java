@@ -33,7 +33,7 @@ public class ProviderHub {
 			client.setConnectTimeout(MainConfig.PROXY_GW_TIMEOUT * 1000);
 			WebResource webResource = client.resource(MainConfig.PROVIDER_HUB_URL+"/reconcile/send-mail");
 			
-			String body = "{\"orderId\":\"" + execPaymentAutos.getOrderId() + "\", \"type\":\""+type+"\"}";
+			String body = "{\"batchId\":\"" + execPaymentAutos.getOrderId() + "\", \"type\":\""+type+"\"}";
 			String traceId = execPaymentAutos.getRequestId();
 			FileLogger.log(">> Execute Request: "+execPaymentAutos.getOrderId()+" [traceId: "+traceId+" | " + body + "]", LogType.PROVIDER_HUB);
 			

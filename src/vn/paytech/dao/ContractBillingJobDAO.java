@@ -111,11 +111,11 @@ public class ContractBillingJobDAO extends BaseDAO {
 			String replace_status = "", replace_count = "";
 			if(status.equalsIgnoreCase("REQ")) {
 				replace_status 	= "STATUS = 'REQ'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_PROCESS;
+				replace_count 	= "RELOAD_COUNT <= 5";
 			}
 			else if(status.equalsIgnoreCase("NEW")) {
 				replace_status 	= "STATUS = 'NEW'";
-				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_RCK_PROCESS;
+				replace_count 	= "RELOAD_COUNT <= 5";
 			}
 			
 			String sql = "SELECT * FROM TBL_CONTRACT_BILLING_JOBS WHERE "+replace_status+" AND "+replace_count+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_PER_TRANSACTION+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_TRANSACTION_LOAD;
@@ -227,11 +227,9 @@ public class ContractBillingJobDAO extends BaseDAO {
 			//
 			if(exec.getStatus().equalsIgnoreCase("SUC") || exec.getStatus().equalsIgnoreCase("REJ") || exec.getStatus().equalsIgnoreCase("FAI")) {
 
-				stmt.addBatch("UPDATE TBL_CONTRACT_BILLING_JOBS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE BILL_ID  = '"+exec.getBillId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
-				
+				stmt.addBatch("UPDATE TBL_CONTRACT_BILLING_JOBS SET AMOUNT ="+exec.getAmount()+", STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE BILL_ID = '"+exec.getBillId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
 				if (exec.getStatus().equalsIgnoreCase("REJ") || exec.getStatus().equalsIgnoreCase("FAI")) 
-					stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET STATUS = 'SUC', UPDATED_TIME = NOW() WHERE ACCOUNT_ID  = '"+exec.getAccountId()+"' AND CONTRACT_ID = '"+exec.getContractId()+"' AND STATUS = 'PRC'");
-				
+					stmt.addBatch("UPDATE TBL_CONTRACT_REGS SET SCAN_STATUS = 'SUC', UPDATED_TIME = NOW() WHERE ACCOUNT_ID  = '"+exec.getAccountId()+"' AND CONTRACT_ID = '"+exec.getContractId()+"' AND SCAN_STATUS = 'PRC'");
 			}
 			else if(exec.getStatus().equalsIgnoreCase("REA")) {
 

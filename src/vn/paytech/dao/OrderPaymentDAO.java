@@ -120,6 +120,11 @@ public class OrderPaymentDAO extends BaseDAO {
 					} catch (Exception e) {
 					}
 					
+					try {
+						order.setStatus(rs.getString("STATUS"));
+					} catch (Exception e) {
+					}
+					
 					
 					orderPayments.add(order);
 				} catch (Exception e) {

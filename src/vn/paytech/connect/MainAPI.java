@@ -935,18 +935,18 @@ public class MainAPI {
 						System.out.println(">> Cap nhat yc gui mail thong bao cuoc ngay");
 						// Gui mail thong bao cuoc					
 						// Update send to 099 // Cho gui mail
-						execPaymentAutos.setOrderId(orderId);
-						execPaymentAutos.setStatus(status);
-						execPaymentAutos.setBillCount(0);
-						execPaymentAutos.setBillStatus("099");
-						
-						String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
-						if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-							System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
-							
-							NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
-							notify.start();
-						}
+//						execPaymentAutos.setOrderId(orderId);
+//						execPaymentAutos.setStatus(status);
+//						execPaymentAutos.setBillCount(0);
+//						execPaymentAutos.setBillStatus("099");
+//						
+//						String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+//						if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//							System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+//							
+//							NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
+//							notify.start();
+//						}
 						
 						//	Co can duyet don ngay khong ???
 						

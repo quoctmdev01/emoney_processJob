@@ -3,9 +3,10 @@ package vn.paytech.processors.paymentAuto.sendMail;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
+
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
-import vn.paytech.dao.OrderPaymentDAO;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.processors.MainProcessor;
 import vn.paytech.utilities.FileLogger;
@@ -43,7 +44,7 @@ public class SUCSendMailProcessor extends Thread {
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_SUC_SENDMAIL_PROCESSOR != 1) continue;
 					//
-					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderPaymentDAO.getOrderPaymentsForSendMail("SUC");
+					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderBatchDAO.getOrderBatchForSendMail("SUC");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
 					int number_rounds	=	0;
 					while(execPaymentAutos.size() > 0){							

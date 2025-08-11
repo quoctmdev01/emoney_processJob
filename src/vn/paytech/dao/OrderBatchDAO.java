@@ -148,12 +148,13 @@ public class OrderBatchDAO extends BaseDAO {
 			//stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'PRC', SCAN_REASON = 'Đang xử lý', LAST_RUN_TIME = NOW() WHERE ID = "+orderPayment.getMappingId());
 			stmt.addBatch(
 		            "INSERT INTO TBL_ORDER_BATCHES " +
-		            "(BATCH_ID, BATCH_TYPE, BILL_STATUS, START_BILL_TIME, BILL_COUNT, " +
+		            "(BATCH_ID, BATCH_TYPE, STATUS,BILL_STATUS, START_BILL_TIME, BILL_COUNT, " +
 		            " RECON_STATUS, START_RECON_TIME, RECON_COUNT, " +
 		            " ACCOUNT_ID, LEADER, MANAGER, PARTNER_ID) " +
 		            "VALUES ('"
 		            + orderBatch.getBatchId()   + "', '"
 		            + orderBatch.getBatchType() + "', '"
+		            + orderBatch.getStatus() + "', '"
 		            + orderBatch.getBillStatus()+ "', '"
 		            + orderBatch.getStartBillTime()  + "', "
 		            + orderBatch.getBillCount() + ", '"
@@ -329,7 +330,7 @@ public class OrderBatchDAO extends BaseDAO {
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			String sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'";
+			String sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"'";
 
 			stmt.addBatch(sql);
 			//
@@ -372,8 +373,59 @@ public class OrderBatchDAO extends BaseDAO {
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			String sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'";
+			String sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND RECON_STATUS = '"+execPaymentAuto.getStatus()+"'";
 
+			stmt.addBatch(sql);
+			//			System.out.println(">> SQL: " + sql);
+			//
+			int[] count = stmt.executeBatch();
+			boolean execute	= true;
+			for (int i = 0; i < count.length; i++) {
+				if(count[i] <= 0) {execute = false; break;}
+			}
+			if(!execute){
+				conn.rollback();
+				result = Suggest.FAIL;
+			}
+			else{
+				conn.commit();
+				result	=	Suggest.SUCCESS;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e.getStackTrace(), LogType.ERROR);
+			try {
+				if(conn != null) conn.rollback();
+			} catch (Exception e2) {
+				e2.printStackTrace();
+				FileLogger.log(e2.getStackTrace(), LogType.ERROR);
+			}
+		} finally {
+			releaseConnection(conn, proc, null);
+		}
+		return result;
+	}
+	
+	public static String resetStatusSendMail(ExecPaymentAuto execPaymentAuto) {
+
+		Connection conn = null;
+		CallableStatement proc = null;
+		String result	=	Suggest.SYSTEM_BUSY;
+		try {
+			conn = getConnection();
+			if(conn == null) return Suggest.SYSTEM_BUSY;
+			conn.setAutoCommit(false);
+			Statement stmt = conn.createStatement();
+
+			String sql ="";
+
+			if ("099".equals(execPaymentAuto.getBillStatus())) {
+				sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_COUNT = BILL_COUNT + 1  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'";
+			}else if ("099".equals(execPaymentAuto.getReconStatus())) {
+				sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_COUNT = RECON_COUNT + 1  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'";
+			}
+
+			//
 			stmt.addBatch(sql);
 			//			System.out.println(">> SQL: " + sql);
 			//
