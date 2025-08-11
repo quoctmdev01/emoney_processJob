@@ -62,16 +62,12 @@ public class RequestThread extends Thread {
 				System.out.println(">> save: " + save);
 				if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 					
-					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+contractBillingJob.toJSON()+"]");
+					NotificationProcessor notify	=	new NotificationProcessor(">> INSERT BILLDING JOBS: [ save: "+save+" | "+contractBillingJob.toJSON()+"]");
 					notify.start();
 					
 				}else {
-					
-					FileLogger.log(">> INSERT BILLDING ORDER - Request: orderId["+execPaymentAutos.getOrderId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
-					String result = Suggest.SUCCESS;
-					FileLogger.log(">> REGISTER ORDER - Response: orderId["+execPaymentAutos.getOrderId()+"][referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
-					
-					System.out.println(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+					FileLogger.log(">> INSERT BILLDING JOBS [accountId: "+execPaymentAutos.getAccountId()+"][contractId:"+execPaymentAutos.getContractId()+"]", LogType.AUTOPAYMENT);
+				
 				}
 			}
 			
@@ -93,13 +89,9 @@ public class RequestThread extends Thread {
 				}
 				
 				//	
-				FileLogger.log(">> CHECK AMOUNT - Request: orderId["+execPaymentAutos.getOrderId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
-				String result = MainAPI.queryCustomer(execPaymentAutos);
-				FileLogger.log(">> CHECK AMOUNT - Response: orderId["+execPaymentAutos.getOrderId()+"][referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
-
-				System.out.println(">> CHECK AMOUNT - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
-				
-
+				FileLogger.log(">> CHECK AMOUNT - Request: billId["+execPaymentAutos.getContractBillingJob().getBillId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
+				String result 	= 	MainAPI.queryCustomer(execPaymentAutos);
+				FileLogger.log(">> CHECK AMOUNT - Response: billId["+execPaymentAutos.getContractBillingJob().getBillId()+"]["+result+"]", LogType.AUTOPAYMENT);
 				
 			}
 			

@@ -129,7 +129,6 @@ public class REABillingJobProcessor extends Thread {
 						        	
 						        	batchType	=	"MANUAL";
 						        	runProcess 	= 	true;
-						        	// partnerPayment.setOldScanStatus("REC");
 						        	System.out.println("Gom don moi ngay...");
 						        	
 						        }else {
@@ -143,8 +142,7 @@ public class REABillingJobProcessor extends Thread {
 
 										runProcess 	= 	true;
 
-										
-									}	
+									}
 
 									if(		((now.isAfter(endTime) && now.isBefore(endTimePlus)) && cycleType.equals("DAILY") 		== true ) 
 										|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
@@ -158,8 +156,8 @@ public class REABillingJobProcessor extends Thread {
 						        }
 						        
 						        
-						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
-						        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
+						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | batchType: "+ batchType + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
+						        FileLogger.log(">> REGISTER ORDER - ["+logNEW+"]", LogType.AUTOPAYMENT);
 						        
 								if(runProcess) {
 									
