@@ -10,7 +10,6 @@ import java.util.Hashtable;
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.OrderBatchDAO;
-import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.processors.MainProcessor;
 import vn.paytech.utilities.FileLogger;
