@@ -125,7 +125,6 @@ public class NEWContractProcessor extends Thread {
 						        if (scanStatus.equalsIgnoreCase("REC")) {
 						        	batchType	=	"MANUAL";
 						        	runProcess 	= 	true;
-						        	// partnerPayment.setOldScanStatus("REC");
 						        	System.out.println("Quet phien moi ngay...");
 						        	
 						        }else {
@@ -163,8 +162,8 @@ public class NEWContractProcessor extends Thread {
 									}								
 						        }
 						        
-						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO DON: "+ runProcess + " | RESET: "+ resetProcess;
-						        FileLogger.log(">> APPROVE ORDER - logNEW: ["+logNEW+"]", LogType.AUTOPAYMENT);
+						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | batchType: "+ batchType + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO DON: "+ runProcess + " | RESET: "+ resetProcess;
+						        FileLogger.log(">> QUERY CONTRACT - ["+logNEW+"]", LogType.AUTOPAYMENT);
 						        
 								if(runProcess) {
 									
