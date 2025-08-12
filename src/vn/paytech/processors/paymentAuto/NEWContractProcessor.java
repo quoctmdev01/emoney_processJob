@@ -129,8 +129,7 @@ public class NEWContractProcessor extends Thread {
 						        	
 						        }else {
 						        							        
-							        // 	Check reset chu ky theo ngay | Tuan | Thang		
-						        	//	timeMinus = startTime - time config MINUTE_START_TIME_RESET
+							        // 	Check reset chu ky theo ngay | Tuan | Thang
 									if(		(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
 										|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
 										|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")		== true && currDayOfMonth == dayOfMonth)
@@ -150,8 +149,7 @@ public class NEWContractProcessor extends Thread {
 										}
 									}
 						        	
-							        // 	Check TAO DON theo ngay | Tuan | Thang - 
-									//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
+							        // 	Check TAO DON theo ngay | Tuan | Thang
 									if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
 										|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
 										|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)

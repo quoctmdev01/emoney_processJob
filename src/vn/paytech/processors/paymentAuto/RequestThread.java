@@ -112,8 +112,8 @@ public class RequestThread extends Thread {
 				orderBatch.setLeader(execPaymentAutos.getLeader());
 				orderBatch.setManager(execPaymentAutos.getManager());
 				orderBatch.setPartnerId(execPaymentAutos.getPartnerId());				
-				orderBatch.setStartBillTime(execPaymentAutos.getBillTime());
-				orderBatch.setStartReconTime(execPaymentAutos.getReconTime());
+//				orderBatch.setStartBillTime(execPaymentAutos.getBillTime());
+//				orderBatch.setStartReconTime(execPaymentAutos.getReconTime());
 				//
 				OrderPayment orderPayment = new OrderPayment();
 				orderPayment.setOrderId(execPaymentAutos.getOrderId());
@@ -167,7 +167,7 @@ public class RequestThread extends Thread {
 				}else if(execPaymentAutos.getBatchType().equalsIgnoreCase("MANUAL")) {
 					
 					OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(execPaymentAutos.getAccountId(), execPaymentAutos.getBatchType(), "NEW");
-					if(orderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+					if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
 						
 						NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
 						notify.start();

@@ -4,6 +4,7 @@
 package vn.paytech.entities;
 
 import java.sql.Time;
+import java.time.LocalTime;
 import java.util.Date;
 
 /**
@@ -26,11 +27,12 @@ public class OrderBatch {
 	private String manager;
 	private String partnerId;
 	
-	private Time startTime;
-	private Time endTime;
-	private Time startBillTime;
-	private Time confirmTime;
-	private Time startReconTime;
+	private LocalTime startTime;
+	private LocalTime endTime;
+	private LocalTime startBillTime;
+	private LocalTime confirmTime;
+	private LocalTime startReconTime;
+	
 	private String result;
 	
 	public String getBatchId() {
@@ -120,34 +122,34 @@ public class OrderBatch {
 	public void setReconTime(Date reconTime) {
 		this.reconTime = reconTime;
 	}
-	public Time getStartTime() {
+	public LocalTime getStartTime() {
 		return startTime;
 	}
-	public void setStartTime(Time startTime) {
-		this.startTime = startTime;
+	public void setStartTime(LocalTime startTime2) {
+		this.startTime = startTime2;
 	}
-	public Time getEndTime() {
+	public LocalTime getEndTime() {
 		return endTime;
 	}
-	public void setEndTime(Time endTime) {
+	public void setEndTime(LocalTime endTime) {
 		this.endTime = endTime;
 	}
-	public Time getStartBillTime() {
+	public LocalTime getStartBillTime() {
 		return startBillTime;
 	}
-	public void setStartBillTime(Time startBillTime) {
+	public void setStartBillTime(LocalTime startBillTime) {
 		this.startBillTime = startBillTime;
 	}
-	public Time getConfirmTime() {
+	public LocalTime getConfirmTime() {
 		return confirmTime;
 	}
-	public void setConfirmTime(Time confirmTime) {
+	public void setConfirmTime(LocalTime confirmTime) {
 		this.confirmTime = confirmTime;
 	}
-	public Time getStartReconTime() {
+	public LocalTime getStartReconTime() {
 		return startReconTime;
 	}
-	public void setStartReconTime(Time startReconTime) {
+	public void setStartReconTime(LocalTime startReconTime) {
 		this.startReconTime = startReconTime;
 	}
 	public String getResult() {

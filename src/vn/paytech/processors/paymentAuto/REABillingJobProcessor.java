@@ -19,9 +19,11 @@ import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractBillingJobDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.dao.PartnerDAO;
 import vn.paytech.entities.ContractBillingJob;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.Partner;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Product;
@@ -79,8 +81,7 @@ public class REABillingJobProcessor extends Thread {
 						
 						for (PaymentAuto partnerPayment : partnerPayments) {
 							
-							boolean runProcess 			= 	false;
-							boolean resetProcess 		= 	false;		
+							boolean runProcess 			= 	false;	
 							boolean forceGroup 			= 	false;
 							int 	mappingId 			= 	partnerPayment.getMappingId();
 							int 	configId 			= 	partnerPayment.getConfigId();
@@ -103,6 +104,9 @@ public class REABillingJobProcessor extends Thread {
 					        
 					        LocalTime endTime 			= 	partnerPayment.getEndTime();
 					        
+					        /*	thuongnv: 
+								+	endTime.plusSeconds(60); nghĩa là gì ?
+							 */
 					        LocalTime endTimePlus = null;
 					        if(endTime != null)  
 					        endTimePlus 		= 	endTime.plusSeconds(60);
@@ -124,17 +128,28 @@ public class REABillingJobProcessor extends Thread {
 							}else {
 								prefix 	= 	partner.getPrefix();
 								
-								// Chay lai ngay bat cu time nao
+								// Chay lai thu cong
 						        if (scanStatus.equalsIgnoreCase("REC")) {
 						        	
-						        	batchType	=	"MANUAL";
-						        	runProcess 	= 	true;
-						        	System.out.println("Gom don moi ngay...");
+						        	batchType					=	"MANUAL";
+						        	
+						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
+									if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+										
+										NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
+										notify.start();
+									}else {
+										
+										runProcess 	= 	true;
+										
+										startTime	=	infoOrderBatch.getStartTime();
+										timePlus	=	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
+										timeMinus	=	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
+									}
 						        	
 						        }else {
 						        	
-									// 	Check TAO DON theo ngay | Tuan | Thang - 
-									//	timePlus = startTime + time config MINUTE_START_TIME_PAYMENT
+									// 	Check TAO DON theo ngay | Tuan | Thang
 									if(		((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
 										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 		== true && currDayOfWeek.equals(dayOfWeek))
 										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 		== true && currDayOfMonth == dayOfMonth)
@@ -156,8 +171,8 @@ public class REABillingJobProcessor extends Thread {
 						        }
 						        
 						        
-						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | batchType: "+ batchType + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO don: "+ runProcess + " | RESET: "+ resetProcess;
-						        FileLogger.log(">> REGISTER ORDER - ["+logNEW+"]", LogType.AUTOPAYMENT);
+						        String logNEW = "[accountId: "+ accountId + "][batchType: "+ batchType + "][scanStatus: "+ partnerPayment.getScanStatus() + "][startTime: "+ startTime + "][startTime cong: "+ timePlus + "][startTime time tru: "+ timeMinus +"][time Hien tai: " +now+"][gom don ngay: "+ runProcess + "]";
+						        FileLogger.log(">> REGISTER ORDER - "+ logNEW, LogType.AUTOPAYMENT);
 						        
 								if(runProcess) {
 									
@@ -195,7 +210,6 @@ public class REABillingJobProcessor extends Thread {
 										
 										// Tạo danh sách các đối tượng Product
 								        List<Product> products = new ArrayList<>();
-								        
 										
 										for (ContractBillingJob contractBillingJob : contractBillingJobs) {
 											
@@ -246,10 +260,7 @@ public class REABillingJobProcessor extends Thread {
 									}
 								}
 							}
-							
-					        
-						}
-						
+						}	
 					}
 					
 					System.out.println("++++++++++++++  NEW END  ++++++++++++++++");

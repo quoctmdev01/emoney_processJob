@@ -4,6 +4,8 @@ import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.sql.Time;
+import java.time.LocalTime;
 import java.util.ArrayList;
 
 import vn.paytech.commons.LogType;
@@ -54,13 +56,46 @@ public class OrderBatchDAO extends BaseDAO {
 				orderBatch.setLeader(rs.getString("LEADER"));
 				orderBatch.setAcountId(rs.getString("ACCOUNT_ID"));
 				
-				orderBatch.setStartTime(rs.getTime("START_TIME"));
-				orderBatch.setEndTime(rs.getTime("END_TIME"));
-				orderBatch.setStartBillTime(rs.getTime("START_BILL_TIME"));
-				orderBatch.setConfirmTime(rs.getTime("CONFIRM_TIME"));
-				orderBatch.setStartReconTime(rs.getTime("START_RECON_TIME"));
+//				orderBatch.setStartTime(rs.getTime("START_TIME"));
+//				orderBatch.setEndTime(rs.getTime("END_TIME"));
+//				orderBatch.setStartBillTime(rs.getTime("START_BILL_TIME"));
+//				orderBatch.setConfirmTime(rs.getTime("CONFIRM_TIME"));
+//				orderBatch.setStartReconTime(rs.getTime("START_RECON_TIME"));
+				
+				
+				Time startTime 	= 	rs.getTime("START_TIME");
+				if (startTime != null) {
+				    LocalTime startTime1 = startTime.toLocalTime();
+				    orderBatch.setStartTime(startTime1);
+				}
+				
+				Time endTime 	= 	rs.getTime("END_TIME");
+				if (endTime != null) {
+				    LocalTime endTime1 = endTime.toLocalTime();
+				    orderBatch.setEndTime(endTime1);
+				}
+				
+				Time startBillTime 	= 	rs.getTime("START_BILL_TIME");
+				if (startBillTime != null) {
+				    LocalTime startBillTime1 = startBillTime.toLocalTime();
+				    orderBatch.setStartBillTime(startBillTime1);
+				}
+				
+				Time confirmTime 	= 	rs.getTime("CONFIRM_TIME");
+				if (confirmTime != null) {
+				    LocalTime confirmTime1 = confirmTime.toLocalTime();
+				    orderBatch.setConfirmTime(confirmTime1);
+				}
+				
+				Time startReconTime 	= 	rs.getTime("START_RECON_TIME");
+				if (startReconTime != null) {
+				    LocalTime startReconTime1 = startReconTime.toLocalTime();
+				    orderBatch.setStartReconTime(startReconTime1);
+				}
+				
 				
 				orderBatch.setResult(Suggest.SUCCESS);
+				
 			}
 			else
 				orderBatch.setResult(Suggest.ORDER_ID_WRONG);
