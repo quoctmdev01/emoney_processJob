@@ -1,6 +1,5 @@
 package vn.paytech.processors.paymentAuto;
 
-import java.util.ArrayList;
 import java.util.UUID;
 
 import vn.paytech.commons.LogType;
@@ -9,12 +8,10 @@ import vn.paytech.connect.MainAPI;
 import vn.paytech.dao.ContractBillingJobDAO;
 import vn.paytech.dao.ContractDAO;
 import vn.paytech.dao.OrderBatchDAO;
-import vn.paytech.dao.TransactionDAO;
 import vn.paytech.entities.ContractBillingJob;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.OrderPayment;
-import vn.paytech.entities.Transaction;
 import vn.paytech.notification.NotificationProcessor;
 import vn.paytech.utilities.DateTimeTool;
 import vn.paytech.utilities.FileLogger;
