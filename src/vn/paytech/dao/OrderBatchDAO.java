@@ -218,10 +218,10 @@ public class OrderBatchDAO extends BaseDAO {
 			String sql = "";
 			if (execPaymentAuto.getStatus().equals("SUC")) {
 				//
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET RECON_TIME = now(), RECON_COUNT ="+execPaymentAuto.getReconCount()+", RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
+				sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_COUNT ="+execPaymentAuto.getReconCount()+", RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
 
 			}if (execPaymentAuto.getStatus().equals("REA")) {
-				sql = "UPDATE TBL_ORDER_PAYMENTS SET BILL_TIME = now(), BILL_COUNT  ="+execPaymentAuto.getBillCount()+", BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderBatch().getBatchId()+"' AND BILL_STATUS = '000'";
+				sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_COUNT  ="+execPaymentAuto.getBillCount()+", BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderBatch().getBatchId()+"' AND BILL_STATUS = '000'";
 			}
 
 			stmt.addBatch(sql);

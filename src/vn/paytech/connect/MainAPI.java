@@ -735,7 +735,7 @@ public class MainAPI {
 					execPaymentAutos.setReconStatus("099");
 					execPaymentAutos.setReconCount(0);
 					
-					String sendMail 	= 	OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+					String sendMail 	= 	OrderBatchDAO.updateStatusSendMail(execPaymentAutos);
 					
 					if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 						System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
