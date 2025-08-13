@@ -14,11 +14,13 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.connect.ProviderHub;
 import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.dao.OrderDAO;
 import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.Account;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.Order;
+import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.entities.Telegram;
@@ -122,7 +124,11 @@ public class RCKContractProcessor extends Thread {
 								execPaymentAutos.setReconStatus("099");
 								execPaymentAutos.setReconCount(0);
 								
-								String sendMail = OrderPaymentDAO.updateStatusSendMail(execPaymentAutos);
+								OrderBatch orderBatch = new OrderBatch();
+								orderBatch.setBatchId(orderPayment.getBatchId());
+								execPaymentAutos.setOrderBatch(orderBatch);
+								
+								String sendMail = OrderBatchDAO.updateStatusSendMail(execPaymentAutos);
 								if(sendMail.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 									System.out.println(">> RELOAD: [ Update: "+sendMail+" | "+execPaymentAutos.toJSON()+"]");
 									

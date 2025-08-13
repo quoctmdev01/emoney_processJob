@@ -180,6 +180,7 @@ public class MainConfig extends BaseConfig {
 	public static int LIMIT_NUMBER_INQUIRY_CANCEL_LOG 			=   100;
 	
 	public static String START_TIME_SCAN 						=   "100";
+	public static int 	 MINUTE_SEND_TIME_MAIL					=	30;
 	
 			
 
@@ -354,6 +355,7 @@ public class MainConfig extends BaseConfig {
 		LIMIT_NUMBER_INQUIRY_CANCEL_LOG		= getInt("LIMIT_NUMBER_INQUIRY_CANCEL_LOG", 	LIMIT_NUMBER_INQUIRY_CANCEL_LOG);	
 		
 		START_TIME_SCAN						= properties.getProperty("START_TIME_SCAN", 	START_TIME_SCAN);	
+		MINUTE_SEND_TIME_MAIL				= getInt("MINUTE_SEND_TIME_MAIL", 	MINUTE_SEND_TIME_MAIL);	
 		
 
 	}	

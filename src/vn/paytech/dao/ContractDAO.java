@@ -476,7 +476,7 @@ public class ContractDAO extends BaseDAO{
 			String sql = "SELECT A.*, B.`STATUS` ORDER_STATUS, B.QUERY_AMOUNT, B.PAYMENT_AMOUNT, B.TOTAL_AMOUNT FROM \r\n" + 
 							"`TBL_ORDER_PAYMENTS` A\r\n" + 
 							"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
-							"WHERE "+statusPayment+" ORDER BY A.PRIORITY DESC, A.CREATED_TIME ASC";
+							"WHERE "+statusPayment+" ORDER BY A.PRIORITY ASC, A.CREATED_TIME ASC";
 			
 			 System.out.println("getOrderPayments -> status: "+status + " | sql: "+ sql);
 			conn = getConnection();
@@ -507,6 +507,8 @@ public class ContractDAO extends BaseDAO{
 					orderPayment.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
 					orderPayment.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
 					orderPayment.setTotalAmount(rs.getLong("TOTAL_AMOUNT"));
+					
+					orderPayment.setBatchId(rs.getString("BATCH_ID"));
 					//
 					orderPayments.add(orderPayment);
 				} catch (Exception e) {

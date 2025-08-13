@@ -52,6 +52,8 @@ public class ExecPaymentAuto {
 	OrderBatch orderBatch;
 	
 	String batchType;
+	LocalTime startBillTime;
+	LocalTime startReconTime;
 
 	public String toJSON() {
 		String json = "";
@@ -351,5 +353,23 @@ public class ExecPaymentAuto {
 	public void setBatchType(String batchType) {
 		this.batchType = batchType;
 	}
+
+	public LocalTime getStartBillTime() {
+		return startBillTime;
+	}
+
+	public void setStartBillTime(LocalTime startBillTime) {
+		this.startBillTime = startBillTime;
+	}
+
+	public LocalTime getStartReconTime() {
+		return startReconTime;
+	}
+
+	public void setStartReconTime(LocalTime startReconTime) {
+		this.startReconTime = startReconTime;
+	}
+	
+	
 
 }

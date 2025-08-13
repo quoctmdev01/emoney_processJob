@@ -101,7 +101,7 @@ public class RequestThread extends Thread {
 				orderBatch.setBatchType(execPaymentAutos.getBatchType());
 				orderBatch.setStatus("PRC");
 				orderBatch.setReason("Đang xử lý");
-				orderBatch.setBillStatus("000");
+				orderBatch.setBillStatus("099");
 				orderBatch.setBillCount(0);
 				orderBatch.setReconStatus("000");
 				orderBatch.setReconCount(0);
@@ -137,9 +137,9 @@ public class RequestThread extends Thread {
 					String saveOrderBatch = OrderBatchDAO.insertOrderBatch(execPaymentAutos);
 					System.out.println(">> saveOrderBatch: " + saveOrderBatch);
 					
-					if(saveOrderBatch.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+					if(saveOrderBatch.equalsIgnoreCase(Suggest.SUCCESS) == false && saveOrderBatch.equalsIgnoreCase(Suggest.ORDER_ID_OR_TRANSACTION_ID_DUPLICATED) == false) {
 						
-						NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderBatch: [ save: "+saveOrderBatch+" | "+orderPayment.toJSON()+"]");
+						NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderBatch: [ save: "+saveOrderBatch+" | "+orderBatch.toJSON()+"]");
 						notify.start();
 						
 					}else {
