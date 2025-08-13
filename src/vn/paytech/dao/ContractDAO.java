@@ -803,4 +803,74 @@ public class ContractDAO extends BaseDAO{
 		return result;
 	}
 	
+	public static ArrayList<OrderPayment> getOrderPaymentsByAccountId(String status, String accountId) {
+
+		ArrayList<OrderPayment> orderPayments = new ArrayList<OrderPayment>();
+		Connection conn 	= null;
+		Statement command 	= null;
+		ResultSet rs 		= null;
+		try {
+			String statusPayment = "";
+			if(status.equalsIgnoreCase("REQ")) {
+				statusPayment 	= "A.`STATUS` IN ('NEW', 'REQ')";
+			}
+			else if(status.equalsIgnoreCase("REA")) {
+				statusPayment 	= "A.`STATUS` = 'REA'";
+			}
+			else if(status.equalsIgnoreCase("APP")) {
+				statusPayment 	= "A.`STATUS` = 'APP'";
+			}
+
+			String sql = "SELECT A.*, B.`STATUS` ORDER_STATUS, B.QUERY_AMOUNT, B.PAYMENT_AMOUNT, B.TOTAL_AMOUNT FROM \r\n" + 
+					"`TBL_ORDER_PAYMENTS` A\r\n" + 
+					"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
+					"WHERE "+statusPayment+" AND B.ACCOUNT_ID = '"+accountId+"' ORDER BY A.PRIORITY ASC, A.CREATED_TIME ASC";
+
+			System.out.println("getOrderPayments -> status: "+status + " | sql: "+ sql);
+			conn = getConnection();
+			command = conn.prepareStatement(sql);
+			rs = command.executeQuery(sql);
+			while (rs.next()) {
+				try {
+					OrderPayment orderPayment	=	new OrderPayment();
+					//
+					orderPayment.setOrderId(rs.getString("ORDER_ID"));
+					orderPayment.setPartnerId(rs.getString("PARTNER_ID"));
+					orderPayment.setAccountId(rs.getString("ACCOUNT_ID"));
+					orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
+					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
+					orderPayment.setStatus(rs.getString("STATUS"));
+					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
+					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));		
+
+					orderPayment.setBillStatus(rs.getString("BILL_STATUS"));
+					orderPayment.setBillTime(rs.getDate("BILL_TIME"));
+					orderPayment.setBillCount(rs.getInt("BILL_COUNT"));
+
+					orderPayment.setReconStatus(rs.getString("RECON_STATUS"));
+					orderPayment.setReconTime(rs.getDate("RECON_TIME"));
+					orderPayment.setReconCount(rs.getInt("RECON_COUNT"));
+
+					orderPayment.setOrderStatus(rs.getString("ORDER_STATUS"));
+					orderPayment.setQueryAmount(rs.getLong("QUERY_AMOUNT"));
+					orderPayment.setPaymentAmount(rs.getLong("PAYMENT_AMOUNT"));
+					orderPayment.setTotalAmount(rs.getLong("TOTAL_AMOUNT"));
+
+					orderPayment.setBatchId(rs.getString("BATCH_ID"));
+					//
+					orderPayments.add(orderPayment);
+				} catch (Exception e) {
+					e.printStackTrace();
+					FileLogger.log(e, LogType.ERROR);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			FileLogger.log(e, LogType.ERROR);
+		} finally {
+			releaseConnection(conn, command, rs);	
+		}
+		return orderPayments;
+	}
+	
 }

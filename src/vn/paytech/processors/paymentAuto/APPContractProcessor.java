@@ -17,6 +17,7 @@ import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
 import vn.paytech.entities.Account;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.notification.NotificationProcessor;
@@ -140,7 +141,7 @@ public class APPContractProcessor extends Thread {
 							if(runProcess) {
 								
 								// Lấy đơn đang REA (TBL_ORDER_PAYMENTS.STATUS = REA)
-								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REA");
+								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPaymentsByAccountId("REA", accountId);
 								Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 								
 //								FileLogger.log(">> APPROVE ORDER - tk: "+ accountId +" | Tong don cho duyet: ["+orderPayments.size()+"]", LogType.AUTOPAYMENT);
@@ -206,7 +207,11 @@ public class APPContractProcessor extends Thread {
 											trans.setAccountId(orderPayment.getAccountId());
 											trans.setOrderId(orderPayment.getOrderId());
 											trans.setStatus("WFP");
-											trans.setType("APPROVE");											
+											trans.setType("APPROVE");
+											
+											OrderBatch orderBatch = new OrderBatch();
+											orderBatch.setBatchId(orderPayment.getBatchId());
+											trans.setOrderBatch(orderBatch);
 											
 											RequestThread newRequest = new RequestThread(trans);
 											requests.add(newRequest);

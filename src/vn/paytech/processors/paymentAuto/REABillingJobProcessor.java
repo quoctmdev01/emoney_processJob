@@ -109,7 +109,7 @@ public class REABillingJobProcessor extends Thread {
 							 */
 					        LocalTime endTimePlus = null;
 					        if(endTime != null)  
-					        endTimePlus 		= 	endTime.plusSeconds(60);
+					        endTimePlus 		= 	endTime.plusSeconds(120);
 					        
 					        Partner partner 			= 	new Partner();
 					        String 	prefix 				=	"";
