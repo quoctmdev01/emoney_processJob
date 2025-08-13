@@ -7,6 +7,9 @@ import java.sql.Time;
 import java.time.LocalTime;
 import java.util.Date;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 /**
  * 
  */
@@ -34,6 +37,17 @@ public class OrderBatch {
 	private LocalTime startReconTime;
 	
 	private String result;
+	
+	public String toJSON() {
+		String json = "";
+		try {
+			Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
+			json = gson.toJson(this);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return json;
+	}
 	
 	public String getBatchId() {
 		return batchId;

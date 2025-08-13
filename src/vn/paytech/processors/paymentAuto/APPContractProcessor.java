@@ -120,64 +120,6 @@ public class APPContractProcessor extends Thread {
 						
 						for (PaymentAuto partnerPayment : partnerPayments) {
 							
-//							boolean runProcess = false;
-//							
-//							String partnerId 			= 	partnerPayment.getPartnerId();
-//							String accountId 			= 	partnerPayment.getAccountId();
-//							String cycleType 			= 	partnerPayment.getCycleType();
-//							DayOfWeek confirmWeekDay	= 	partnerPayment.getConfirmWeekDay();							
-//							int confirmMonthDay			= 	partnerPayment.getConfirmMonthDay();
-//							LocalTime confirmTime		= 	partnerPayment.getConfirmTime();	
-//							String scanStatus			= 	partnerPayment.getScanStatus();					        	
-//							// Lấy ngày hiện tại
-//					        LocalDate today 			= 	LocalDate.now();					        
-//					        DayOfWeek currentDayOfWeek 	= 	today.getDayOfWeek();
-//					        int currDayOfMonth 			= 	today.getDayOfMonth();
-//					        LocalTime now 				= 	LocalTime.now();
-//					        LocalTime timePlus			= 	confirmTime.plusMinutes(MainConfig.MINUTE_CONFIRM_TIME_PAYMENT);					        
-//					        
-//					        boolean isInTimeRange;
-//					        if (MainConfig.MINUTE_CONFIRM_TIME_PAYMENT <= 0) {
-//					            isInTimeRange = false; // Time cau hinh khong hop le
-//					        } else {
-//					        	if (timePlus.isAfter(confirmTime)) {
-//						            // Trường hợp confirmTime < timePlus (cùng ngày)
-//						            isInTimeRange = !now.isBefore(confirmTime) && now.isBefore(timePlus);
-//						        } else {
-//						            // Trường hợp confirmTime > timePlus (qua đêm)
-//						            isInTimeRange = !now.isBefore(confirmTime) || now.isBefore(timePlus);
-//						        }
-//
-//						        if (isInTimeRange) {
-//						            System.out.println("Thời gian hiện tại nằm trong khoảng cho phép");
-//						        } else {
-//						            System.out.println("Thời gian hiện tại không nằm trong khoảng cho phép");
-//						        }
-//					        }
-//					        
-//					        
-//					        
-//
-//					        
-//					        
-//					        
-//					        String logAPP = "accountId: "+ accountId + " | scanStatus: "+ scanStatus + " | now:" + now +" | timePlus cong: "+ timePlus + " | confirmTime: "+ confirmTime + " | currentDayOfWeek: "+currentDayOfWeek+" | confirmWeekDay: "+ confirmWeekDay + " | currDayOfMonth: "+ currDayOfMonth + " | confirmMonthDay: "+ confirmMonthDay + " | isInTimeRange: "+ isInTimeRange;
-//					        FileLogger.log(">> APPROVE ORDER - ["+logAPP+"]", LogType.AUTOPAYMENT);
-//					        
-//					        // 	Check DUYET DON theo ngay | Tuan | Thang
-//				        	//	timePlus = confirmTime + time config MINUTE_CONFIRM_TIME_PAYMENT
-//							if(		(
-//									(isInTimeRange) && cycleType.equals("DAILY") 	== true ) 
-//								|| 	((isInTimeRange) && cycleType.equals("WEEKLY") 	== true && currentDayOfWeek.equals(confirmWeekDay))
-//								|| 	((isInTimeRange) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == confirmMonthDay)
-//							) {
-//
-//				        		runProcess 	= 	true;
-//				        		
-//				        		FileLogger.log(">> Bat co duyet don", LogType.AUTOPAYMENT);
-//							}
-							
-							
 							// ================== Main logic ==================
 							boolean runProcess = false;
 

@@ -1,5 +1,7 @@
 package vn.paytech.processors.paymentAuto.sendMail;
 
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Hashtable;
@@ -9,6 +11,7 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.processors.MainProcessor;
+import vn.paytech.utilities.Commons;
 import vn.paytech.utilities.FileLogger;
 
 /**
@@ -56,17 +59,23 @@ public class SUCSendMailProcessor extends Thread {
 						ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
 						int i = 0;
 						for (ExecPaymentAuto execPaymentAuto : execPaymentAutos) {	
+							
+							LocalTime startReconTime			= 	execPaymentAuto.getStartReconTime();
+							int timePlus        = MainConfig.MINUTE_SEND_TIME_MAIL;
+							boolean isInTimeRange    = (startReconTime != null) && Commons.isWithinWindow(LocalTime.now(ZoneId.of("Asia/Ho_Chi_Minh")), startReconTime, timePlus);
 					
-							if (i >= MainConfig.MAX_THREAD_SUC_SENDMAIL_PROCESSOR)
-								break;
-							if (TEMP.containsKey(execPaymentAuto.getOrderId()))
-								continue;
-							
-							
-							RequestThread newRequest = new RequestThread(execPaymentAuto);
-							requests.add(newRequest);
-							TEMP.put(execPaymentAuto.getOrderId(), "1");
-							i++;
+							if(isInTimeRange) {
+								if (i >= MainConfig.MAX_THREAD_SUC_SENDMAIL_PROCESSOR)
+									break;
+								if (TEMP.containsKey(execPaymentAuto.getOrderId()))
+									continue;
+
+
+								RequestThread newRequest = new RequestThread(execPaymentAuto);
+								requests.add(newRequest);
+								TEMP.put(execPaymentAuto.getOrderId(), "1");
+								i++;
+							}
 						}			
 						//
 						if(requests.size() <= 0) execPaymentAutos.clear();

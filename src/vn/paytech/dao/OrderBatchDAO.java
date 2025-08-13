@@ -191,10 +191,10 @@ public class OrderBatchDAO extends BaseDAO {
 		            + orderBatch.getBatchType() + "', '"
 		            + orderBatch.getStatus() + "', '"
 		            + orderBatch.getBillStatus()+ "', '"
-		            + orderBatch.getStartBillTime()  + "', "
+		            + execPaymentAutos.getBillTime()  + "', "
 		            + orderBatch.getBillCount() + ", '"
 		            + orderBatch.getReconStatus()+ "', '"
-		            + orderBatch.getStartReconTime()  + "', "
+		            + execPaymentAutos.getReconTime()  + "', "
 		            + orderBatch.getReconCount()+ ", '"
 		            + orderBatch.getAcountId()  + "', '"
 		            + orderBatch.getLeader()    + "', '"
@@ -253,7 +253,7 @@ public class OrderBatchDAO extends BaseDAO {
 			String sql = "";
 			if (execPaymentAuto.getStatus().equals("SUC")) {
 				//
-				sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_COUNT ="+execPaymentAuto.getReconCount()+", RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE ORDER_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
+				sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_COUNT ="+execPaymentAuto.getReconCount()+", RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderBatch().getBatchId()+"' AND RECON_STATUS = '000'";
 
 			}if (execPaymentAuto.getStatus().equals("REA")) {
 				sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_COUNT  ="+execPaymentAuto.getBillCount()+", BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderBatch().getBatchId()+"' AND BILL_STATUS = '000'";
@@ -337,6 +337,19 @@ public class OrderBatchDAO extends BaseDAO {
 						order.setSendTime(rs.getTimestamp("SEND_TIME").getTime());
 					} catch (Exception e) {
 					}
+					
+					Time startBillTime 	= 	rs.getTime("START_BILL_TIME");
+					if (startBillTime != null) {
+					    LocalTime startBillTimeLocalTime = startBillTime.toLocalTime();
+					    order.setStartBillTime(startBillTimeLocalTime);
+					}
+					
+					Time startReconTime 	= 	rs.getTime("START_RECON_TIME");
+					if (startReconTime != null) {
+					    LocalTime startReconTimeLocalTime = startReconTime.toLocalTime();
+					    order.setStartReconTime(startReconTimeLocalTime);
+					}
+
 
 
 					orderBatch.add(order);

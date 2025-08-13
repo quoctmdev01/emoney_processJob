@@ -5,6 +5,7 @@ import java.net.InetAddress;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Random;
@@ -359,5 +360,25 @@ public class Commons {
 			return text.concat(new String(new char[size - text.length()]));
 		}
 		return new String(new char[size]);
+	}
+	
+	public static boolean isWithinWindow(LocalTime now, LocalTime start, int minutes) {
+	    if (start == null) return false;
+	    int window = clampWindow(minutes);
+
+	    LocalTime end = start.plusMinutes(window);
+
+	    if (end.isAfter(start)) {
+	        // Không qua đêm: [start, end)
+	        return !now.isBefore(start) && now.isBefore(end);
+	    } else {
+	        // Qua đêm: [start..24h) U [00:00..end)
+	        return !now.isBefore(start) || now.isBefore(end);
+	    }
+	}
+	
+	private static int clampWindow(int minutes) {
+	    // 1..1439 để tránh cửa sổ rỗng hoặc >= 24h
+	    return Math.max(1, Math.min(minutes, 1439));
 	}
 }
