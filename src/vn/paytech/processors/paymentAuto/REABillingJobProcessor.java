@@ -140,35 +140,35 @@ public class REABillingJobProcessor extends Thread {
 										notify.start();
 									}else {
 										
-										runProcess 	= 	true;
-										
+										//	Set lai thoi gian thiet lap thu cong
 										startTime	=	infoOrderBatch.getStartTime();
 										timePlus	=	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 										timeMinus	=	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
 									}
 						        	
-						        }else {
-						        	
-									// 	Check TAO DON theo ngay | Tuan | Thang
-									if(		((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
-										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 		== true && currDayOfWeek.equals(dayOfWeek))
-										|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 		== true && currDayOfMonth == dayOfMonth)
+						        }
+						        
+						        //	Check thoi gian bat dau gom don theo ngay | Tuan | Thang ( Chay thu cong case tuan | thang can check lai logic code )
+								if(		((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
+									|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 		== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 		== true && currDayOfMonth == dayOfMonth)
+									) {
+
+									//	Gom don ngay
+									runProcess 	= 	true;
+
+								}
+
+								//	Check thoi gian ket thuc gom don
+								if(		((now.isAfter(endTime) && now.isBefore(endTimePlus)) && cycleType.equals("DAILY") 		== true ) 
+									|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
 										) {
 
-										runProcess 	= 	true;
+									runProcess 	= 	true;
+									forceGroup  = 	true;
 
-									}
-
-									if(		((now.isAfter(endTime) && now.isBefore(endTimePlus)) && cycleType.equals("DAILY") 		== true ) 
-										|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
-										|| 	((now.isAfter(startTime) && now.isBefore(endTimePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
-											) {
-
-										runProcess 	= 	true;
-										forceGroup  = 	true;
-
-									}	
-						        }
+								}
 						        
 						        
 						        String logNEW = "[accountId: "+ accountId + "][batchType: "+ batchType + "][scanStatus: "+ partnerPayment.getScanStatus() + "][startTime: "+ startTime + "][startTime cong: "+ timePlus + "][startTime time tru: "+ timeMinus +"][time Hien tai: " +now+"][gom don ngay: "+ runProcess + "]";

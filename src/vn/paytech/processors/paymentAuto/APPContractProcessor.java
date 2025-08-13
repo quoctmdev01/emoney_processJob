@@ -209,12 +209,12 @@ public class APPContractProcessor extends Thread {
 
 							// 4) Logging gọn, đầy đủ
 							LocalTime timePlus = (confirmTime == null) ? null : confirmTime.plusMinutes(clampWindow(windowMinutes));
+							
 							String logAPP = String.format(
-							    "accountId=%s | scanStatus=%s | now=%s | confirmTime=%s | timePlus=%s | cycleType=%s | dowToday=%s | confirmWeekDay=%s | domToday=%d | confirmMonthDay=%d | window=%d | inRange=%s | matchCycle=%s | run=%s",
-							    accountId, scanStatus, now, confirmTime, timePlus, cycleType, dowToday, confirmWeekDay,
-							    domToday, confirmMonthDay, clampWindow(windowMinutes), isInTimeRange, matchCycle, runProcess
+							    "[accountId=%s][scanStatus=%s][now=%s][confirmTime=%s][timePlus=%s][cycleType=%s][dowToday=%s][confirmWeekDay=%s][domToday=%d][confirmMonthDay=%d][window=%d][inRange=%s][matchCycle=%s][run=%s]",
+							    accountId, scanStatus, now, confirmTime, timePlus, cycleType, dowToday, confirmWeekDay, domToday, confirmMonthDay, clampWindow(windowMinutes), isInTimeRange, matchCycle, runProcess
 							);
-							FileLogger.log(">> CONFIRM ORDER - [" + logAPP + "]", LogType.AUTOPAYMENT);
+							FileLogger.log(">> CONFIRM ORDER - " + logAPP, LogType.AUTOPAYMENT);
 					        
 							
 							if(runProcess) {
@@ -222,8 +222,6 @@ public class APPContractProcessor extends Thread {
 								// Lấy đơn đang REA (TBL_ORDER_PAYMENTS.STATUS = REA)
 								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPayments("REA");
 								Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
-								
-//								FileLogger.log(">> APPROVE ORDER - tk: "+ accountId +" | Tong don cho duyet: ["+orderPayments.size()+"]", LogType.AUTOPAYMENT);
 								
 								if(orderPayments.size() > 0){
 									
