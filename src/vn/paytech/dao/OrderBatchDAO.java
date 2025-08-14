@@ -42,6 +42,7 @@ public class OrderBatchDAO extends BaseDAO {
 			if (rs.next()){				
 				orderBatch.setBatchId(rs.getString("BATCH_ID"));
 				orderBatch.setBatchType(rs.getString("BATCH_TYPE"));
+				orderBatch.setCycleType(rs.getString("CYCLE_TYPE"));
 				orderBatch.setStatus(rs.getString("STATUS"));
 				
 				orderBatch.setBillStatus(rs.getString("BILL_STATUS"));
@@ -93,7 +94,6 @@ public class OrderBatchDAO extends BaseDAO {
 				    LocalTime startReconTime1 = startReconTime.toLocalTime();
 				    orderBatch.setStartReconTime(startReconTime1);
 				}
-				
 				
 				orderBatch.setResult(Suggest.SUCCESS);
 				
@@ -186,7 +186,7 @@ public class OrderBatchDAO extends BaseDAO {
 		            "INSERT INTO TBL_ORDER_BATCHES " +
 		            "(BATCH_ID, BATCH_TYPE, STATUS,BILL_STATUS, START_BILL_TIME, BILL_COUNT, " +
 		            " RECON_STATUS, START_RECON_TIME, RECON_COUNT, " +
-		            " ACCOUNT_ID, LEADER, MANAGER,  CYCLE_TYPE, START_TIME, CONFIRM_TIME, END_TIME, PARTNER_ID) " +
+		            " ACCOUNT_ID, LEADER, MANAGER, CYCLE_TYPE, START_TIME, CONFIRM_TIME, END_TIME, PARTNER_ID) " +
 		            "VALUES ('"
 		            + orderBatch.getBatchId()   + "', '"
 		            + orderBatch.getBatchType() + "', '"

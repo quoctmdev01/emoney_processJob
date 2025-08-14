@@ -138,18 +138,37 @@ public class APPContractProcessor extends Thread {
 							DayOfWeek dowToday       = today.getDayOfWeek();
 							int domToday             = today.getDayOfMonth();
 							LocalTime now            = LocalTime.now(ZONE);
+							String batchType 		 =	"AUTO";
 
 							// Tính cửa sổ
 							int windowMinutes        = MainConfig.MINUTE_CONFIRM_TIME_PAYMENT;
+							
+							// Lay thoi gian thiet lap thu cong
+					        if (scanStatus.equalsIgnoreCase("REC")) {
+					        	batchType	=	"MANUAL";
+					        	System.out.println("Quet phien moi ngay...");
+					        	
+					        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
+								if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
+									notify.start();
+								}else {
+									
+									//	Set lai thoi gian thiet lap thu cong
+									cycleType	=	infoOrderBatch.getCycleType();
+									confirmTime	=	infoOrderBatch.getConfirmTime();
+								}
+					        }
 
 							// 1) Kiểm tra nằm trong cửa sổ thời gian
-							boolean isInTimeRange    = (confirmTime != null) && isWithinWindow(now, confirmTime, windowMinutes);
+							boolean isInTimeRange    = 	(confirmTime != null) && isWithinWindow(now, confirmTime, windowMinutes);
 
 							// 2) Kiểm tra khớp chu kỳ
-							boolean matchCycle       = matchesCycle(cycleType, dowToday, domToday, confirmWeekDay, confirmMonthDay);
+							boolean matchCycle       = 	matchesCycle(cycleType, dowToday, domToday, confirmWeekDay, confirmMonthDay);
 
 							// 3) Quyết định chạy
-							runProcess = isInTimeRange && matchCycle;
+							runProcess 	= 	isInTimeRange && matchCycle;
 
 							// 4) Logging gọn, đầy đủ
 							LocalTime timePlus = (confirmTime == null) ? null : confirmTime.plusMinutes(clampWindow(windowMinutes));

@@ -15,9 +15,11 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.dao.PartnerDAO;
 import vn.paytech.entities.ContractReg;
 import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.Partner;
 import vn.paytech.entities.PaymentAuto;
 import vn.paytech.notification.NotificationProcessor;
@@ -124,41 +126,52 @@ public class NEWContractProcessor extends Thread {
 			    				// Chay lai ngay bat cu time nao
 						        if (scanStatus.equalsIgnoreCase("REC")) {
 						        	batchType	=	"MANUAL";
-						        	runProcess 	= 	true;
 						        	System.out.println("Quet phien moi ngay...");
 						        	
-						        }else {
-						        							        
-							        // 	Check reset chu ky theo ngay | Tuan | Thang
-									if(		(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
-										|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
-										|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")		== true && currDayOfMonth == dayOfMonth)
-									) {
-		
-										//resetProcess 	= 	true;
+						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
+									if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
 										
-										// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
-										partnerPayment.setOldScanStatus(scanStatus);
-										partnerPayment.setScanStatus("NEW");
-										partnerPayment.setScanReason("Chờ quét");
-										String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
-										if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-											
-											NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
-											notify.start();
-										}
+										NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
+										notify.start();
+									}else {
+										
+										//	Set lai thoi gian thiet lap thu cong
+										cycleType	=	infoOrderBatch.getCycleType();
+										startTime	=	infoOrderBatch.getStartTime();
+										timePlus	=	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
+										timeMinus	=	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
 									}
-						        	
-							        // 	Check TAO DON theo ngay | Tuan | Thang
-									if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
-										|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
-										|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
-									) {
-		
-						        		runProcess 	= 	true;
-						        		
-									}								
 						        }
+						        
+						        //	Check reset chu ky theo ngay | Tuan | Thang
+								if(		(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("DAILY") 		== true) 
+									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("WEEKLY")		== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")		== true && currDayOfMonth == dayOfMonth)
+								) {
+	
+									//resetProcess 	= 	true;
+									
+									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	
+									partnerPayment.setOldScanStatus(scanStatus);
+									partnerPayment.setScanStatus("NEW");
+									partnerPayment.setScanReason("Chờ quét");
+									String updateSUC = ContractDAO.updateStatusJob(partnerPayment);
+									if(updateSUC.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+										
+										NotificationProcessor notify	=	new NotificationProcessor(">> updateStatusJob: [ updateSUC: "+updateSUC+" | "+partnerPayment.toJSON()+"]");
+										notify.start();
+									}
+								}
+					        	
+						        // 	Check TAO DON theo ngay | Tuan | Thang
+								if(		(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("WEEKLY") 	== true && currDayOfWeek.equals(dayOfWeek))
+									|| 	(partnerPayment.getScanStatus().equalsIgnoreCase("NEW") == true && (now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("MONTHLY") 	== true && currDayOfMonth == dayOfMonth)
+								) {
+	
+					        		runProcess 	= 	true;
+					        		
+								}
 						        
 						        String logNEW = "accountId: "+ accountId + " | scanStatus: "+ partnerPayment.getScanStatus() + " | batchType: "+ batchType + " | startTime: "+ startTime + " | startTime cong: "+ timePlus + " | startTime time tru: "+ timeMinus +" | time Hien tai:" +now+" | TAO DON: "+ runProcess + " | RESET: "+ resetProcess;
 						        FileLogger.log(">> QUERY CONTRACT - ["+logNEW+"]", LogType.AUTOPAYMENT);
