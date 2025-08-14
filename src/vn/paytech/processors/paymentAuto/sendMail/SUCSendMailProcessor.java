@@ -47,7 +47,7 @@ public class SUCSendMailProcessor extends Thread {
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_SUC_SENDMAIL_PROCESSOR != 1) continue;
 					//
-					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderBatchDAO.getOrderBatchForSendMail("SUC");
+					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderBatchDAO.getOrderBatch("SUC");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
 					int number_rounds	=	0;
 					while(execPaymentAutos.size() > 0){							

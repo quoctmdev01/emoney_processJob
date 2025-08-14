@@ -94,7 +94,7 @@ public class RequestThread extends Thread {
 			
 			else if (execPaymentAutos.getType().equalsIgnoreCase("CREATE_ORDER")) {
 				
-				String batchId = execPaymentAutos.getPrefix() + execPaymentAutos.getAccountId() + DateTimeTool.getCurrentBillingCycle() + execPaymentAutos.getStartTime().toString(); 
+				String batchId = execPaymentAutos.getPrefix() + execPaymentAutos.getAccountId() + DateTimeTool.getCurrentBillingCycle() + execPaymentAutos.getStartTime().toString().replaceAll(":", ""); 
 				//
 				OrderBatch orderBatch = new OrderBatch();
 				orderBatch.setBatchId(batchId);

@@ -50,7 +50,7 @@ public class REASendMailProcessor extends Thread {
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_REA_SENDMAIL_PROCESSOR != 1) continue;
 					//
-					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderBatchDAO.getOrderBatchForSendMail("REA");
+					ArrayList<ExecPaymentAuto>		execPaymentAutos	=	OrderBatchDAO.getOrderBatch("REA");
 					Hashtable<String, String> TEMP = new Hashtable<String, String>();
 					int number_rounds	=	0;
 					while(execPaymentAutos.size() > 0){							

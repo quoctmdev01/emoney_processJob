@@ -3,7 +3,6 @@
  */
 package vn.paytech.entities;
 
-import java.sql.Time;
 import java.time.LocalTime;
 import java.util.Date;
 
@@ -37,6 +36,8 @@ public class OrderBatch {
 	private LocalTime startReconTime;
 	
 	private String result;
+	
+	private String cycleType;
 	
 	public String toJSON() {
 		String json = "";
@@ -172,6 +173,15 @@ public class OrderBatch {
 	public void setResult(String result) {
 		this.result = result;
 	}
+
+	public String getCycleType() {
+		return cycleType;
+	}
+
+	public void setCycleType(String cycleType) {
+		this.cycleType = cycleType;
+	}
+	
 	
 
 }

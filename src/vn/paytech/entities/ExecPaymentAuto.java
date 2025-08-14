@@ -1,7 +1,9 @@
 package vn.paytech.entities;
 
 import java.sql.Time;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.Date;
 
 import com.google.gson.Gson;
 
@@ -54,6 +56,30 @@ public class ExecPaymentAuto {
 	String batchType;
 	LocalTime startBillTime;
 	LocalTime startReconTime;
+	
+	private String serviceType;
+	private String productType;
+	private int priority;
+	private String oldScanStatus;
+	private String scanStatus;
+	private String scanReason;
+	private Date lastRunTime;
+	private Date nextRunTime;
+	private int transferFlag;
+	private String emailTo;
+	private String emailCC;
+	private String emailBCC;
+	private String configName;
+	private String cycleType;
+	private DayOfWeek dayOfWeek;
+	private int dayOfMonth;
+	private LocalTime confirmTime;
+	
+	private DayOfWeek confirmWeekDay;
+	private int confirmMonthDay;
+	
+	private LocalTime endTime;
+	private LocalTime readyTime;
 
 	public String toJSON() {
 		String json = "";
@@ -369,6 +395,175 @@ public class ExecPaymentAuto {
 	public void setStartReconTime(LocalTime startReconTime) {
 		this.startReconTime = startReconTime;
 	}
+
+	public String getServiceType() {
+		return serviceType;
+	}
+
+	public void setServiceType(String serviceType) {
+		this.serviceType = serviceType;
+	}
+
+	public String getProductType() {
+		return productType;
+	}
+
+	public void setProductType(String productType) {
+		this.productType = productType;
+	}
+
+	public int getPriority() {
+		return priority;
+	}
+
+	public void setPriority(int priority) {
+		this.priority = priority;
+	}
+
+	public String getOldScanStatus() {
+		return oldScanStatus;
+	}
+
+	public void setOldScanStatus(String oldScanStatus) {
+		this.oldScanStatus = oldScanStatus;
+	}
+
+	public String getScanStatus() {
+		return scanStatus;
+	}
+
+	public void setScanStatus(String scanStatus) {
+		this.scanStatus = scanStatus;
+	}
+
+	public String getScanReason() {
+		return scanReason;
+	}
+
+	public void setScanReason(String scanReason) {
+		this.scanReason = scanReason;
+	}
+
+	public Date getLastRunTime() {
+		return lastRunTime;
+	}
+
+	public void setLastRunTime(Date lastRunTime) {
+		this.lastRunTime = lastRunTime;
+	}
+
+	public Date getNextRunTime() {
+		return nextRunTime;
+	}
+
+	public void setNextRunTime(Date nextRunTime) {
+		this.nextRunTime = nextRunTime;
+	}
+
+	public int getTransferFlag() {
+		return transferFlag;
+	}
+
+	public void setTransferFlag(int transferFlag) {
+		this.transferFlag = transferFlag;
+	}
+
+	public String getEmailTo() {
+		return emailTo;
+	}
+
+	public void setEmailTo(String emailTo) {
+		this.emailTo = emailTo;
+	}
+
+	public String getEmailCC() {
+		return emailCC;
+	}
+
+	public void setEmailCC(String emailCC) {
+		this.emailCC = emailCC;
+	}
+
+	public String getEmailBCC() {
+		return emailBCC;
+	}
+
+	public void setEmailBCC(String emailBCC) {
+		this.emailBCC = emailBCC;
+	}
+
+	public String getConfigName() {
+		return configName;
+	}
+
+	public void setConfigName(String configName) {
+		this.configName = configName;
+	}
+
+	public String getCycleType() {
+		return cycleType;
+	}
+
+	public void setCycleType(String cycleType) {
+		this.cycleType = cycleType;
+	}
+
+	public DayOfWeek getDayOfWeek() {
+		return dayOfWeek;
+	}
+
+	public void setDayOfWeek(DayOfWeek dayOfWeek) {
+		this.dayOfWeek = dayOfWeek;
+	}
+
+	public int getDayOfMonth() {
+		return dayOfMonth;
+	}
+
+	public void setDayOfMonth(int dayOfMonth) {
+		this.dayOfMonth = dayOfMonth;
+	}
+
+	public LocalTime getConfirmTime() {
+		return confirmTime;
+	}
+
+	public void setConfirmTime(LocalTime confirmTime) {
+		this.confirmTime = confirmTime;
+	}
+
+	public DayOfWeek getConfirmWeekDay() {
+		return confirmWeekDay;
+	}
+
+	public void setConfirmWeekDay(DayOfWeek confirmWeekDay) {
+		this.confirmWeekDay = confirmWeekDay;
+	}
+
+	public int getConfirmMonthDay() {
+		return confirmMonthDay;
+	}
+
+	public void setConfirmMonthDay(int confirmMonthDay) {
+		this.confirmMonthDay = confirmMonthDay;
+	}
+
+	public LocalTime getEndTime() {
+		return endTime;
+	}
+
+	public void setEndTime(LocalTime endTime) {
+		this.endTime = endTime;
+	}
+
+	public LocalTime getReadyTime() {
+		return readyTime;
+	}
+
+	public void setReadyTime(LocalTime readyTime) {
+		this.readyTime = readyTime;
+	}
+	
 	
 	
 

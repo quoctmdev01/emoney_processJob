@@ -6,8 +6,10 @@
  */
 package vn.paytech.utilities;
 
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
@@ -160,6 +162,18 @@ public class DateTimeTool {
         
         // Chuyển đổi ngày hiện tại thành chuỗi theo khuôn mẫu đã định nghĩa
         return today.format(formatter);
+    }
+    
+    private static final Time END_OF_DAY = Time.valueOf(LocalTime.of(23, 59, 59));
+
+    /** Convert LocalTime -> java.sql.Time; fallback 23:59:59 nếu null/lỗi. */
+    public static Time toSqlTimeOrEod(LocalTime localTime) {
+        if (localTime == null) return END_OF_DAY;
+        try {
+            return Time.valueOf(localTime);
+        } catch (RuntimeException ex) {
+            return END_OF_DAY;
+        }
     }
 
 	public static void main(String[] args) {

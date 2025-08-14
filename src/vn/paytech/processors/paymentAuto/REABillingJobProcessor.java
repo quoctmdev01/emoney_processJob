@@ -202,6 +202,7 @@ public class REABillingJobProcessor extends Thread {
 										trans.setBillTime(partnerPayment.getBillTime());
 										trans.setReconTime(partnerPayment.getReconTime());
 										trans.setStartTime(startTime);
+										trans.setCycleType(cycleType);
 										
 										// Luu don hang trich no
 										String orderId = prefix + Commons.getUUID();

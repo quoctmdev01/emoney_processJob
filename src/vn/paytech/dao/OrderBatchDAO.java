@@ -16,6 +16,7 @@ import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderBatch;
 import vn.paytech.entities.OrderPayment;
 import vn.paytech.entities.Transaction;
+import vn.paytech.utilities.DateTimeTool;
 import vn.paytech.utilities.FileLogger;
 
 public class OrderBatchDAO extends BaseDAO {
@@ -185,7 +186,7 @@ public class OrderBatchDAO extends BaseDAO {
 		            "INSERT INTO TBL_ORDER_BATCHES " +
 		            "(BATCH_ID, BATCH_TYPE, STATUS,BILL_STATUS, START_BILL_TIME, BILL_COUNT, " +
 		            " RECON_STATUS, START_RECON_TIME, RECON_COUNT, " +
-		            " ACCOUNT_ID, LEADER, MANAGER, PARTNER_ID) " +
+		            " ACCOUNT_ID, LEADER, MANAGER,  CYCLE_TYPE, START_TIME, CONFIRM_TIME, END_TIME, PARTNER_ID) " +
 		            "VALUES ('"
 		            + orderBatch.getBatchId()   + "', '"
 		            + orderBatch.getBatchType() + "', '"
@@ -199,6 +200,10 @@ public class OrderBatchDAO extends BaseDAO {
 		            + orderBatch.getAcountId()  + "', '"
 		            + orderBatch.getLeader()    + "', '"
 		            + orderBatch.getManager()   + "', '"
+		            + execPaymentAutos.getCycleType()   + "', '"
+		            + DateTimeTool.toSqlTimeOrEod(execPaymentAutos.getStartTime())  + "', '"
+		            + DateTimeTool.toSqlTimeOrEod(execPaymentAutos.getConfirmTime())   + "', '"
+		            + DateTimeTool.toSqlTimeOrEod(execPaymentAutos.getEndTime())   + "', '"
 		            + orderBatch.getPartnerId() + "')"
 		        );
 			
@@ -290,7 +295,7 @@ public class OrderBatchDAO extends BaseDAO {
 		return result;
 	}
 	
-	public static ArrayList<ExecPaymentAuto> getOrderBatchForSendMail(String status) {
+	public static ArrayList<ExecPaymentAuto> getOrderBatch(String status) {
 
 		ArrayList<ExecPaymentAuto> orderBatch = new ArrayList<ExecPaymentAuto>();
 		Connection conn = null;
@@ -312,6 +317,10 @@ public class OrderBatchDAO extends BaseDAO {
 				replace_sql.append(" AND RECON_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_ORDER_PAYMENT+" SECOND)");
 				replace_sql.append(" ORDER BY RECON_TIME ASC");
 			}
+			else if (status.equalsIgnoreCase("PRC")) {
+				replace_sql.append(" STATUS  = '" + status + "'");
+				replace_sql.append(" ORDER BY CREATED_TIME ASC");
+			}
 			String sql = "SELECT * FROM TBL_ORDER_BATCHES WHERE "+replace_sql.toString()+" LIMIT " + MainConfig.MAX_ORDER_PAYMENT_LOAD;
 
 			//			System.out.println(">> SQL: " + sql);
@@ -324,15 +333,16 @@ public class OrderBatchDAO extends BaseDAO {
 					ExecPaymentAuto order	=	new ExecPaymentAuto();
 					//
 					order.setOrderId(rs.getString("BATCH_ID"));
-					//order.setPartnerId(rs.getString("PARTNER_ID"));
-					//order.setAccountId(rs.getString("ACCOUNT_ID"));
-					//order.setStatus(rs.getString("STATUS"));
+					order.setPartnerId(rs.getString("PARTNER_ID"));
+					order.setAccountId(rs.getString("ACCOUNT_ID"));
+					order.setStatus(rs.getString("STATUS"));
 
 					order.setBillStatus(rs.getString("BILL_STATUS"));
 					order.setBillCount(rs.getInt("BILL_COUNT"));
 
 					order.setReconStatus(rs.getString("RECON_STATUS"));
 					order.setReconCount(rs.getInt("RECON_COUNT"));
+					order.setCycleType(rs.getString("CYCLE_TYPE"));
 					try {
 						order.setSendTime(rs.getTimestamp("SEND_TIME").getTime());
 					} catch (Exception e) {
@@ -348,6 +358,24 @@ public class OrderBatchDAO extends BaseDAO {
 					if (startReconTime != null) {
 					    LocalTime startReconTimeLocalTime = startReconTime.toLocalTime();
 					    order.setStartReconTime(startReconTimeLocalTime);
+					}
+					
+					Time startTime1 	= 	rs.getTime("START_TIME");
+					if (startTime1 != null) {
+					    LocalTime startTime = startTime1.toLocalTime();
+					    order.setStartTime(startTime);
+					}
+					
+					Time confirmTime 	= 	rs.getTime("CONFIRM_TIME");
+					if (confirmTime != null) {
+					    LocalTime startConfirmTime 	= 	confirmTime.toLocalTime();
+					    order.setConfirmTime(startConfirmTime);
+					}
+					
+					Time endTime 	= 	rs.getTime("END_TIME");
+					if (endTime != null) {
+					    LocalTime endTimeLocalTime 	= 	endTime.toLocalTime();
+					    order.setEndTime(endTimeLocalTime);
 					}
 
 

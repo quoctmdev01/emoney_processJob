@@ -16,6 +16,7 @@ import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.AccountDAO;
 import vn.paytech.dao.ContractDAO;
+import vn.paytech.dao.OrderBatchDAO;
 import vn.paytech.entities.Account;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderBatch;
@@ -110,7 +111,7 @@ public class APPContractProcessor extends Thread {
 					last_time_scanned	=	(new Date()).getTime();
 					if(MainConfig.ALLOW_PAYMENT_AUTO_PROCESSOR != 1) continue;
 					// Lists doi tac
-					ArrayList<PaymentAuto>		partnerPayments	=	ContractDAO.getPartnerPayments();					
+					ArrayList<ExecPaymentAuto>		partnerPayments	=	OrderBatchDAO.getOrderBatch("PRC");					
 					
 					System.out.println("++++++++++++++ APP START ++++++++++++++++");
 					
@@ -119,7 +120,7 @@ public class APPContractProcessor extends Thread {
 						//
 						ArrayList<RequestThread> requests = new ArrayList<RequestThread>();	
 						
-						for (PaymentAuto partnerPayment : partnerPayments) {
+						for (ExecPaymentAuto partnerPayment : partnerPayments) {
 							
 							// ================== Main logic ==================
 							boolean runProcess = false;
