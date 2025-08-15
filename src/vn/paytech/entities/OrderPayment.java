@@ -11,8 +11,6 @@ public class OrderPayment {
 	@Expose String 	orderId;
 	@Expose String	partnerId;
 	@Expose String	accountId;
-	@Expose int		mappingId;
-	@Expose int		configId;
 	@Expose String 	oldStatus;
 	@Expose String 	status;
 	@Expose String 	reason;
@@ -69,22 +67,6 @@ public class OrderPayment {
 
 	public void setAccountId(String accountId) {
 		this.accountId = accountId;
-	}
-
-	public int getMappingId() {
-		return mappingId;
-	}
-
-	public void setMappingId(int mappingId) {
-		this.mappingId = mappingId;
-	}
-
-	public int getConfigId() {
-		return configId;
-	}
-
-	public void setConfigId(int configId) {
-		this.configId = configId;
 	}
 
 	public String getOldStatus() {

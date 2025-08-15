@@ -18,6 +18,7 @@ import vn.paytech.commons.LogType;
 import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.connect.ProviderHub;
+import vn.paytech.dao.ContractBillingJobDAO;
 import vn.paytech.dao.ContractDAO;
 import vn.paytech.dao.OrderDAO;
 import vn.paytech.dao.OrderPaymentDAO;
@@ -109,6 +110,18 @@ public class REQContractProcessor extends Thread {
 								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("REA");
 								orderPayment.setReason("Chờ xác nhận thanh toán");
+								
+								// Kiểm tra bảng TBL_TRANSACTION những order_id có STATUS = REJ và REASON bắt đầu bằng T005 - Hủy truy vấn 
+								// Xử lý update TBL_CONTRACT_BILLING_JOBS: ORDER_ID = '' & IS_GROUPED = 0
+								// Select TARGET theo orderId từ TBL_TRANSACTIONS (REJ/T005) rồi update CBJ theo (CONTRACT_ID, ORDER_ID)
+							    String resetRes = ContractBillingJobDAO.resetJobsRejT005ByOrder(orderPayment.getOrderId());
+							    if (!Suggest.SUCCESS.equalsIgnoreCase(resetRes)) {
+							        String warn = "[WARN] resetJobsRejT005ByOrder FAIL | orderId=" + orderPayment.getOrderId()
+							                    + " | result=" + resetRes;
+							        System.out.println(warn);
+							        try { FileLogger.log(warn, LogType.AUTOPAYMENT); } catch (Exception ignore) {}
+							    }
+								
 							}
 							else if(orderPayment.getStatus().equalsIgnoreCase("REQ") == true && 
 								orderPayment.getOrderStatus().equalsIgnoreCase("REJ") == true) 
@@ -117,6 +130,15 @@ public class REQContractProcessor extends Thread {
 								orderPayment.setOldStatus("REQ");
 								orderPayment.setStatus("REJ");
 								orderPayment.setReason("Reject");
+								
+								// Select TARGET theo orderId từ TBL_TRANSACTIONS (REJ/T005) rồi update CBJ theo (CONTRACT_ID, ORDER_ID)
+							    String resetRes = ContractBillingJobDAO.resetJobsRejT005ByOrder(orderPayment.getOrderId());
+							    if (!Suggest.SUCCESS.equalsIgnoreCase(resetRes)) {
+							        String warn = "[WARN] resetJobsRejT005ByOrder FAIL | orderId=" + orderPayment.getOrderId()
+							                    + " | result=" + resetRes;
+							        System.out.println(warn);
+							        try { FileLogger.log(warn, LogType.AUTOPAYMENT); } catch (Exception ignore) {}
+							    }
 							}
 							else {
 								

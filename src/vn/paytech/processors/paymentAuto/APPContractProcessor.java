@@ -203,7 +203,7 @@ public class APPContractProcessor extends Thread {
 										
 										//	Kiem tra trang thai trong TBL_ORDERS
 										if(orderPayment.getOrderStatus().equalsIgnoreCase("REA") == false) {
-											flgContinue 	= 	0;
+											//flgContinue 	= 	0;
 											
 											NotificationProcessor notify	=	new NotificationProcessor(">> TRICH NO TU DONG: Don hang lech trang thai voi order payment: ["+orderPayment.getOrderStatus()+"]");
 											notify.start();
@@ -223,8 +223,8 @@ public class APPContractProcessor extends Thread {
 										if(flgContinue == 1) {						
 											
 											ExecPaymentAuto trans = new ExecPaymentAuto();
-											trans.setMappingId(orderPayment.getMappingId());
-											trans.setConfigId(orderPayment.getConfigId());
+//											trans.setMappingId(orderPayment.getMappingId());
+//											trans.setConfigId(orderPayment.getConfigId());
 											trans.setPartnerId(orderPayment.getPartnerId());
 											trans.setAccountId(orderPayment.getAccountId());
 											trans.setOrderId(orderPayment.getOrderId());

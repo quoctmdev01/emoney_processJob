@@ -133,7 +133,7 @@ public class REABillingJobProcessor extends Thread {
 						        	
 						        	batchType					=	"MANUAL";
 						        	
-						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
+						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "PRC");
 									if(infoOrderBatch.getResult().equalsIgnoreCase(Suggest.SUCCESS) == false) {
 										
 										NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
@@ -144,6 +144,7 @@ public class REABillingJobProcessor extends Thread {
 										startTime	=	infoOrderBatch.getStartTime();
 										timePlus	=	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 										timeMinus	=	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
+										endTime		=	infoOrderBatch.getEndTime();	
 									}
 						        	
 						        }
@@ -254,7 +255,12 @@ public class REABillingJobProcessor extends Thread {
 										if(requests.size() <= 0) partnerPayments.clear();
 										else {
 											for (RequestThread reqProcess : requests) {
-												reqProcess.start();
+												 // Chỉ start nếu thread còn ở trạng thái NEW
+											    if (reqProcess.getState() == Thread.State.NEW) {
+											        reqProcess.start();
+											    } else {
+											        System.err.println("Skip start: duplicated or already started " + reqProcess);
+											    }
 											}
 											for (RequestThread reqProcess : requests) {
 												reqProcess.join();

@@ -68,6 +68,8 @@ public class RequestThread extends Thread {
 				if (result.equals(Suggest.SUCCESS)) {
 					// Update send to 100 // gửi mail thành công
 					execPaymentAutos.setReconStatus("100");
+					execPaymentAutos.setOldStatus(execPaymentAutos.getStatus());
+					execPaymentAutos.setStatus("SUC");
 					//execPaymentAutos.setReconCount(0);
 					
 					String sendMail = OrderBatchDAO.updateStatusSendMailReconcile(execPaymentAutos);

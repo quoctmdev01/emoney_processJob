@@ -5,7 +5,9 @@ package vn.paytech.dao;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 
@@ -278,5 +280,43 @@ public class OrderPaymentDAO extends BaseDAO {
 		}
 		return result;
 	}
+	
+	public static boolean existsAnyInStatuses(String batchId, String... statuses) {
+        if (batchId == null || batchId.trim().isEmpty() || statuses == null || statuses.length == 0) {
+            return false;
+        }
+
+        StringBuilder in = new StringBuilder();
+        for (int i = 0; i < statuses.length; i++) {
+            if (i > 0) in.append(",");
+            in.append("?");
+        }
+
+        String sql = "SELECT 1 FROM TBL_ORDER_PAYMENTS " +
+                     "WHERE BATCH_ID = ? AND UPPER(STATUS) IN (" + in + ") LIMIT 1";
+
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            int idx = 1;
+            ps.setString(idx++, batchId);
+            for (String st : statuses) {
+                ps.setString(idx++, st == null ? null : st.toUpperCase());
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next(); // có ít nhất 1 dòng => tồn tại
+            }
+        } catch (SQLException e) {
+            // log rõ ràng để tra cứu
+            System.err.println("[DB-ERROR] existsAnyInStatuses | batchId=" + batchId +
+                               " | sqlState=" + e.getSQLState() +
+                               " | code=" + e.getErrorCode() +
+                               " | msg=" + e.getMessage());
+            try { FileLogger.log(e.getStackTrace(), LogType.ERROR); } catch (Exception ignore) {}
+            
+            return true; 
+        }
+    }
 
 }

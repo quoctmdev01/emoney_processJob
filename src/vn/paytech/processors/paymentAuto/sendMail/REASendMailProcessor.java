@@ -12,6 +12,7 @@ import java.util.Hashtable;
 import vn.paytech.commons.LogType;
 import vn.paytech.config.MainConfig;
 import vn.paytech.dao.OrderBatchDAO;
+import vn.paytech.dao.OrderPaymentDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.processors.MainProcessor;
 import vn.paytech.utilities.Commons;
@@ -68,6 +69,15 @@ public class REASendMailProcessor extends Thread {
 							boolean isInTimeRange    = (startBillTime != null) && Commons.isWithinWindow(LocalTime.now(ZoneId.of("Asia/Ho_Chi_Minh")), startBillTime, timePlus);
 							
 							if(isInTimeRange) {
+								
+								// Viết logic kiểm tra. Trong danh sách orderPayment của BatchId có orderPayment nào status = REQ không. Nếu có thì không gửi mail nữa.
+								boolean blocked = OrderPaymentDAO.existsAnyInStatuses(execPaymentAuto.getOrderId(), "REQ");
+								if (blocked) {
+									FileLogger.debug("Order " + execPaymentAuto.getOrderId()
+											+ " is blocked from sending mail due to existing APP or REQ status.");
+									continue;
+								}
+								
 								if (i >= MainConfig.MAX_THREAD_REA_SENDMAIL_PROCESSOR)
 									break;
 								if (TEMP.containsKey(execPaymentAuto.getOrderId()))

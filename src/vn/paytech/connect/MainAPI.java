@@ -495,7 +495,7 @@ public class MainAPI {
 			
 			// Cap nhat trang thai don hang orderPayment		
 			OrderPayment orderPayment = new OrderPayment();
-			orderPayment.setMappingId(execPaymentAutos.getMappingId());
+			//orderPayment.setMappingId(execPaymentAutos.getMappingId());
 			orderPayment.setOrderId(execPaymentAutos.getOrderId());					
 			orderPayment.setOldStatus("REQ");
 			
@@ -598,6 +598,26 @@ public class MainAPI {
 	// Duyet don hang - Thuongnv
 	public static String confirmOrder(ExecPaymentAuto execPaymentAutos) {
 		
+//		UPDATE				
+		OrderPayment orderPayment = new OrderPayment();
+		orderPayment.setOrderId(execPaymentAutos.getOrderId());
+		orderPayment.setPartnerId(execPaymentAutos.getPartnerId());
+		orderPayment.setAccountId(execPaymentAutos.getAccountId());
+		orderPayment.setOldStatus("REA");
+		orderPayment.setStatus("APP");
+		orderPayment.setOrderStatus("APP");
+		orderPayment.setReason("Đã duyệt");
+		
+		String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+		if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+			
+			System.out.println(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+			
+			NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");
+			notify.start();
+			return Suggest.SYSTEM_BUSY;
+		}
+		
 		String result	= Suggest.SYSTEM_BUSY;
 		//
 		Client client = Client.create();
@@ -659,16 +679,7 @@ public class MainAPI {
 				String 	partnerId	=	xOrder.get("partnerId").toString();
 				String 	accountId	=	xOrder.get("accountId").toString();
 				
-				//	UPDATE				
-				OrderPayment orderPayment = new OrderPayment();
-				orderPayment.setMappingId(execPaymentAutos.getMappingId());
-				orderPayment.setOrderId(orderId);
-				orderPayment.setPartnerId(partnerId);
-				orderPayment.setAccountId(accountId);
-				orderPayment.setOldStatus("REA");
-				orderPayment.setStatus("APP");
-				orderPayment.setOrderStatus("APP");
-				orderPayment.setReason("Đã duyệt");
+				
 				
 				if(status.equalsIgnoreCase("SUC")) {
 					
@@ -718,7 +729,7 @@ public class MainAPI {
 				}
 					
 				// updateOrderPayment
-				String updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
+				updateOrderPayment = ContractDAO.updateOrderPayment(orderPayment);
 				if(updateOrderPayment.equalsIgnoreCase(Suggest.SUCCESS) == false) {
 					
 					System.out.println(">> updateOrderPayment: [ Update: "+updateOrderPayment+" | "+orderPayment.toJSON()+"]");

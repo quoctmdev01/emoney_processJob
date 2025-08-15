@@ -93,6 +93,13 @@ public class OrderBatchDAO extends BaseDAO {
 				    orderBatch.setStartReconTime(startReconTime1);
 				}
 				
+				Time readyTime 	= 	rs.getTime("READY_TIME");
+				if (readyTime != null) {
+				    LocalTime readyTimeLocalTime = readyTime.toLocalTime();
+				    orderBatch.setReadyTime(readyTimeLocalTime);
+				}
+				
+				
 				orderBatch.setResult(Suggest.SUCCESS);
 				
 			}
@@ -341,6 +348,7 @@ public class OrderBatchDAO extends BaseDAO {
 					order.setReconStatus(rs.getString("RECON_STATUS"));
 					order.setReconCount(rs.getInt("RECON_COUNT"));
 					order.setCycleType(rs.getString("CYCLE_TYPE"));
+					order.setMappingId(rs.getInt("MAPPING_ID"));
 					try {
 						order.setSendTime(rs.getTimestamp("SEND_TIME").getTime());
 					} catch (Exception e) {
@@ -404,7 +412,7 @@ public class OrderBatchDAO extends BaseDAO {
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			String sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"'";
+			String sql = "UPDATE TBL_ORDER_BATCHES SET BILL_TIME = now(), BILL_STATUS = '"+execPaymentAuto.getBillStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
 
 			stmt.addBatch(sql);
 			//
@@ -447,9 +455,14 @@ public class OrderBatchDAO extends BaseDAO {
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			String sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
+			stmt.addBatch("UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"', STATUS = '"+execPaymentAuto.getStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getOldStatus()+"'");
 
-			stmt.addBatch(sql);
+			if (execPaymentAuto.getType().equalsIgnoreCase("MANUAL")) {
+				stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+execPaymentAuto.getMappingId() + " AND SCAN_STATUS = 'REC'");
+				//System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'"+"]");
+
+			}
+			
 			//			System.out.println(">> SQL: " + sql);
 			//
 			int[] count = stmt.executeBatch();

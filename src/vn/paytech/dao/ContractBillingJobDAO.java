@@ -550,8 +550,8 @@ public class ContractBillingJobDAO extends BaseDAO {
                 String sqlBatch = "INSERT INTO TBL_ORDER_BATCHES (" +
                         " BATCH_ID, BATCH_TYPE, STATUS, BILL_STATUS, START_BILL_TIME, BILL_COUNT," +
                         " RECON_STATUS, START_RECON_TIME, RECON_COUNT," +
-                        " ACCOUNT_ID, LEADER, MANAGER, CYCLE_TYPE, START_TIME, CONFIRM_TIME, END_TIME, PARTNER_ID" +
-                        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                        " ACCOUNT_ID, LEADER, MANAGER, CYCLE_TYPE, START_TIME, CONFIRM_TIME, END_TIME, PARTNER_ID, MAPPING_ID" +
+                        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 psInsertBatch = conn.prepareStatement(sqlBatch);
                 int i = 1;
                 psInsertBatch.setString(i++, ob.getBatchId());
@@ -571,6 +571,7 @@ public class ContractBillingJobDAO extends BaseDAO {
                 psInsertBatch.setTime  (i++, DateTimeTool.toSqlTimeOrEod(exec.getConfirmTime()));
                 psInsertBatch.setTime  (i++, DateTimeTool.toSqlTimeOrEod(exec.getEndTime()));
                 psInsertBatch.setString(i++, ob.getPartnerId());
+                psInsertBatch.setInt(i++, ob.getMappingId());
 
                 int affBatch = psInsertBatch.executeUpdate();
                 if (affBatch <= 0) {
@@ -584,15 +585,13 @@ public class ContractBillingJobDAO extends BaseDAO {
             // INSERT_ORDER
             step = "INSERT_ORDER";
             String sqlOrder = "INSERT INTO TBL_ORDER_PAYMENTS " +
-                    "(ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON, LEADER, MANAGER, BATCH_ID) " +
-                    "VALUES (?,?,?,?,?,?,?,?,?,?)";
+                    "(ORDER_ID, PARTNER_ID, ACCOUNT_ID, STATUS, REASON, LEADER, MANAGER, BATCH_ID) " +
+                    "VALUES (?,?,?,?,?,?,?,?)";
             psInsertOrder = conn.prepareStatement(sqlOrder);
             int j = 1;
             psInsertOrder.setString(j++, op.getOrderId());
             psInsertOrder.setString(j++, op.getPartnerId());
             psInsertOrder.setString(j++, op.getAccountId());
-            psInsertOrder.setObject(j++, op.getMappingId());
-            psInsertOrder.setObject(j++, op.getConfigId());
             psInsertOrder.setString(j++, op.getStatus());
             psInsertOrder.setString(j++, op.getReason());
             psInsertOrder.setString(j++, op.getLeader());
@@ -668,5 +667,97 @@ public class ContractBillingJobDAO extends BaseDAO {
 
     private static void safeRollback(Connection c) { try { if (c != null) c.rollback(); } catch (Exception ignore) {} }
     private static void closeQuietly(AutoCloseable c) { try { if (c != null) c.close(); } catch (Exception ignore) {} }
+    
+ // lấy CONTRACT_ID (TARGET) theo orderId từ giao dịch REJ/T005
+    private static List<String> findContractIdsT005ByOrder(Connection conn, String orderId) throws SQLException {
+        String sql = "SELECT DISTINCT TARGET " +
+                     "FROM TBL_TRANSACTIONS " +
+                     "WHERE ORDER_ID = ? AND STATUS = 'REJ' AND REASON LIKE 'T005 - Hủy truy vấn%'";
+        List<String> ids = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String target = rs.getString(1);
+                    if (target != null && !target.isEmpty()) ids.add(target);
+                }
+            }
+        }
+        return ids;
+    }
+
+    /**
+     * Reset ORDER_ID & IS_GROUPED cho các bill thuộc CONTRACT_ID (target) bị REJ/T005 của orderId.
+     * Logic: SELECT TARGET -> UPDATE từng CONTRACT_ID theo (CONTRACT_ID, ORDER_ID).
+     */
+    public static String resetJobsRejT005ByOrder(String orderId) {
+        String step = "RESET_JOBS_REJ_T005";
+        Connection conn = null;
+        PreparedStatement psUpd = null;
+        try {
+            conn = getConnection();
+            if (conn == null) return Suggest.SYSTEM_BUSY;
+            conn.setAutoCommit(false);
+
+            // lấy danh sách CONTRACT_ID cần reset
+            List<String> contractIds = findContractIdsT005ByOrder(conn, orderId);
+
+            // Không có gì để reset -> coi như SUCCESS
+            if (contractIds.isEmpty()) {
+                String info = String.format("[%s] orderId=%s | nothing-to-reset", step, orderId);
+                System.out.println(info);
+                try { FileLogger.log(info, LogType.AUTOPAYMENT); } catch (Exception ignore) {}
+                conn.commit();
+                return Suggest.SUCCESS;
+            }
+
+            // update lần lượt (batch)
+            String sqlUpd = "UPDATE TBL_CONTRACT_BILLING_JOBS " +
+                            "SET ORDER_ID = '', IS_GROUPED = 0, UPDATED_TIME = NOW() " +
+                            "WHERE CONTRACT_ID = ? AND ORDER_ID = ?";
+            psUpd = conn.prepareStatement(sqlUpd);
+            for (String contractId : contractIds) {
+                psUpd.setString(1, contractId);
+                psUpd.setString(2, orderId);
+                psUpd.addBatch();
+            }
+            int[] counts = psUpd.executeBatch();
+
+            // kiểm tra kết quả batch
+            int ok = 0, fail = 0;
+            for (int c : counts) {
+                if (c == java.sql.Statement.EXECUTE_FAILED) fail++;
+                else ok++; // c==0 cũng coi là ok: có thể job không còn match điều kiện
+            }
+
+            conn.commit();
+
+            String log = String.format("[%s] orderId=%s | contracts=%d | updated=%d | failed=%d | first=%s",
+                    step, orderId, contractIds.size(), ok, fail,
+                    contractIds.get(0));
+            System.out.println(log);
+            try { FileLogger.log(log, LogType.AUTOPAYMENT); } catch (Exception ignore) {}
+
+            return (fail == 0) ? Suggest.SUCCESS : Suggest.SUCCESS; // vẫn SUCCESS, vì 0 row update là hợp lệ
+
+        } catch (SQLException e) {
+            try { if (conn != null) conn.rollback(); } catch (Exception ignore) {}
+            String err = String.format("[DB-ERROR] step=%s | orderId=%s | sqlState=%s | code=%d | msg=%s",
+                    step, orderId, e.getSQLState(), e.getErrorCode(), e.getMessage());
+            System.err.println(err);
+            try { FileLogger.log(err, LogType.ERROR); FileLogger.log(e.getStackTrace(), LogType.ERROR); } catch (Exception ignore) {}
+            return Suggest.FAIL;
+        } catch (Exception e) {
+            try { if (conn != null) conn.rollback(); } catch (Exception ignore) {}
+            String err = String.format("[APP-ERROR] step=%s | orderId=%s | msg=%s", step, orderId, e.getMessage());
+            System.err.println(err);
+            try { FileLogger.log(err, LogType.ERROR); FileLogger.log(e.getStackTrace(), LogType.ERROR); } catch (Exception ignore) {}
+            return Suggest.FAIL;
+        } finally {
+            try { if (psUpd != null) psUpd.close(); } catch (Exception ignore) {}
+            releaseConnection(conn, null, null);
+        }
+    }
+
 
 }

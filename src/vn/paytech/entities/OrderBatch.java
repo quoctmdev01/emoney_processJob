@@ -8,6 +8,7 @@ import java.util.Date;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.Expose;
 
 /**
  * 
@@ -34,10 +35,14 @@ public class OrderBatch {
 	private LocalTime startBillTime;
 	private LocalTime confirmTime;
 	private LocalTime startReconTime;
+	private LocalTime readyTime;
 	
 	private String result;
 	
 	private String cycleType;
+	
+	private int		mappingId;
+	private int		configId;
 	
 	public String toJSON() {
 		String json = "";
@@ -181,6 +186,32 @@ public class OrderBatch {
 	public void setCycleType(String cycleType) {
 		this.cycleType = cycleType;
 	}
+
+	public LocalTime getReadyTime() {
+		return readyTime;
+	}
+
+	public void setReadyTime(LocalTime readyTime) {
+		this.readyTime = readyTime;
+	}
+
+	public int getMappingId() {
+		return mappingId;
+	}
+
+	public void setMappingId(int mappingId) {
+		this.mappingId = mappingId;
+	}
+
+	public int getConfigId() {
+		return configId;
+	}
+
+	public void setConfigId(int configId) {
+		this.configId = configId;
+	}
+
+	
 	
 	
 

@@ -73,58 +73,66 @@ public class RequestThread extends Thread {
 				//UPDATE
 				String reload = ContractBillingJobDAO.updateStatusAndReloadTime(execPaymentAutos.getContractBillingJob());
 				if(reload.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-					
+
 					System.out.println(">> RELOAD: [ Update: "+reload+" | "+execPaymentAutos.getContractReg().toJSON()+"]");
-					
+
 					NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+reload+" | "+execPaymentAutos.getContractReg().toJSON()+"]");
 					notify.start();
 					return;
-					
+
 					// 	thuongnv: 
 					//		+	Cần check lại luồng return này xem có bị dừng hẳn luồng không
 					//		+	Cần cảnh báo check cước khi vượt quá số lượt (cấu hình) cho phép
 				}
-				
+
 				//	
 				FileLogger.log(">> CHECK AMOUNT - Request: billId["+execPaymentAutos.getContractBillingJob().getBillId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
 				String result 	= 	MainAPI.queryCustomer(execPaymentAutos);
 				FileLogger.log(">> CHECK AMOUNT - Response: billId["+execPaymentAutos.getContractBillingJob().getBillId()+"]["+result+"]", LogType.AUTOPAYMENT);
-				
+
 			}
-			
+
 			else if (execPaymentAutos.getType().equalsIgnoreCase("CREATE_ORDER")) {
+				OrderBatch orderBatch	= null;
+
+				if(execPaymentAutos.getBatchType().equalsIgnoreCase("MANUAL")) {
+					orderBatch	=	OrderBatchDAO.getOneOrderBatch(execPaymentAutos.getAccountId(), execPaymentAutos.getBatchType(), "PRC");
+					if(orderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+
+						NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
+						notify.start();
+					}
+				} else if (execPaymentAutos.getBatchType().equalsIgnoreCase("AUTO")) {
+					String batchId = execPaymentAutos.getPrefix() + execPaymentAutos.getAccountId() + DateTimeTool.getCurrentBillingCycle() + execPaymentAutos.getStartTime().toString().replaceAll(":", ""); 
+					//
+					orderBatch = new OrderBatch();
+					orderBatch.setBatchId(batchId);
+					orderBatch.setBatchType(execPaymentAutos.getBatchType());
+					orderBatch.setStatus("PRC");
+					orderBatch.setReason("Đang xử lý");
+					orderBatch.setBillStatus("099");
+					orderBatch.setBillCount(0);
+					orderBatch.setReconStatus("000");
+					orderBatch.setReconCount(0);
+					orderBatch.setAcountId(execPaymentAutos.getAccountId());
+					orderBatch.setLeader(execPaymentAutos.getLeader());
+					orderBatch.setManager(execPaymentAutos.getManager());
+					orderBatch.setPartnerId(execPaymentAutos.getPartnerId());	
+					orderBatch.setMappingId(execPaymentAutos.getMappingId());
+					orderBatch.setConfigId(execPaymentAutos.getConfigId());
+				}
 				
 				
-				
-				String batchId = execPaymentAutos.getPrefix() + execPaymentAutos.getAccountId() + DateTimeTool.getCurrentBillingCycle() + execPaymentAutos.getStartTime().toString().replaceAll(":", ""); 
-				//
-				OrderBatch orderBatch = new OrderBatch();
-				orderBatch.setBatchId(batchId);
-				orderBatch.setBatchType(execPaymentAutos.getBatchType());
-				orderBatch.setStatus("PRC");
-				orderBatch.setReason("Đang xử lý");
-				orderBatch.setBillStatus("099");
-				orderBatch.setBillCount(0);
-				orderBatch.setReconStatus("000");
-				orderBatch.setReconCount(0);
-				orderBatch.setAcountId(execPaymentAutos.getAccountId());
-				orderBatch.setLeader(execPaymentAutos.getLeader());
-				orderBatch.setManager(execPaymentAutos.getManager());
-				orderBatch.setPartnerId(execPaymentAutos.getPartnerId());				
-//				orderBatch.setStartBillTime(execPaymentAutos.getBillTime());
-//				orderBatch.setStartReconTime(execPaymentAutos.getReconTime());
 				//
 				OrderPayment orderPayment = new OrderPayment();
 				orderPayment.setOrderId(execPaymentAutos.getOrderId());
 				orderPayment.setPartnerId(execPaymentAutos.getPartnerId());
 				orderPayment.setAccountId(execPaymentAutos.getAccountId());
-				orderPayment.setMappingId(execPaymentAutos.getMappingId());
-				orderPayment.setConfigId(execPaymentAutos.getConfigId());
 				orderPayment.setStatus("REQ");
 				orderPayment.setReason("Đang truy vấn");
 				orderPayment.setLeader(execPaymentAutos.getLeader());
 				orderPayment.setManager(execPaymentAutos.getManager());
-				orderPayment.setBatchId(batchId);
+				orderPayment.setBatchId(orderBatch.getBatchId());
 				
 				execPaymentAutos.setOrderPayment(orderPayment);
 				execPaymentAutos.setOrderBatch(orderBatch);
@@ -139,7 +147,7 @@ public class RequestThread extends Thread {
 				
 				
 				//	
-				if(execPaymentAutos.getBatchType().equalsIgnoreCase("AUTO")) {
+				//if(execPaymentAutos.getBatchType().equalsIgnoreCase("AUTO")) {
 					
 
 					String resultUpdate = ContractBillingJobDAO.upsertAll_CreateOrder(execPaymentAutos);
@@ -160,33 +168,33 @@ public class RequestThread extends Thread {
 							System.out.println(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
 					}
 					
-				}else if(execPaymentAutos.getBatchType().equalsIgnoreCase("MANUAL")) {
-					
-					OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(execPaymentAutos.getAccountId(), execPaymentAutos.getBatchType(), "NEW");
-					if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
-						notify.start();
-					}
-					
-					execPaymentAutos.getOrderBatch().setBatchId(infoOrderBatch.getBatchId());
-					
-					String save = ContractDAO.insertOrderPayment(execPaymentAutos);
-					System.out.println(">> save: " + save);
-					if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
-						notify.start();
-						
-					}else {
-						
-						FileLogger.log(">> REGISTER ORDER - Request: orderId["+execPaymentAutos.getOrderId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
-						String result 	= 	MainAPI.registerOrder(execPaymentAutos);
-						FileLogger.log(">> REGISTER ORDER - Response: orderId["+execPaymentAutos.getOrderId()+"][referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
-						
-						System.out.println(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
-					}
-				}
+//				}else if(execPaymentAutos.getBatchType().equalsIgnoreCase("MANUAL")) {
+//					
+//					OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(execPaymentAutos.getAccountId(), execPaymentAutos.getBatchType(), "NEW");
+//					if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+//						
+//						NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
+//						notify.start();
+//					}
+//					
+//					execPaymentAutos.getOrderBatch().setBatchId(infoOrderBatch.getBatchId());
+//					
+//					String save = ContractDAO.insertOrderPayment(execPaymentAutos);
+//					System.out.println(">> save: " + save);
+//					if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//						
+//						NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
+//						notify.start();
+//						
+//					}else {
+//						
+//						FileLogger.log(">> REGISTER ORDER - Request: orderId["+execPaymentAutos.getOrderId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
+//						String result 	= 	MainAPI.registerOrder(execPaymentAutos);
+//						FileLogger.log(">> REGISTER ORDER - Response: orderId["+execPaymentAutos.getOrderId()+"][referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
+//						
+//						System.out.println(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
+//					}
+//				}
 				
 				
 				// 	thuongnv: bo logic xu ly nay cua QuocTM

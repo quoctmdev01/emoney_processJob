@@ -263,9 +263,9 @@ public class ContractDAO extends BaseDAO{
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			stmt.addBatch("INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON, LEADER, MANAGER, BATCH_ID) VALUES('"
+			stmt.addBatch("INSERT INTO TBL_ORDER_PAYMENTS (ORDER_ID, PARTNER_ID, ACCOUNT_ID, STATUS, REASON, LEADER, MANAGER, BATCH_ID) VALUES('"
 							+ orderPayment.getOrderId() + "', '" + orderPayment.getPartnerId() + "', '" + orderPayment.getAccountId() + "', "
-							+ orderPayment.getMappingId() +", "+ orderPayment.getConfigId() + ", '" + orderPayment.getStatus() + "', '" + orderPayment.getReason() +"', '" + orderPayment.getLeader() +"', '" + orderPayment.getManager() +"', '"+orderPayment.getBatchId()+"')");
+							+" '" + orderPayment.getStatus() + "', '" + orderPayment.getReason() +"', '" + orderPayment.getLeader() +"', '" + orderPayment.getManager() +"', '"+orderPayment.getBatchId()+"')");
 			
 			//stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'PRC', SCAN_REASON = 'Đang xử lý', LAST_RUN_TIME = NOW() WHERE ID = "+orderPayment.getMappingId());
 //			stmt.addBatch(
@@ -489,8 +489,8 @@ public class ContractDAO extends BaseDAO{
 					orderPayment.setOrderId(rs.getString("ORDER_ID"));
 					orderPayment.setPartnerId(rs.getString("PARTNER_ID"));
 					orderPayment.setAccountId(rs.getString("ACCOUNT_ID"));
-					orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
-					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
+					//orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
+					//orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
 					orderPayment.setStatus(rs.getString("STATUS"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
 					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));		
@@ -837,8 +837,8 @@ public class ContractDAO extends BaseDAO{
 					orderPayment.setOrderId(rs.getString("ORDER_ID"));
 					orderPayment.setPartnerId(rs.getString("PARTNER_ID"));
 					orderPayment.setAccountId(rs.getString("ACCOUNT_ID"));
-					orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
-					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
+//					orderPayment.setMappingId(rs.getInt("MAPPING_ID"));
+//					orderPayment.setConfigId(rs.getInt("CONFIG_ID"));
 					orderPayment.setStatus(rs.getString("STATUS"));
 					orderPayment.setReloadCount(rs.getInt("RELOAD_COUNT"));
 					orderPayment.setReloadTime(rs.getDate("RELOAD_TIME"));		

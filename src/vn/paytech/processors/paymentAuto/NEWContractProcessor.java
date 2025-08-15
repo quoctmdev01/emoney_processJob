@@ -128,7 +128,7 @@ public class NEWContractProcessor extends Thread {
 						        	batchType	=	"MANUAL";
 						        	System.out.println("Quet phien moi ngay...");
 						        	
-						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
+						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "PRC");
 									if(infoOrderBatch.getResult().equalsIgnoreCase(Suggest.SUCCESS) == false) {
 										
 										NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
@@ -137,9 +137,10 @@ public class NEWContractProcessor extends Thread {
 										
 										//	Set lai thoi gian thiet lap thu cong
 										cycleType	=	infoOrderBatch.getCycleType();
-										startTime	=	infoOrderBatch.getStartTime();
+										startTime	=	infoOrderBatch.getReadyTime();
 										timePlus	=	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 										timeMinus	=	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
+										runProcess 	= 	true;
 									}
 						        }
 						        
