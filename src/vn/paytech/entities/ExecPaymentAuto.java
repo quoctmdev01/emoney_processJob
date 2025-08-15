@@ -4,6 +4,7 @@ import java.sql.Time;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Date;
+import java.util.List;
 
 import com.google.gson.Gson;
 
@@ -47,6 +48,7 @@ public class ExecPaymentAuto {
 	String contractId;
 	ContractReg contractReg;
 	ContractBillingJob contractBillingJob;
+	List<ContractBillingJob> contractBillingJobs;
 	
 	LocalTime startTime;
 	
@@ -562,6 +564,14 @@ public class ExecPaymentAuto {
 
 	public void setReadyTime(LocalTime readyTime) {
 		this.readyTime = readyTime;
+	}
+
+	public List<ContractBillingJob> getContractBillingJobs() {
+		return contractBillingJobs;
+	}
+
+	public void setContractBillingJobs(List<ContractBillingJob> contractBillingJobs) {
+		this.contractBillingJobs = contractBillingJobs;
 	}
 	
 	

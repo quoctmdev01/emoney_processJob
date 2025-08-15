@@ -134,7 +134,7 @@ public class REABillingJobProcessor extends Thread {
 						        	batchType					=	"MANUAL";
 						        	
 						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
-									if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+									if(infoOrderBatch.getResult().equalsIgnoreCase(Suggest.SUCCESS) == false) {
 										
 										NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
 										notify.start();
@@ -203,6 +203,8 @@ public class REABillingJobProcessor extends Thread {
 										trans.setReconTime(partnerPayment.getReconTime());
 										trans.setStartTime(startTime);
 										trans.setCycleType(cycleType);
+										trans.setConfirmTime(partnerPayment.getConfirmTime());
+										trans.setEndTime(endTime);
 										
 										// Luu don hang trich no
 										String orderId = prefix + Commons.getUUID();
@@ -221,16 +223,16 @@ public class REABillingJobProcessor extends Thread {
 											products.add(product);
 										}
 										
-										// update orderId
-										String updateContractBilling = ContractBillingJobDAO.updateOrderId(contractBillingJobs, orderId);
-										if(updateContractBilling.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-											
-											System.out.println(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
-											
-											NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
-											notify.start();
-											return;
-										}
+//										// update orderId
+//										String updateContractBilling = ContractBillingJobDAO.updateOrderId(contractBillingJobs, orderId);
+//										if(updateContractBilling.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+//											
+//											System.out.println(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
+//											
+//											NotificationProcessor notify	=	new NotificationProcessor(">> RELOAD: [ Update: "+updateContractBilling+" | "+trans.toJSON()+"]");
+//											notify.start();
+//											return;
+//										}
 										
 										// In ra chuỗi JSON của danh sách
 										if(products.size() > 0){
@@ -242,6 +244,7 @@ public class REABillingJobProcessor extends Thread {
 									        Gson gson = new Gson();
 									        String json = gson.toJson(products);
 									        trans.setProducts(json);
+									        trans.setContractBillingJobs(contractBillingJobs);
 									        
 									        RequestThread newRequest = new RequestThread(trans);
 											requests.add(newRequest);

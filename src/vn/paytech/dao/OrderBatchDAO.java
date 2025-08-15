@@ -14,8 +14,6 @@ import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ExecPaymentAuto;
 import vn.paytech.entities.OrderBatch;
-import vn.paytech.entities.OrderPayment;
-import vn.paytech.entities.Transaction;
 import vn.paytech.utilities.DateTimeTool;
 import vn.paytech.utilities.FileLogger;
 
@@ -449,7 +447,7 @@ public class OrderBatchDAO extends BaseDAO {
 			conn.setAutoCommit(false);
 			Statement stmt = conn.createStatement();
 
-			String sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND RECON_STATUS = '"+execPaymentAuto.getStatus()+"'";
+			String sql = "UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getStatus()+"'";
 
 			stmt.addBatch(sql);
 			//			System.out.println(">> SQL: " + sql);
@@ -531,6 +529,12 @@ public class OrderBatchDAO extends BaseDAO {
 			releaseConnection(conn, proc, null);
 		}
 		return result;
+	}
+	
+	public static OrderBatch getOrderBatchByBatchId(String batchId) {
+		
+		
+		return null;
 	}
 
 

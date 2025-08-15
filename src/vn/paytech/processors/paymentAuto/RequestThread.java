@@ -94,6 +94,8 @@ public class RequestThread extends Thread {
 			
 			else if (execPaymentAutos.getType().equalsIgnoreCase("CREATE_ORDER")) {
 				
+				
+				
 				String batchId = execPaymentAutos.getPrefix() + execPaymentAutos.getAccountId() + DateTimeTool.getCurrentBillingCycle() + execPaymentAutos.getStartTime().toString().replaceAll(":", ""); 
 				//
 				OrderBatch orderBatch = new OrderBatch();
@@ -127,38 +129,35 @@ public class RequestThread extends Thread {
 				execPaymentAutos.setOrderPayment(orderPayment);
 				execPaymentAutos.setOrderBatch(orderBatch);
 				
-				/*	thuongnv: 
-					+	Sửa lại luồng này -> Cần insert OrderBatch trước khi insert OrderPayment
-				 */
+				
+				// kiểm tra batchId có tồn tại trong bảng TBL_ORDER_BATCHES chưa? nếu đã tồn tại thì không cần tạo mới nữa | chưa thì tạo mới
+				// todo 
+				
+				
+				// Thực hiện một loạt các thao tác với bảng TBL_ORDER_BATCHES và TBL_ORDER_PAYMENTS và TBL_CONTRACTS_BILLING_JOBS
+				// todo 
+				
 				
 				//	
 				if(execPaymentAutos.getBatchType().equalsIgnoreCase("AUTO")) {
 					
-					String saveOrderBatch = OrderBatchDAO.insertOrderBatch(execPaymentAutos);
-					System.out.println(">> saveOrderBatch: " + saveOrderBatch);
-					
-					if(saveOrderBatch.equalsIgnoreCase(Suggest.SUCCESS) == false && saveOrderBatch.equalsIgnoreCase(Suggest.ORDER_ID_OR_TRANSACTION_ID_DUPLICATED) == false) {
-						
-						NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderBatch: [ save: "+saveOrderBatch+" | "+orderBatch.toJSON()+"]");
-						notify.start();
-						
+
+					String resultUpdate = ContractBillingJobDAO.upsertAll_CreateOrder(execPaymentAutos);
+					System.out.println(">> upsertAll_CreateOrder: " + resultUpdate);
+
+					if (!Suggest.SUCCESS.equalsIgnoreCase(resultUpdate)
+					        && !Suggest.ORDER_ID_OR_TRANSACTION_ID_DUPLICATED.equalsIgnoreCase(resultUpdate)) {
+					    NotificationProcessor notify = new NotificationProcessor(
+					        ">> FAIL all-in-one: " + resultUpdate + " | " + execPaymentAutos.toJSON()
+					    );
+					    notify.start();
+					    return;
 					}else {
-						
-						String save = ContractDAO.insertOrderPayment(execPaymentAutos);
-						System.out.println(">> save: " + save);
-						if(save.equalsIgnoreCase(Suggest.SUCCESS) == false) {
-							
-							NotificationProcessor notify	=	new NotificationProcessor(">> INSERT orderPayment: [ save: "+save+" | "+orderPayment.toJSON()+"]");
-							notify.start();
-							
-						}else {
-							
 							FileLogger.log(">> REGISTER ORDER - Request: orderId["+execPaymentAutos.getOrderId()+"]["+execPaymentAutos.toJSON()+"]", LogType.AUTOPAYMENT);
 							String result 	= 	MainAPI.registerOrder(execPaymentAutos);
 							FileLogger.log(">> REGISTER ORDER - Response: orderId["+execPaymentAutos.getOrderId()+"][referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]", LogType.AUTOPAYMENT);
 							
 							System.out.println(">> REGISTER ORDER - Response: [referenceId: "+execPaymentAutos.getAccountId()+" | "+result+"]");
-						}
 					}
 					
 				}else if(execPaymentAutos.getBatchType().equalsIgnoreCase("MANUAL")) {

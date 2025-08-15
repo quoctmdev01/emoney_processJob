@@ -129,7 +129,7 @@ public class NEWContractProcessor extends Thread {
 						        	System.out.println("Quet phien moi ngay...");
 						        	
 						        	OrderBatch infoOrderBatch	=	OrderBatchDAO.getOneOrderBatch(accountId, batchType, "NEW");
-									if(infoOrderBatch.getResult().equalsIgnoreCase("SUC") == false) {
+									if(infoOrderBatch.getResult().equalsIgnoreCase(Suggest.SUCCESS) == false) {
 										
 										NotificationProcessor notify	=	new NotificationProcessor(">> INFO orderBatch: [ infoOrderBatch: ORDER_ID_WRONG]");
 										notify.start();
@@ -149,6 +149,9 @@ public class NEWContractProcessor extends Thread {
 									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")		== true && currDayOfMonth == dayOfMonth)
 								) {
 	
+									if (scanStatus.equalsIgnoreCase("REC")) 
+										continue; // Khong reset phien moi ngay
+									
 									//resetProcess 	= 	true;
 									
 									// UPDATE TBL_TEMPLATE_MAPPINGS trang thai quet	

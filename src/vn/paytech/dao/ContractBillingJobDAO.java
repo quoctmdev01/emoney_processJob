@@ -18,7 +18,12 @@ import vn.paytech.commons.Suggest;
 import vn.paytech.config.MainConfig;
 import vn.paytech.database.mysql.BaseDAO;
 import vn.paytech.entities.ContractBillingJob;
+import vn.paytech.entities.ExecPaymentAuto;
+import vn.paytech.entities.OrderBatch;
+import vn.paytech.entities.OrderPayment;
+import vn.paytech.utilities.DateTimeTool;
 import vn.paytech.utilities.FileLogger;
+import vn.paytech.utilities.Helper;
 
 /**
  * 
@@ -511,5 +516,157 @@ public class ContractBillingJobDAO extends BaseDAO {
     	}
     	return result;
     }
+    
+    public static String upsertAll_CreateOrder(ExecPaymentAuto exec) {
+        Connection conn = null;
+        PreparedStatement psCheckBatch = null;
+        PreparedStatement psInsertBatch = null;
+        PreparedStatement psInsertOrder = null;
+        PreparedStatement psUpdateJobs  = null;
+
+        String step = "BEGIN"; // để log biết lỗi ở bước nào
+
+        try {
+            conn = getConnection();
+            if (conn == null) return Suggest.SYSTEM_BUSY;
+            conn.setAutoCommit(false);
+
+            OrderBatch ob = exec.getOrderBatch();
+            OrderPayment op = exec.getOrderPayment();
+
+            // CHECK_BATCH
+            step = "CHECK_BATCH";
+            boolean batchExists = false;
+            String sqlCheck = "SELECT 1 FROM TBL_ORDER_BATCHES WHERE BATCH_ID = ? LIMIT 1";
+            psCheckBatch = conn.prepareStatement(sqlCheck);
+            psCheckBatch.setString(1, ob.getBatchId());
+            try (ResultSet rs = psCheckBatch.executeQuery()) {
+                batchExists = rs.next();
+            }
+
+            // INSERT_BATCH (nếu chưa tồn tại)
+            if (!batchExists) {
+                step = "INSERT_BATCH";
+                String sqlBatch = "INSERT INTO TBL_ORDER_BATCHES (" +
+                        " BATCH_ID, BATCH_TYPE, STATUS, BILL_STATUS, START_BILL_TIME, BILL_COUNT," +
+                        " RECON_STATUS, START_RECON_TIME, RECON_COUNT," +
+                        " ACCOUNT_ID, LEADER, MANAGER, CYCLE_TYPE, START_TIME, CONFIRM_TIME, END_TIME, PARTNER_ID" +
+                        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                psInsertBatch = conn.prepareStatement(sqlBatch);
+                int i = 1;
+                psInsertBatch.setString(i++, ob.getBatchId());
+                psInsertBatch.setString(i++, ob.getBatchType());
+                psInsertBatch.setString(i++, ob.getStatus());
+                psInsertBatch.setString(i++, ob.getBillStatus());
+                psInsertBatch.setTime  (i++, exec.getBillTime());
+                psInsertBatch.setObject(i++, ob.getBillCount());
+                psInsertBatch.setString(i++, ob.getReconStatus());
+                psInsertBatch.setTime  (i++, exec.getReconTime());
+                psInsertBatch.setObject(i++, ob.getReconCount());
+                psInsertBatch.setString(i++, ob.getAcountId()); // kiểm tra đúng getter
+                psInsertBatch.setString(i++, ob.getLeader());
+                psInsertBatch.setString(i++, ob.getManager());
+                psInsertBatch.setString(i++, exec.getCycleType());
+                psInsertBatch.setTime  (i++, DateTimeTool.toSqlTimeOrEod(exec.getStartTime()));
+                psInsertBatch.setTime  (i++, DateTimeTool.toSqlTimeOrEod(exec.getConfirmTime()));
+                psInsertBatch.setTime  (i++, DateTimeTool.toSqlTimeOrEod(exec.getEndTime()));
+                psInsertBatch.setString(i++, ob.getPartnerId());
+
+                int affBatch = psInsertBatch.executeUpdate();
+                if (affBatch <= 0) {
+                   Helper.logFailStep(step, "affectedRows=" + affBatch,
+                            "batchId=" + ob.getBatchId());
+                    conn.rollback();
+                    return Suggest.FAIL;
+                }
+            }
+
+            // INSERT_ORDER
+            step = "INSERT_ORDER";
+            String sqlOrder = "INSERT INTO TBL_ORDER_PAYMENTS " +
+                    "(ORDER_ID, PARTNER_ID, ACCOUNT_ID, MAPPING_ID, CONFIG_ID, STATUS, REASON, LEADER, MANAGER, BATCH_ID) " +
+                    "VALUES (?,?,?,?,?,?,?,?,?,?)";
+            psInsertOrder = conn.prepareStatement(sqlOrder);
+            int j = 1;
+            psInsertOrder.setString(j++, op.getOrderId());
+            psInsertOrder.setString(j++, op.getPartnerId());
+            psInsertOrder.setString(j++, op.getAccountId());
+            psInsertOrder.setObject(j++, op.getMappingId());
+            psInsertOrder.setObject(j++, op.getConfigId());
+            psInsertOrder.setString(j++, op.getStatus());
+            psInsertOrder.setString(j++, op.getReason());
+            psInsertOrder.setString(j++, op.getLeader());
+            psInsertOrder.setString(j++, op.getManager());
+            psInsertOrder.setString(j++, op.getBatchId());
+
+            int affOrder = psInsertOrder.executeUpdate();
+            if (affOrder <= 0) {
+            	Helper.logFailStep(step, "affectedRows=" + affOrder,
+                        "orderId=" + op.getOrderId(), "batchId=" + op.getBatchId());
+                conn.rollback();
+                return Suggest.FAIL;
+            }
+
+            // UPDATE_JOBS (batch update)
+            List<ContractBillingJob> jobs = exec.getContractBillingJobs();
+            if (jobs != null && !jobs.isEmpty()) {
+                step = "UPDATE_JOBS";
+                String sqlJobs = "UPDATE TBL_CONTRACT_BILLING_JOBS " +
+                        "SET ORDER_ID = ?, IS_GROUPED = 1, UPDATED_TIME = NOW() " +
+                        "WHERE BILL_ID = ?";
+                psUpdateJobs = conn.prepareStatement(sqlJobs);
+
+                for (ContractBillingJob job : jobs) {
+                    psUpdateJobs.setString(1, op.getOrderId());
+                    psUpdateJobs.setString(2, job.getBillId());
+                    psUpdateJobs.addBatch();
+                }
+                int[] counts = psUpdateJobs.executeBatch();
+
+                // Kiểm tra kết quả từng câu lệnh trong batch
+                for (int k = 0; k < counts.length; k++) {
+                    int c = counts[k];
+                    // SUCCESS_NO_INFO = -2 -> chấp nhận; EXECUTE_FAILED = -3 -> fail; 0 -> không update hàng nào -> fail
+                    if (c == java.sql.Statement.EXECUTE_FAILED || c == 0) {
+                        String billId = jobs.get(k).getBillId();
+                        Helper.logFailStep(step, "updateCount=" + c, "billId=" + billId, "orderId=" + op.getOrderId());
+                        conn.rollback();
+                        return Suggest.FAIL;
+                    }
+                }
+            }
+
+            // OK -> commit
+            conn.commit();
+            return Suggest.SUCCESS;
+
+        } catch (SQLException e) {
+            // Log chi tiết theo step hiện tại
+        	Helper.logSqlException(step, e, exec);
+            safeRollback(conn);
+
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            if (msg.contains("Duplicate entry")) {
+                // giữ nguyên hành vi duplicate cho ORDER_ID
+                return Suggest.ORDER_ID_OR_TRANSACTION_ID_DUPLICATED;
+            }
+            return Suggest.FAIL;
+
+        } catch (Exception e) {
+        	Helper.logGenericException(step, e, exec);
+            safeRollback(conn);
+            return Suggest.FAIL;
+
+        } finally {
+            closeQuietly(psUpdateJobs);
+            closeQuietly(psInsertOrder);
+            closeQuietly(psInsertBatch);
+            closeQuietly(psCheckBatch);
+            releaseConnection(conn, null, null);
+        }
+    }
+
+    private static void safeRollback(Connection c) { try { if (c != null) c.rollback(); } catch (Exception ignore) {} }
+    private static void closeQuietly(AutoCloseable c) { try { if (c != null) c.close(); } catch (Exception ignore) {} }
 
 }
