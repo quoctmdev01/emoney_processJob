@@ -131,6 +131,8 @@ public class REQContractProcessor extends Thread {
 								orderPayment.setStatus("REJ");
 								orderPayment.setReason("Reject");
 								
+								orderPayment.setUpdateContractReg(false);
+								
 								// Select TARGET theo orderId từ TBL_TRANSACTIONS (REJ/T005) rồi update CBJ theo (CONTRACT_ID, ORDER_ID)
 							    String resetRes = ContractBillingJobDAO.resetJobsRejT005ByOrder(orderPayment.getOrderId());
 							    if (!Suggest.SUCCESS.equalsIgnoreCase(resetRes)) {

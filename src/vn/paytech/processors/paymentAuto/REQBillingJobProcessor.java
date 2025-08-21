@@ -44,7 +44,7 @@ public class REQBillingJobProcessor extends Thread {
 	public void run() {
 
 		FileLogger.debug("-------------------------------------------------------");
-		FileLogger.debug(">> NEWBillingJobProcessor is starting up ...");
+		FileLogger.debug(">> REQBillingJobProcessor is starting up ...");
 		while (MainProcessor.isRunning) {
 			try {
 				Thread.sleep(1000);
@@ -57,7 +57,7 @@ public class REQBillingJobProcessor extends Thread {
 					int number_rounds	=	0;
 					while(contractBillingJobs.size() > 0){							
 						
-						if(number_rounds >= MainConfig.MAX_ROUND_REQ_PROCESS) contractBillingJobs.clear();
+						if(number_rounds >= MainConfig.MAX_ROUND_REQ_BILLING_JOB_PROCESS) contractBillingJobs.clear();
 						else number_rounds ++;
 						if(MainProcessor.isRunning == false) break;
 						//
@@ -65,7 +65,7 @@ public class REQBillingJobProcessor extends Thread {
 						int i = 0;
 						for (ContractBillingJob contractBillingJob : contractBillingJobs) {	
 					
-							if(i >= MainConfig.MAX_THREAD_REQ_PROCESS) break;
+							if(i >= MainConfig.MAX_THREAD_REQ_BILLING_JOB_PROCESS) break;
 							if(TEMP.containsKey(contractBillingJob.getBillId())) continue;
 							
 							Account account = AccountDAO.getAccount(contractBillingJob.getAccountId());
@@ -117,7 +117,7 @@ public class REQBillingJobProcessor extends Thread {
 				FileLogger.log(e, LogType.ERROR);
 			}
 		}
-		FileLogger.debug(">> NEWBillingJobProcessor was stoped working ...");
+		FileLogger.debug(">> REQBillingJobProcessor was stoped working ...");
 		FileLogger.debug("-------------------------------------------------------");
 	}
 	

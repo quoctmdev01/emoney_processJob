@@ -457,7 +457,7 @@ public class OrderBatchDAO extends BaseDAO {
 
 			stmt.addBatch("UPDATE TBL_ORDER_BATCHES SET RECON_TIME = now(), RECON_STATUS = '"+execPaymentAuto.getReconStatus()+"', STATUS = '"+execPaymentAuto.getStatus()+"'  WHERE BATCH_ID = '"+execPaymentAuto.getOrderId()+"' AND STATUS = '"+execPaymentAuto.getOldStatus()+"'");
 
-			if (execPaymentAuto.getType().equalsIgnoreCase("MANUAL")) {
+			if (execPaymentAuto.getCycleType().equalsIgnoreCase("MANUAL")) {
 				stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+execPaymentAuto.getMappingId() + " AND SCAN_STATUS = 'REC'");
 				//System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'"+"]");
 

@@ -103,6 +103,7 @@ public class RCKContractProcessor extends Thread {
 								
 							}
 							
+							
 							// updateOrderPayment
 							String updateAPP = ContractDAO.updateOrderPayment(orderPayment);
 							if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
@@ -111,6 +112,23 @@ public class RCKContractProcessor extends Thread {
 								notify.start();
 								continue;
 							}
+							
+							// Viết logic kiểm tra. Trong danh sách orderPayment của BatchId có orderPayment nào status = APP", "REQ", "NEW", "REA", "SUC" không. Nếu không có thì kết thúc
+							boolean blocked = OrderPaymentDAO.existsAnyInStatuses(orderPayment.getBatchId(), "APP", "REQ", "NEW", "REA", "SUC");
+							if (!blocked) {
+								FileLogger.debug("Order " + orderPayment.getBatchId() + " Kết thúc quá trình xử lý vì failed hết.");
+								orderPayment.setStatus("FINISH");
+								orderPayment.setReason("Kết thúc");
+								
+								updateAPP = ContractDAO.updateOrderPayment(orderPayment);
+								if(updateAPP.equalsIgnoreCase(Suggest.SUCCESS) == false) {
+									
+									NotificationProcessor notify	=	new NotificationProcessor(">> updateOrderPayment: [ updateAPP: "+updateAPP+" | "+orderPayment.toJSON()+"]");
+									notify.start();
+									continue;
+								}
+							}
+							
 							
 							// Gui mail thong bao cuoc
 							if(orderPayment.getStatus().equalsIgnoreCase("SUC") == true && 

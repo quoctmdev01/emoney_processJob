@@ -116,14 +116,14 @@ public class ContractBillingJobDAO extends BaseDAO {
 			String replace_status = "", replace_count = "";
 			if(status.equalsIgnoreCase("REQ")) {
 				replace_status 	= "STATUS = 'REQ'";
-				replace_count 	= "RELOAD_COUNT <= 5";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_BILLING_JOB;
 			}
 			else if(status.equalsIgnoreCase("NEW")) {
 				replace_status 	= "STATUS = 'NEW'";
-				replace_count 	= "RELOAD_COUNT <= 5";
+				replace_count 	= "RELOAD_COUNT <= " + MainConfig.LIMIT_NUMBER_REQ_BILLING_JOB;
 			}
 			
-			String sql = "SELECT * FROM TBL_CONTRACT_BILLING_JOBS WHERE "+replace_status+" AND "+replace_count+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_PER_TRANSACTION+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_TRANSACTION_LOAD;
+			String sql = "SELECT * FROM TBL_CONTRACT_BILLING_JOBS WHERE "+replace_status+" AND "+replace_count+" AND RELOAD_TIME <= DATE_SUB(current_timestamp, INTERVAL "+MainConfig.TIME_DELAY_ORDER_PAYMENT+" SECOND) ORDER BY RELOAD_TIME ASC LIMIT " + MainConfig.MAX_BILLING_JOB_LOAD;
 
 			System.out.println(">> SQL: " + sql);
 
@@ -713,7 +713,7 @@ public class ContractBillingJobDAO extends BaseDAO {
 
             // update lần lượt (batch)
             String sqlUpd = "UPDATE TBL_CONTRACT_BILLING_JOBS " +
-                            "SET ORDER_ID = '', IS_GROUPED = 0, UPDATED_TIME = NOW() " +
+                            "SET ORDER_ID = '', IS_GROUPED = 0, UPDATED_TIME = NOW(), PREV_ORDER_ID = ORDER_ID " +
                             "WHERE CONTRACT_ID = ? AND ORDER_ID = ?";
             psUpd = conn.prepareStatement(sqlUpd);
             for (String contractId : contractIds) {

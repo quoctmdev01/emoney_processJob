@@ -32,6 +32,8 @@ public class OrderPayment {
 	
 	@Expose long		amount		=	0;
 	@Expose String	batchId;
+	
+	@Expose boolean	updateContractReg = true;
 
 	//
 	public String toJSON() {
@@ -227,6 +229,14 @@ public class OrderPayment {
 
 	public void setBatchId(String batchId) {
 		this.batchId = batchId;
+	}
+
+	public boolean isUpdateContractReg() {
+		return updateContractReg;
+	}
+
+	public void setUpdateContractReg(boolean updateContractReg) {
+		this.updateContractReg = updateContractReg;
 	}
 
 	

@@ -165,7 +165,7 @@ public class APPContractProcessor extends Thread {
 							if(runProcess) {
 								
 								// Lấy đơn đang REA (TBL_ORDER_PAYMENTS.STATUS = REA)
-								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPaymentsByAccountId("REA", accountId);
+								ArrayList<OrderPayment>		orderPayments	=	ContractDAO.getOrderPaymentsByAccountId("REA", accountId, partnerPayment.getOrderId());
 								Hashtable<String, String> 	TEMP = new Hashtable<String, String>();
 								
 								if(orderPayments.size() > 0){

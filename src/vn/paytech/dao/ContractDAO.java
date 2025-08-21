@@ -349,9 +349,12 @@ public class ContractDAO extends BaseDAO{
 				//stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'");
 				//System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+exec.getMappingId() + " AND SCAN_STATUS = 'PRC'"+"]");
 				
-				stmt.addBatch("UPDATE TBL_CONTRACT_REGS A JOIN TBL_CONTRACT_BILLING_JOBS B ON A.CONTRACT_ID = B.CONTRACT_ID AND A.ACCOUNT_ID = B.ACCOUNT_ID SET A.SCAN_STATUS = 'SUC', A.UPDATED_TIME = now() WHERE B.ORDER_ID = '"+exec.getOrderId()+"' AND A.SCAN_STATUS = 'PRC';");
-				System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_CONTRACT_REGS A JOIN TBL_CONTRACT_BILLING_JOBS B ON A.CONTRACT_ID = B.CONTRACT_ID AND A.ACCOUNT_ID = B.ACCOUNT_ID SET A.SCAN_STATUS = 'SUC', A.UPDATED_TIME = now() WHERE B.ORDER_ID = '"+exec.getOrderId()+"' AND A.SCAN_STATUS = 'PRC'"+"]");
-		
+				if(exec.isUpdateContractReg()) {
+					stmt.addBatch("UPDATE TBL_CONTRACT_REGS A JOIN TBL_CONTRACT_BILLING_JOBS B ON A.CONTRACT_ID = B.CONTRACT_ID AND A.ACCOUNT_ID = B.ACCOUNT_ID SET A.SCAN_STATUS = 'SUC', A.UPDATED_TIME = now() WHERE B.ORDER_ID = '"+exec.getOrderId()+"' AND A.SCAN_STATUS = 'PRC';");
+					System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_CONTRACT_REGS A JOIN TBL_CONTRACT_BILLING_JOBS B ON A.CONTRACT_ID = B.CONTRACT_ID AND A.ACCOUNT_ID = B.ACCOUNT_ID SET A.SCAN_STATUS = 'SUC', A.UPDATED_TIME = now() WHERE B.ORDER_ID = '"+exec.getOrderId()+"' AND A.SCAN_STATUS = 'PRC'"+"]");
+
+				}
+						
 				
 			}
 			else if(exec.getStatus().equalsIgnoreCase("REA")) {
@@ -360,6 +363,23 @@ public class ContractDAO extends BaseDAO{
 				
 				stmt.addBatch("UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
 				System.out.println(">> UPD TBL_ORDER_PAYMENTS: "+ exec.getOrderId() +" ["+"UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'"+"]");
+				
+			}
+			else if(exec.getStatus().equalsIgnoreCase("FINISH")) {
+
+//				stmt.addBatch("UPDATE TBL_ORDER_PAYMENTS SET STATUS = 'SUC', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'");
+//				System.out.println(">> UPD TBL_ORDER_PAYMENTS: "+ exec.getOrderId() +" ["+"UPDATE TBL_ORDER_PAYMENTS SET STATUS = '"+exec.getStatus()+"', REASON = '"+exec.getReason()+"', RELOAD_COUNT = 0, UPDATED_TIME = NOW() WHERE ORDER_ID = '"+exec.getOrderId()+"' AND STATUS = '"+exec.getOldStatus()+"'"+"]");
+				
+				stmt.addBatch("UPDATE TBL_ORDER_BATCHES SET STATUS = 'SUC', REASON ='"+exec.getReason()+"'   WHERE BATCH_ID = '"+exec.getBatchId()+"' AND STATUS = 'PRC'");
+
+				//stmt.addBatch("UPDATE TBL_TEMPLATE_MAPPINGS SET SCAN_STATUS = 'SUC', SCAN_REASON = 'Hoàn thành', LAST_RUN_TIME = NOW() WHERE ID = "+ + " AND SCAN_STATUS = 'REC'");
+				
+//				if(exec.isUpdateContractReg()) {
+//					stmt.addBatch("UPDATE TBL_CONTRACT_REGS A JOIN TBL_CONTRACT_BILLING_JOBS B ON A.CONTRACT_ID = B.CONTRACT_ID AND A.ACCOUNT_ID = B.ACCOUNT_ID SET A.SCAN_STATUS = 'SUC', A.UPDATED_TIME = now() WHERE B.ORDER_ID = '"+exec.getOrderId()+"' AND A.SCAN_STATUS = 'PRC';");
+//					System.out.println(">> UPD TBL_TEMPLATE_MAPPINGS: "+ exec.getOrderId() +" ["+"UPDATE TBL_CONTRACT_REGS A JOIN TBL_CONTRACT_BILLING_JOBS B ON A.CONTRACT_ID = B.CONTRACT_ID AND A.ACCOUNT_ID = B.ACCOUNT_ID SET A.SCAN_STATUS = 'SUC', A.UPDATED_TIME = now() WHERE B.ORDER_ID = '"+exec.getOrderId()+"' AND A.SCAN_STATUS = 'PRC'"+"]");
+//
+//				}
+				
 				
 			}
 			else {
@@ -803,7 +823,7 @@ public class ContractDAO extends BaseDAO{
 		return result;
 	}
 	
-	public static ArrayList<OrderPayment> getOrderPaymentsByAccountId(String status, String accountId) {
+	public static ArrayList<OrderPayment> getOrderPaymentsByAccountId(String status, String accountId, String batchId) {
 
 		ArrayList<OrderPayment> orderPayments = new ArrayList<OrderPayment>();
 		Connection conn 	= null;
@@ -824,7 +844,7 @@ public class ContractDAO extends BaseDAO{
 			String sql = "SELECT A.*, B.`STATUS` ORDER_STATUS, B.QUERY_AMOUNT, B.PAYMENT_AMOUNT, B.TOTAL_AMOUNT FROM \r\n" + 
 					"`TBL_ORDER_PAYMENTS` A\r\n" + 
 					"LEFT JOIN TBL_ORDERS B ON A.ORDER_ID = B.ORDER_ID\r\n" + 
-					"WHERE "+statusPayment+" AND B.ACCOUNT_ID = '"+accountId+"' ORDER BY A.PRIORITY ASC, A.CREATED_TIME ASC";
+					"WHERE "+statusPayment+" AND B.ACCOUNT_ID = '"+accountId+"' AND A.BATCH_ID = '"+batchId+"' ORDER BY A.PRIORITY ASC, A.CREATED_TIME ASC";
 
 			System.out.println("getOrderPayments -> status: "+status + " | sql: "+ sql);
 			conn = getConnection();

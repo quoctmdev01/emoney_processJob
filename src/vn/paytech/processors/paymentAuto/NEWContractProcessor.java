@@ -150,8 +150,8 @@ public class NEWContractProcessor extends Thread {
 									|| 	(now.isAfter(timeMinus) && now.isBefore(startTime) && cycleType.equals("MONTHLY")		== true && currDayOfMonth == dayOfMonth)
 								) {
 	
-									if (scanStatus.equalsIgnoreCase("REC")) 
-										continue; // Khong reset phien moi ngay
+//									if (scanStatus.equalsIgnoreCase("REC")) 
+//										continue; // Khong reset phien moi ngay
 									
 									//resetProcess 	= 	true;
 									

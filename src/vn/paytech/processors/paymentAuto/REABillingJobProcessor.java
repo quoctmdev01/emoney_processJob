@@ -107,9 +107,7 @@ public class REABillingJobProcessor extends Thread {
 					        /*	thuongnv: 
 								+	endTime.plusSeconds(60); nghĩa là gì ?
 							 */
-					        LocalTime endTimePlus = null;
-					        if(endTime != null)  
-					        endTimePlus 		= 	endTime.plusSeconds(120);
+					        
 					        
 					        Partner partner 			= 	new Partner();
 					        String 	prefix 				=	"";
@@ -144,10 +142,14 @@ public class REABillingJobProcessor extends Thread {
 										startTime	=	infoOrderBatch.getStartTime();
 										timePlus	=	startTime.plusMinutes(MainConfig.MINUTE_START_TIME_PAYMENT);
 										timeMinus	=	startTime.minusMinutes(MainConfig.MINUTE_START_TIME_RESET);
-										endTime		=	infoOrderBatch.getEndTime();	
+										endTime		=	infoOrderBatch.getEndTime();
 									}
 						        	
 						        }
+						        
+						        LocalTime endTimePlus = null;
+						        if(endTime != null)  
+						        endTimePlus 		= 	endTime.plusMinutes(MainConfig.MINUTE_END_TIME_REA);
 						        
 						        //	Check thoi gian bat dau gom don theo ngay | Tuan | Thang ( Chay thu cong case tuan | thang can check lai logic code )
 								if(		((now.isAfter(startTime) && now.isBefore(timePlus)) && cycleType.equals("DAILY") 		== true ) 
@@ -182,7 +184,7 @@ public class REABillingJobProcessor extends Thread {
 									 */
 									
 									// Lists hop dong
-									List<ContractBillingJob>	 contractBillingJobs = ContractBillingJobDAO.createOrderGroup(accountId, 700000, 10, forceGroup);
+									List<ContractBillingJob>	 contractBillingJobs = ContractBillingJobDAO.createOrderGroup(accountId, MainConfig.PAYAUTO_MAX_BATCH_AMOUNT, MainConfig.PAYAUTO_MAX_BATCH_COUNT, forceGroup);
 									
  									if(contractBillingJobs.size() > 0){
 										
