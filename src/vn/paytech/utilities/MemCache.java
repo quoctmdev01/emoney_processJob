@@ -19,15 +19,19 @@ import vn.paytech.commons.LogType;
 public class MemCache {
 	public static long kTimeClearPeriod = 300000; //300s	
 	
-	private static MemCache _shareInstance;
+        private static volatile MemCache _shareInstance;
 	public static long maxSize = 1000000;
 	public static long nextTimeCheck = 0;
-	public static MemCache shareInstance(){
-		if (_shareInstance == null){
-			_shareInstance = new MemCache();
-		}
-		return _shareInstance;
-	}
+        public static MemCache shareInstance() {
+                if (_shareInstance == null) {
+                        synchronized (MemCache.class) {
+                                if (_shareInstance == null) {
+                                        _shareInstance = new MemCache();
+                                }
+                        }
+                }
+                return _shareInstance;
+        }
 	static Hashtable<Object, Object> mainHash = null;
 	static Hashtable<Object, Object> timeHash = null;
 	protected static void createHashtable(){
